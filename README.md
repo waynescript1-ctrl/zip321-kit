@@ -11,6 +11,29 @@ that creates and checks payment links and explains every error in plain words.
 
 ![Path of one donation: payment link checked (zip321-kit), paid from a wallet in tenge terms (Unstoppable KZ), recipient name verified (Zingo × ZNS), fund books, votes, audit and paid AI report (Ashyq Qor), documents sealed with a proof (Mör)](docs/path-of-money.svg)
 
+## Quickstart (under a minute)
+
+1. **Open `web/index.html`** in a browser (double-click; works offline; hosted copy: will be added). Go to "Check a link" and press **Try a dangerous link**. It pastes
+   `zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30` and refuses it with the reason: `%30` is a percent-encoded `0`, so a person reads
+   1 ZEC, while a parser that decodes `%` before parsing reads **10 ZEC**. Unstoppable Wallet's parser did exactly that
+   ([FINDINGS F2](docs/FINDINGS.md), fix in [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open).
+2. **Same check in the terminal** (Python 3.11+, no install):
+   ```sh
+   python -m zip321 lint "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30" --lang en
+   ```
+3. **Run the conformance table** (147 vectors against the built-in parser; point it at your own wallet's parser with an adapter, see section 5):
+   ```sh
+   python -m zip321 conformance
+   ```
+
+| What is proven | What is not |
+|---|---|
+| These links mean exactly the amounts, memos and recipients shown, per ZIP 321: checked by 147 vectors and the official zcash-test-vectors (F4Jumble, Unified Addresses). | That the wallet **you** use parses a link the same way. Run the conformance against it. |
+| One link built by this kit was paid on testnet and the memo arrived intact: tx `9f76e7ed...3817` ([docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md)). | That any mobile wallet app opened that link; one payment, testnet only. |
+| Addresses are checked for encoding, length, checksum and network. | Who owns an address, or that it is a valid curve point: no network checks are made. |
+
+Pitfalls we ran into, each with a vector: [docs/GOTCHAS.md](docs/GOTCHAS.md).
+
 ## Demo
 
 - **Link to your video presentation:** will be added with the submission.
@@ -211,7 +234,7 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `527 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and
+  - `529 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and
     OpenCV present, 2026-12-19; without OpenCV the QR-decode test is skipped,
     `pip install opencv-python` to run it). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
     skipped there without a browser). Without Node.js the 7 JavaScript tests are skipped; without a
