@@ -1,0 +1,1990 @@
+{
+ "name": "zip321-kit conformance vectors",
+ "spec": "https://zips.z.cash/zip-0321",
+ "format": 1,
+ "adapter_protocol": "The runner starts the adapter once per vector, writes the URI to its stdin (UTF-8, no newline) and reads one JSON object from stdout: {\"ok\": true, \"payments\": [...]} or {\"ok\": false, \"error\": \"CODE\"}. If the vector has a 'network' field, it is passed in the environment variable ZIP321_NETWORK (main|test|regtest). Payment fields compared when present: index, address, amount_zat (decimal string), memo_hex, label, message, asset, other_params.",
+ "tags": {
+  "placeholder-address": "Uses the ZIP's placeholder Unified Addresses (invalid checksums). Skipped unless the parser runs without address validation.",
+  "abnf-case": "Relies on case-insensitive parameter names (RFC 5234 section 2.3).",
+  "zip316-rev2": "Uses ZIP 316 revision 2 (draft) address prefixes.",
+  "network-context": "Needs ZIP321_NETWORK support in the adapter.",
+  "erratum": "Disagrees with a label in the ZIP text; see 'why'."
+ },
+ "count": 146,
+ "vectors": [
+  {
+   "id": "zip-valid-sapling-memo",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&memo=VGhpcyBpcyBhIHNpbXBsZSBtZW1vLg&message=Thank%20you%20for%20your%20purchase",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": "5468697320697320612073696d706c65206d656d6f2e",
+     "label": null,
+     "message": "Thank you for your purchase"
+    }
+   ],
+   "why": "ZIP 321 valid example 1.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-valid-two-recipients",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=123.456&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=0.789&memo.1=VGhpcyBpcyBhIHVuaWNvZGUgbWVtbyDinKjwn6aE8J-PhvCfjok",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+     "amount_zat": "12345600000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    },
+    {
+     "index": 1,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "78900000",
+     "memo_hex": "54686973206973206120756e69636f6465206d656d6f20e29ca8f09fa684f09f8f86f09f8e89",
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "ZIP 321 valid example 2: transparent + Sapling, Unicode memo.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-valid-assets-as-published",
+   "uri": "zcash:?address=utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_&address.1=utest1qplk9cnv5u2r0z8a3g7yyjv4x3v5h4d0nx3uq36zj2u4p6h9ty4g8r9xk2q0d2n7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4u3aq&req-asset.1=AJAIAwAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": false,
+   "error": "INVALID_ASSET",
+   "why": "ZIP 321 labels this example valid, but req-asset.1 is 99 characters: 99 mod 4 = 3 gives 74 bytes (not 75) with non-zero unused bits, so it is not canonical unpadded base64url of a version-0 asset. The fixed vector is 'zip-valid-assets-fixed'.",
+   "tags": [
+    "zip-321-example",
+    "placeholder-address",
+    "erratum"
+   ]
+  },
+  {
+   "id": "zip-valid-assets-fixed",
+   "uri": "zcash:?address=utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_&address.1=utest1qplk9cnv5u2r0z8a3g7yyjv4x3v5h4d0nx3uq36zj2u4p6h9ty4g8r9xk2q0d2n7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4u3aq&req-asset.1=AJDQAwAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "asset": {
+      "version": 0,
+      "value": "10055",
+      "asset_id_hex": "0000deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef11223344556677889900aabbccddeeff00112233445566778899aabbccddeeff"
+     }
+    },
+    {
+     "index": 1,
+     "address": "utest1qplk9cnv5u2r0z8a3g7yyjv4x3v5h4d0nx3uq36zj2u4p6h9ty4g8r9xk2q0d2n7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4u3aq",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "asset": {
+      "version": 0,
+      "value": "250000",
+      "asset_id_hex": "0000deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef11223344556677889900aabbccddeeff00112233445566778899aabbccddeeff"
+     }
+    }
+   ],
+   "why": "ZIP 321 asset example with req-asset.1 re-encoded for 250000 units as the text describes.",
+   "tags": [
+    "zip-321-example",
+    "placeholder-address"
+   ]
+  },
+  {
+   "id": "zip-invalid-missing-address-0",
+   "uri": "zcash:?amount=3491405.05201255&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=5740296.87793245",
+   "valid": false,
+   "error": "MISSING_ADDRESS",
+   "why": "ZIP 321: no address for the empty paramindex.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-missing-address-1",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=1&amount.1=2&address.2=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+   "valid": false,
+   "error": "MISSING_ADDRESS",
+   "why": "ZIP 321: amount.1 without address.1.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-index-zero",
+   "uri": "zcash:?address.0=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.0=2",
+   "valid": false,
+   "error": "INVALID_PARAM_INDEX",
+   "why": "ZIP 321: leading zero in paramindex.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-duplicate-amount",
+   "uri": "zcash:?amount=1.234&amount=2.345&address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "ZIP 321: duplicate amount.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-duplicate-amount-1",
+   "uri": "zcash:?amount.1=1.234&amount.1=2.345&address.1=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "ZIP 321: duplicate amount.1.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-pct-in-amount",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30",
+   "valid": false,
+   "error": "PERCENT_NOT_ALLOWED",
+   "why": "ZIP 321: % in amount.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-pct-in-name",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?%61mount=1",
+   "valid": false,
+   "error": "PERCENT_NOT_ALLOWED",
+   "why": "ZIP 321: % in parameter name.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-pct-in-address",
+   "uri": "zcash:%74mEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "valid": false,
+   "error": "PERCENT_NOT_ALLOWED",
+   "why": "ZIP 321: % in address.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-authority",
+   "uri": "zcash://tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "valid": false,
+   "error": "AUTHORITY_NOT_ALLOWED",
+   "why": "ZIP 321: no '//'.",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "zip-invalid-asset-sapling",
+   "uri": "zcash:?address=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount=5&req-asset=not@valid!chars",
+   "valid": false,
+   "error": "INVALID_ASSET",
+   "why": "ZIP 321: Sapling + req-asset, bad base64url, amount together with req-asset (any of the three rejects it).",
+   "tags": [
+    "zip-321-example"
+   ]
+  },
+  {
+   "id": "amount-valid-50.00",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=50.00",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "5000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=50.00 is 5000000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-50",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=50",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "5000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=50 is 5000000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-050",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=050",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "5000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=050 is 5000000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-0.5",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "50000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=0.5 is 50000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-00.500",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=00.500",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "50000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=00.500 is 50000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-0",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "0",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=0 is 0 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-0.00000001",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.00000001",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "1",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=0.00000001 is 1 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-21000000",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=21000000",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "2100000000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=21000000 is 2100000000000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-21000000.00000000",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=21000000.00000000",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "2100000000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=21000000.00000000 is 2100000000000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-valid-0000000000000000000001",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0000000000000000000001",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "amount=0000000000000000000001 is 100000000 zatoshi.",
+   "tags": [
+    "amount"
+   ]
+  },
+  {
+   "id": "amount-invalid-50,000.00",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=50,000.00",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='50,000.00' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-50,00",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=50,00",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='50,00' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-50.",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=50.",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='50.' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-.5",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=.5",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='.5' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-0.123456789",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.123456789",
+   "valid": false,
+   "error": "AMOUNT_TOO_MANY_DECIMALS",
+   "why": "amount='0.123456789' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-empty",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid--1",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=-1",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='-1' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-+1",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=+1",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='+1' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-1e3",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1e3",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='1e3' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-1.2.3",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1.2.3",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='1.2.3' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-21000000.00000001",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=21000000.00000001",
+   "valid": false,
+   "error": "AMOUNT_TOO_LARGE",
+   "why": "amount='21000000.00000001' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-99999999999",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=99999999999",
+   "valid": false,
+   "error": "AMOUNT_TOO_LARGE",
+   "why": "amount='99999999999' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-0x10",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0x10",
+   "valid": false,
+   "error": "INVALID_AMOUNT",
+   "why": "amount='0x10' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-invalid-１",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=１",
+   "valid": false,
+   "error": "INVALID_CHARACTER",
+   "why": "amount='１' must be rejected.",
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-unpadded-2",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=SGk",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": "4869",
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Unpadded base64url (length 3).",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-empty",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": "",
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "An empty memo value is allowed by the grammar.",
+   "tags": [
+    "memo"
+   ]
+  },
+  {
+   "id": "memo-512",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=9mFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": "f661616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Exactly 512 bytes is allowed.",
+   "tags": [
+    "memo"
+   ]
+  },
+  {
+   "id": "memo-dash-underscore",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=-_-_",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": "fbffbf",
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "base64url uses - and _.",
+   "tags": [
+    "memo"
+   ]
+  },
+  {
+   "id": "memo-513",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh",
+   "valid": false,
+   "error": "MEMO_TOO_LONG",
+   "why": "513 bytes is too long.",
+   "tags": [
+    "memo"
+   ]
+  },
+  {
+   "id": "memo-padded",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=SGk=",
+   "valid": false,
+   "error": "INVALID_MEMO",
+   "why": "'=' padding must be rejected.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-padded-2",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=SA==",
+   "valid": false,
+   "error": "INVALID_MEMO",
+   "why": "'==' padding must be rejected.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-plus",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=a+b_",
+   "valid": false,
+   "error": "INVALID_MEMO",
+   "why": "'+' is standard base64, not base64url.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-slash",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=a/b_",
+   "valid": false,
+   "error": "INVALID_MEMO",
+   "why": "'/' is standard base64, not base64url.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-bad-length",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=SGkhA",
+   "valid": false,
+   "error": "INVALID_MEMO",
+   "why": "Length 1 mod 4 cannot be base64.",
+   "tags": [
+    "memo"
+   ]
+  },
+  {
+   "id": "memo-noncanonical",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=SGl",
+   "valid": false,
+   "error": "INVALID_MEMO",
+   "why": "Unused bits are not zero (two strings would decode to the same memo).",
+   "tags": [
+    "memo"
+   ]
+  },
+  {
+   "id": "memo-pct",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=SG%6B",
+   "valid": false,
+   "error": "PERCENT_NOT_ALLOWED",
+   "why": "Percent-encoding is not allowed in memo.",
+   "tags": [
+    "memo"
+   ]
+  },
+  {
+   "id": "memo-to-t1",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?memo=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "A memo to a transparent (t1) address makes the whole URI invalid.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-to-t3",
+   "uri": "zcash:t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1?memo=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "A memo to a transparent (t3) address makes the whole URI invalid.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-to-tm",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?memo=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "A memo to a transparent (tm) address makes the whole URI invalid.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-to-t2",
+   "uri": "zcash:t2HpymCLeySYD1DUvPSEruhRKwK5o7G1PT7?memo=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "A memo to a transparent (t2) address makes the whole URI invalid.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-to-tex",
+   "uri": "zcash:tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte?memo=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "A memo to a transparent (tex) address makes the whole URI invalid.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-to-textest",
+   "uri": "zcash:textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53?memo=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "A memo to a transparent (textest) address makes the whole URI invalid.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-to-transparent-index-2",
+   "uri": "zcash:?address=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&memo=SGk&address.2=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&memo.2=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "The rule applies per paramindex.",
+   "tags": [
+    "memo",
+    "multi",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-empty-to-transparent",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?memo=",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "Even an empty memo parameter.",
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "memo-to-ua",
+   "uri": "zcash:u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx?amount=0.1&memo=SGk",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx",
+     "amount_zat": "10000000",
+     "memo_hex": "4869",
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "A UA with shielded receivers can receive a memo.",
+   "tags": [
+    "memo",
+    "unified"
+   ]
+  },
+  {
+   "id": "req-unknown",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&req-futurefeature=1",
+   "valid": false,
+   "error": "UNKNOWN_REQUIRED_PARAM",
+   "why": "Unknown req- param.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "req-unknown-valueless",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&req-x",
+   "valid": false,
+   "error": "UNKNOWN_REQUIRED_PARAM",
+   "why": "Unknown req- param without value.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "req-unknown-indexed",
+   "uri": "zcash:?address.1=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.1=1&req-x.1=y",
+   "valid": false,
+   "error": "UNKNOWN_REQUIRED_PARAM",
+   "why": "Indexed unknown req- param.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "unknown-optional",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&futurefeature=a%20b",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {
+      "futurefeature": "a b"
+     }
+    }
+   ],
+   "why": "Unknown params without req- are ignored.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "unknown-optional-valueless",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&flag",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {
+      "flag": null
+     }
+    }
+   ],
+   "why": "otherparam may have no value.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "unknown-optional-needs-address",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?foo.3=x",
+   "valid": false,
+   "error": "MISSING_ADDRESS",
+   "why": "Any non-address param at an index needs an address at that index.",
+   "tags": []
+  },
+  {
+   "id": "unknown-duplicate",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?foo=1&foo=2",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "Duplicates are forbidden for every parameter.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "dup-path-and-param",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?address=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "Path address equals address=.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "dup-memo",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo=SGk&memo=SGk",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "Duplicate memo.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "dup-label",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=a&label=b",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "Duplicate label.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "dup-address-1",
+   "uri": "zcash:?address.1=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&address.1=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "Duplicate address.1.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "valueless-address",
+   "uri": "zcash:?address",
+   "valid": false,
+   "error": "VALUELESS_PARAM",
+   "why": "'address' without '=value' must be rejected.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "valueless-amount",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount",
+   "valid": false,
+   "error": "VALUELESS_PARAM",
+   "why": "'amount' without '=value' must be rejected.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "valueless-memo",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?memo",
+   "valid": false,
+   "error": "VALUELESS_PARAM",
+   "why": "'memo' without '=value' must be rejected.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "valueless-label",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label",
+   "valid": false,
+   "error": "VALUELESS_PARAM",
+   "why": "'label' without '=value' must be rejected.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "valueless-message",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?message",
+   "valid": false,
+   "error": "VALUELESS_PARAM",
+   "why": "'message' without '=value' must be rejected.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "valueless-amount.1",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount.1&address.1=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": false,
+   "error": "VALUELESS_PARAM",
+   "why": "'amount.1' without '=value' must be rejected.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "empty-address-param",
+   "uri": "zcash:?address=&amount=1",
+   "valid": false,
+   "error": "EMPTY_ADDRESS",
+   "why": "Empty recipient.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "empty-address-1",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?address.1=&amount.1=1",
+   "valid": false,
+   "error": "EMPTY_ADDRESS",
+   "why": "Empty indexed recipient.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "empty-request",
+   "uri": "zcash:",
+   "valid": false,
+   "error": "EMPTY_REQUEST",
+   "why": "Nothing after the scheme.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "no-payments",
+   "uri": "zcash:?",
+   "valid": false,
+   "error": "NO_PAYMENTS",
+   "why": "No payment at all.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "no-payments-amps",
+   "uri": "zcash:?&&",
+   "valid": false,
+   "error": "NO_PAYMENTS",
+   "why": "Only empty params.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "amount-only",
+   "uri": "zcash:?amount=1",
+   "valid": false,
+   "error": "MISSING_ADDRESS",
+   "why": "Amount without recipient.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "unknown-only",
+   "uri": "zcash:?foo=bar",
+   "valid": false,
+   "error": "MISSING_ADDRESS",
+   "why": "Unknown param without recipient.",
+   "tags": [
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "multi-sparse-indices",
+   "uri": "zcash:?address.5=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.5=1&address.9999=u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx&amount.9999=2",
+   "valid": true,
+   "payments": [
+    {
+     "index": 5,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    },
+    {
+     "index": 9999,
+     "address": "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx",
+     "amount_zat": "200000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Indices need not be sequential; max 4 digits.",
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "multi-order-free",
+   "uri": "zcash:?amount.2=0.5&memo.2=SGk&address.2=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    },
+    {
+     "index": 2,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "50000000",
+     "memo_hex": "4869",
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Parameter order has no significance.",
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "multi-path-plus-indexed",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&address.1=t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1&amount.1=2",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    },
+    {
+     "index": 1,
+     "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+     "amount_zat": "200000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Path address is payment 0.",
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "index-five-digits",
+   "uri": "zcash:?address.10000=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": false,
+   "error": "INVALID_PARAM_INDEX",
+   "why": "paramindex has at most 4 digits.",
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "index-leading-zero",
+   "uri": "zcash:?address.01=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": false,
+   "error": "INVALID_PARAM_INDEX",
+   "why": "Leading zero.",
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "index-empty",
+   "uri": "zcash:?address.=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": false,
+   "error": "INVALID_PARAM_INDEX",
+   "why": "Dot without digits.",
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ]
+  },
+  {
+   "id": "index-nonnumeric",
+   "uri": "zcash:?address.a=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": false,
+   "error": "INVALID_PARAM_NAME",
+   "why": "Index must be digits.",
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "index-negative",
+   "uri": "zcash:?address.-1=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": false,
+   "error": "INVALID_PARAM_NAME",
+   "why": "Index must be digits.",
+   "tags": [
+    "multi"
+   ]
+  },
+  {
+   "id": "label-utf8",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=Caf%C3%A9&message=%D0%A1%D0%BF%D0%B0%D1%81%D0%B8%D0%B1%D0%BE",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": "Café",
+     "message": "Спасибо"
+    }
+   ],
+   "why": "Percent-encoded UTF-8.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-plus-literal",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=A+B",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": "A+B",
+     "message": null
+    }
+   ],
+   "why": "'+' is a literal plus, not a space.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-empty",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": "",
+     "message": null
+    }
+   ],
+   "why": "Empty label is allowed by the grammar.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-allowed-delims",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?message=a!$'()*,;:@b",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": null,
+     "message": "a!$'()*,;:@b"
+    }
+   ],
+   "why": "qchar delimiters.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-bad-escape",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=%ZZ",
+   "valid": false,
+   "error": "INVALID_PERCENT_ENCODING",
+   "why": "'%' must be followed by two hex digits.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-truncated-escape",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=ab%4",
+   "valid": false,
+   "error": "INVALID_PERCENT_ENCODING",
+   "why": "Truncated escape.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-bad-utf8",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=%FF",
+   "valid": false,
+   "error": "INVALID_UTF8",
+   "why": "Not UTF-8.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-equals",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=a=b",
+   "valid": false,
+   "error": "INVALID_CHARACTER",
+   "why": "'=' is not a qchar.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-space",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?label=a b",
+   "valid": false,
+   "error": "INVALID_CHARACTER",
+   "why": "Raw space is not allowed.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "label-slash",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?message=a/b",
+   "valid": false,
+   "error": "INVALID_CHARACTER",
+   "why": "'/' is not a qchar.",
+   "tags": [
+    "text"
+   ]
+  },
+  {
+   "id": "fragment",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1#x",
+   "valid": false,
+   "error": "INVALID_CHARACTER",
+   "why": "No fragment in the grammar.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "name-starts-digit",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?1abc=2",
+   "valid": false,
+   "error": "INVALID_PARAM_NAME",
+   "why": "Names start with a letter.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "name-underscore",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?a_b=2",
+   "valid": false,
+   "error": "INVALID_PARAM_NAME",
+   "why": "'_' is not allowed in names.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "empty-params-between",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&&message=hi",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": "hi"
+    }
+   ],
+   "why": "Empty zcashparam is allowed.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "empty-query",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "'?' followed by nothing.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "address-only",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Bare address.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "not-zcash",
+   "uri": "bitcoin:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1",
+   "valid": false,
+   "error": "NOT_ZCASH_URI",
+   "why": "Wrong scheme.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "path-bad-char",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn-x?amount=1",
+   "valid": false,
+   "error": "ADDRESS_SYNTAX",
+   "why": "Address is letters and digits only.",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "scheme-uppercase",
+   "uri": "ZCASH:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "URI schemes are case-insensitive (RFC 3986).",
+   "tags": [
+    "syntax"
+   ]
+  },
+  {
+   "id": "key-uppercase",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?AMOUNT=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "ABNF string literals are case-insensitive (RFC 5234 2.3), so AMOUNT is amount; ignoring it would silently drop the amount.",
+   "tags": [
+    "syntax",
+    "abnf-case"
+   ]
+  },
+  {
+   "id": "key-case-duplicate",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&Amount=2",
+   "valid": false,
+   "error": "DUPLICATE_PARAM",
+   "why": "Same key in different case.",
+   "tags": [
+    "syntax",
+    "abnf-case"
+   ]
+  },
+  {
+   "id": "addr-t1",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Mainnet P2PKH.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-t3",
+   "uri": "zcash:t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Mainnet P2SH.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-t2",
+   "uri": "zcash:t2HpymCLeySYD1DUvPSEruhRKwK5o7G1PT7?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "t2HpymCLeySYD1DUvPSEruhRKwK5o7G1PT7",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Testnet P2SH.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-zs",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Mainnet Sapling.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-tex",
+   "uri": "zcash:tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "ZIP 320 TEX address.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-textest",
+   "uri": "zcash:textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Testnet TEX.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-ua-main",
+   "uri": "zcash:u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Official ZIP 316 test-vector UA.",
+   "tags": [
+    "address",
+    "unified"
+   ]
+  },
+  {
+   "id": "addr-ua-test",
+   "uri": "zcash:utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "Testnet UA (Sapling+Orchard).",
+   "tags": [
+    "address",
+    "unified"
+   ]
+  },
+  {
+   "id": "addr-sapling-uppercase",
+   "uri": "zcash:ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "ZIP 173: an all-uppercase Bech32 string is valid (QR alphanumeric mode).",
+   "tags": [
+    "address",
+    "uppercase"
+   ]
+  },
+  {
+   "id": "addr-sapling-mixedcase",
+   "uri": "zcash:ZS1MRHC9Y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "Mixed case Bech32.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-t1-checksum",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby2yC?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "Base58Check checksum (typo).",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-zs-checksum",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydqwn?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "Bech32 checksum (typo).",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-ua-checksum",
+   "uri": "zcash:u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8qsx?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "Bech32m checksum (typo).",
+   "tags": [
+    "address",
+    "unified"
+   ]
+  },
+  {
+   "id": "addr-sapling-bech32m",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rurca6t3?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "Sapling must use Bech32, not Bech32m.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-sprout",
+   "uri": "zcash:zc8E7R3StiJq1T1UaCdygazuEVBe9xddGdYBLMe8WNgnBTVRGiGwY9MEeVKqhWNtmbPmwi4S1uJtPobqCq4azuLJrKCFjcj?amount=1",
+   "valid": false,
+   "error": "SPROUT_NOT_ALLOWED",
+   "why": "ZIP 321: Sprout MUST NOT be supported.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-garbage",
+   "uri": "zcash:hello?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "Not an address.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-btc",
+   "uri": "zcash:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "Bitcoin address.",
+   "tags": [
+    "address"
+   ]
+  },
+  {
+   "id": "addr-ua-transparent-only",
+   "uri": "zcash:u1uptfvk09nqmf26h3vtved67enyxqezeknsa43cvafpmyfk5gkmszm36m8jpd2nvzu3u?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "ZIP 316: a revision 0 UA must have a shielded receiver.",
+   "tags": [
+    "address",
+    "unified"
+   ]
+  },
+  {
+   "id": "addr-ua-p2pkh-and-p2sh",
+   "uri": "zcash:u1seencrsknk7cr82rkjnz4zzjp7ztmamshe0z8rlnegfcn0lvh3ht8lsel77m8xday9esv3g3snky454k0rfaygdqd6kxvlmtr7relgv99qdwzw6v3ftq658j9le9nemgxmz83cjv8u38c4k3ar06vpqkc4pcnkpka7p94tt644q8pk?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "ZIP 316: not both P2PKH and P2SH.",
+   "tags": [
+    "address",
+    "unified"
+   ]
+  },
+  {
+   "id": "addr-ua-descending",
+   "uri": "zcash:u1zhf39wrmycxjwltsc8cjfldan5cnyn4t3774tc4495pjlhg0m4qxyac6pns0yk3h0hhx43va7tzpp5rg4wvrk4qq5qql3n2cdfre8run0ujs9rrl0s990f2rfgaxnlvag530v7dl7j3ckxr5e2rxlg7l03vu3h850zexc2jefuuljaad?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "ZIP 316: items in ascending typecode order.",
+   "tags": [
+    "address",
+    "unified"
+   ]
+  },
+  {
+   "id": "addr-ua-wrong-padding",
+   "uri": "zcash:utest1n3w2ujuvhz3hr8smtzzukhn7xnvnzjn59pet9hk5hgz7uk3psc3dshphg339a6ua2ec0nej0tqlk7z3h9dtcmam6nwftfurgkjnjv79gqjv4a49d6k6h6tgu4gz8d65dakqurqwkyjs95jh2jtp4dg0jxenacuzl9p54kzhj3qjsj88e?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "F4Jumble padding was made for 'u' but the HRP is 'utest'.",
+   "tags": [
+    "address",
+    "unified"
+   ]
+  },
+  {
+   "id": "addr-ua-rev2-tu-transparent",
+   "uri": "zcash:tutest1l49sl4f7ef80rnupvlhesuyvkhhv8glctjrfz27afzsv4033x7qwllqv25dxxy3z8aq?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "tutest1l49sl4f7ef80rnupvlhesuyvkhhv8glctjrfz27afzsv4033x7qwllqv25dxxy3z8aq",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "ZIP 316 revision 2 (draft) 'tu' UA may be transparent-only.",
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2"
+   ]
+  },
+  {
+   "id": "addr-ua-rev2-tu-memo",
+   "uri": "zcash:tutest1l49sl4f7ef80rnupvlhesuyvkhhv8glctjrfz27afzsv4033x7qwllqv25dxxy3z8aq?memo=SGk",
+   "valid": false,
+   "error": "MEMO_ON_TRANSPARENT",
+   "why": "A UA without shielded receivers cannot take a memo.",
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2",
+    "memo"
+   ]
+  },
+  {
+   "id": "addr-ua-rev2-zu-transparent",
+   "uri": "zcash:zutest1lncdh5kfkjwvk9n6k2vr93atl7qreg525w2rzceqypss29rn9u7awyuyy88ncgegmkxedvaf28lxr6yz0satp5p9a63rkz6wqqvrz34uwy0ahfqu6aez4f395unxgmmweppfsq9gn5w?amount=1",
+   "valid": false,
+   "error": "INVALID_ADDRESS",
+   "why": "ZIP 316 revision 2: 'zu' must not contain transparent receivers.",
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2"
+   ]
+  },
+  {
+   "id": "addr-mixed-networks",
+   "uri": "zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=1&address.1=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount.1=1",
+   "valid": false,
+   "error": "MIXED_NETWORKS",
+   "why": "Mainnet and testnet in one transaction.",
+   "tags": [
+    "address",
+    "multi"
+   ]
+  },
+  {
+   "id": "network-context-mismatch",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1",
+   "valid": false,
+   "error": "NETWORK_MISMATCH",
+   "why": "A testnet wallet must reject a mainnet address.",
+   "tags": [
+    "address",
+    "network-context"
+   ],
+   "network": "test"
+  },
+  {
+   "id": "network-context-match",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null
+    }
+   ],
+   "why": "A testnet wallet accepts a testnet address.",
+   "tags": [
+    "address",
+    "network-context"
+   ],
+   "network": "test"
+  },
+  {
+   "id": "asset-ua-orchard",
+   "uri": "zcash:utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q?req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "asset": {
+      "version": 0,
+      "value": "10055",
+      "asset_id_hex": "0000deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef11223344556677889900aabbccddeeff00112233445566778899aabbccddeeff"
+     }
+    }
+   ],
+   "why": "req-asset to a UA with an Orchard receiver.",
+   "tags": [
+    "asset"
+   ]
+  },
+  {
+   "id": "asset-ua-no-orchard",
+   "uri": "zcash:utest1eg8xn8elv57zj668gquxekx0hp9j66mczqunfnct6wptr7qc5hgydzzea89sftc9zqw08akv8a85l2jsyfshdgnquyclkadely0zta30?req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": false,
+   "error": "ASSET_REQUIRES_ORCHARD",
+   "why": "UA without Orchard receiver.",
+   "tags": [
+    "asset"
+   ]
+  },
+  {
+   "id": "asset-sapling",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": false,
+   "error": "ASSET_REQUIRES_ORCHARD",
+   "why": "Sapling address.",
+   "tags": [
+    "asset"
+   ]
+  },
+  {
+   "id": "asset-with-amount",
+   "uri": "zcash:utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q?amount=1&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": false,
+   "error": "AMOUNT_WITH_ASSET",
+   "why": "amount and req-asset are mutually exclusive.",
+   "tags": [
+    "asset"
+   ]
+  },
+  {
+   "id": "asset-version-1",
+   "uri": "zcash:utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q?req-asset=AQUAAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": false,
+   "error": "ASSET_UNSUPPORTED_VERSION",
+   "why": "Unknown version byte.",
+   "tags": [
+    "asset"
+   ]
+  },
+  {
+   "id": "asset-short",
+   "uri": "zcash:utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q?req-asset=AAUAAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e4",
+   "valid": false,
+   "error": "INVALID_ASSET",
+   "why": "74 bytes instead of 75.",
+   "tags": [
+    "asset"
+   ]
+  },
+  {
+   "id": "asset-valueless",
+   "uri": "zcash:utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q?req-asset",
+   "valid": false,
+   "error": "VALUELESS_PARAM",
+   "why": "req-asset without value.",
+   "tags": [
+    "asset"
+   ]
+  }
+ ]
+}
