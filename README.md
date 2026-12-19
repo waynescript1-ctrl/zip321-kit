@@ -9,6 +9,24 @@ that creates and checks payment links and explains every error in plain words.
 > zip321-kit is the first step of that path: a payment link that means exactly what it says, checked before
 > anyone pays. It is one of four tools built on the same idea: [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
+![Path of one donation: payment link checked (zip321-kit), paid from a wallet in tenge terms (Unstoppable KZ), recipient name verified (Zingo × ZNS), fund books, votes, audit and paid AI report (Ashyq Qor), documents sealed with a proof (Mör)](docs/path-of-money.svg)
+
+## Demo
+
+- **Link to your video presentation:** will be added with the submission.
+- **Link to your application:** the offline page `web/index.html`; there is no hosted copy. To open it, double-click the file (or open it in any browser): links, QR codes and error explanations (kk / ru / en) work without a network connection.
+
+**Try it in 60 seconds** (Python 3, no dependencies):
+
+```sh
+python -m zip321 parse "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&memo=SGk"
+python -m zip321 lint --lang en "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1,5&memo=SGk&req-x=1"
+python -m zip321 conformance
+```
+
+The first command reports `MEMO_ON_TRANSPARENT`, the second lists every problem in the link with its ZIP 321 section, the third runs the conformance vectors on the built-in parser.
+
+
 ## Category VI: what is asked and where it is
 
 Category VI is Developer Tools & Infrastructure; its suggested starter project is
