@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const Z = window.Zip321;
-  const { I18N, ERRORS, INVOICE } = window.Zip321I18N;
+  const { I18N, ERRORS, INVOICE, TEXTWARN } = window.Zip321I18N;
   const INV = window.Zip321Invoice;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -46,18 +46,35 @@
       $("#panel-" + name).hidden = which !== name;
     }
     $(".net").hidden = which === "invoice"; // the invoice names its own network
-    $(".shield").hidden = which === "invoice";
+    $$(".shield").forEach((n) => { n.hidden = which === "invoice"; });
   }
   for (const name of TABS) $("#tab-" + name).addEventListener("click", () => showTab(name));
   $("#network").addEventListener("change", () => { update(); check(); });
   const network = () => $("#network").value || null;
   $("#shielded-only").addEventListener("change", () => { update(); check(); });
   const shieldedOnly = () => $("#shielded-only").checked;
+  $("#require-orchard").addEventListener("change", () => { update(); check(); });
+  const requireOrchard = () => $("#require-orchard").checked;
   // why a recipient fails the shielded-only guard, or null if it passes
   function shieldedProblem(info) {
     const parts = Z.transparentParts(info);
     if (!parts.length) return null;
     return info.kind === "unified" ? t("shUaTransparent").replace("{r}", parts.join(", ")) : t("shTransparent");
+  }
+  // every guard the recipient fails (shielded only, require Orchard), joined; null if none is on or it passes them
+  function guardProblem(info) {
+    const out = [];
+    const sp = shieldedOnly() ? shieldedProblem(info) : null;
+    if (sp) out.push(sp);
+    if (requireOrchard() && !info.hasOrchard) out.push(t("shNoOrchard"));
+    return out.length ? out.join(" ") : null;
+  }
+  // text safety warnings (memo, label, message) as a block of lines
+  const textWarnText = (w) => { const tr = TEXTWARN[w.code]; return tr[lang] || tr.en; };
+  function textWarnBlock(warnings) {
+    if (!warnings.length) return null;
+    return el("div", { class: "text-warnings" }, [el("h4", { class: "bad", text: "⚠ " + t("textWarnTitle") })].concat(warnings.map((w) =>
+      el("p", { class: "text-warn" }, [t("payment") + " " + w.payment + ", ", el("code", { text: w.param }), ": " + textWarnText(w) + " ", el("code", { text: "[" + w.detail + "]" })]))));
   }
 
   // ---------------------------------------------------------- recipients
@@ -117,7 +134,7 @@
           if (network() && info.network !== network()) throw new Z.Zip321Error("NETWORK_MISMATCH");
           ah.textContent = describe(info);
           ah.classList.add("ok");
-          const sp = shieldedOnly() ? shieldedProblem(info) : null;
+          const sp = guardProblem(info);
           if (sp) { ah.textContent = describe(info) + ". " + sp; ah.classList.replace("ok", "bad"); fieldError = true; }
         } catch (e) { ah.textContent = explain(e.code); ah.classList.add("bad"); fieldError = true; }
       }
@@ -267,6 +284,13 @@
       blocks.push(el("h3", { class: "bad", text: "✗ " + t("shCheckBad") }));
       for (const i of issues) blocks.push(el("p", { class: "shield-issue", text: t("payment") + " " + i.payment + ": " + shieldedProblem(req.payments[i.payment - 1].info) }));
     }
+    const noOrchard = requireOrchard() ? Z.requireOrchardIssues(req) : [];
+    if (noOrchard.length) {
+      blocks.push(el("h3", { class: "bad", text: "✗ " + t("orCheckBad") }));
+      for (const i of noOrchard) blocks.push(el("p", { class: "shield-issue", text: t("payment") + " " + i.payment + ": " + t("shNoOrchard") + " (" + i.transparent.join(", ") + ")" }));
+    }
+    issues.push(...noOrchard);
+    blocks.push(textWarnBlock(Z.textSafetyIssues(req)));
     let total = 0n;
     for (const p of req.payments) {
       const dl = el("dl");
@@ -338,6 +362,7 @@
       text: INV.render(f, lang, INVOICE, ERRORS),
     }));
     const blocks = [el("h3", { class: report.ok ? "good" : "bad", text: (report.ok ? "✓ " : "✗ ") + t(report.ok ? "invMatch" : "invNoMatch") }), el("ul", { class: "findings" }, items)];
+    blocks.push(textWarnBlock(report.warnings));
     if (report.rows.length) {
       const head = el("tr", {}, [t("invColLine"), t("invColInvoice"), "ZEC", t("invColLink"), "ZEC", t("invColStatus")].map((h) => el("th", { text: h })));
       const body = report.rows.map((r) => el("tr", { class: "st-" + r.status }, [

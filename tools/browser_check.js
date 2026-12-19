@@ -149,6 +149,24 @@ function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? 
   const txt = await evaluate("document.querySelector('#check-out').textContent");
   expect(txt.includes("Invalid link") && txt.includes("base64url") && txt.includes("memo"), "padded memo explained");
   await shot("check-invalid-en.png");
+  // text safety: a look-alike label (Cyrillic "с"), a bidi override and an address inside the message
+  const setCheck = (u) => evaluate(`(() => { const i = document.querySelector('#check-input'); i.value = ${JSON.stringify(u)}; i.dispatchEvent(new Event('input')); })()`);
+  await setCheck("zcash:" + ZS + "?amount=1&label=Z%D1%81ash%20Shop&message=pay%20%E2%80%AEfirst%20then%20send%20to%20t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC");
+  let tw = await evaluate("document.querySelector('#check-out').textContent");
+  expect(tw.includes("Valid ZIP 321 link") && tw.includes("Text warnings") && tw.includes("mixes alphabets") && tw.includes("bidirectional") && tw.includes("phishing"), "text warnings on the check tab");
+  await evaluate("document.querySelector('[data-lang=ru]').click()");
+  expect((await evaluate("document.querySelector('#check-out').textContent")).includes("смешаны алфавиты"), "text warnings in Russian");
+  await evaluate("document.querySelector('[data-lang=kk]').click()");
+  expect((await evaluate("document.querySelector('#check-out').textContent")).includes("әліпбилер араласқан"), "text warnings in Kazakh");
+  await evaluate("document.querySelector('[data-lang=en]').click()");
+  await shot("check-text-warnings-en.png");
+  // require Orchard: the Sapling address passes shielded-only but has no Orchard receiver
+  await setCheck("zcash:" + ZS + "?amount=1");
+  await evaluate("document.querySelector('#require-orchard').click()");
+  tw = await evaluate("document.querySelector('#check-out').textContent");
+  expect(tw.includes("No Orchard receiver") && tw.includes("Payment 1: Require Orchard") && !tw.includes("Text warnings"), "require-orchard flags a Sapling address");
+  await evaluate("document.querySelector('#require-orchard').click()");
+  expect(!(await evaluate("document.querySelector('#check-out').textContent")).includes("No Orchard receiver"), "require-orchard off: no flag");
 
   await evaluate("document.querySelector('#tab-invoice').click()");
   expect(await evaluate("getComputedStyle(document.querySelector('#panel-check')).display === 'none'"), "check panel is hidden on the invoice tab");

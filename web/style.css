@@ -71,6 +71,8 @@ legend .remove { margin-left: auto; }
 .small { font-size: .82rem; }
 .error { color: var(--bad); }
 .warn { color: var(--bad); font-size: .9rem; }
+.text-warn { margin: .2rem 0; font-size: .9rem; }
+.text-warn code { font-size: .85rem; }
 
 #examples { display: inline-flex; gap: 14px; flex-wrap: wrap; }
 .examples { margin: 8px 0 14px; color: var(--muted); font-size: .9rem; display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
