@@ -1,1 +1,222 @@
 # zip321-kit
+
+A strict ZIP 321 payment-link toolkit for Zcash: a Python library and CLI that
+build and validate `zcash:` payment URIs and QR codes, a conformance test suite
+that any wallet's parser can be run against, and an offline web page (kk / ru / en)
+that creates and checks payment links and explains every error in plain words.
+
+## 1. Team
+- Name: Begzat (GitHub: `waynescript1-ctrl`)
+- Role: design, implementation, tests, documentation
+
+## 2. Project Description
+- **What problem does your project solve?**
+  ZIP 321 payment links (`zcash:ADDRESS?amount=...&memo=...`) are how shops,
+  invoices and donation pages ask for a payment. Wallets parse them in very
+  different ways. While patching Unstoppable Wallet we found that it dropped the
+  memo of a payment link and accepted links with unknown `req-` parameters,
+  which ZIP 321 says must be rejected. Fixing that meant handling a list of
+  easy-to-miss cases: unpadded base64url memos (padding, `+` and `/` must fail),
+  the 512-byte limit, memos for transparent addresses, repeated parameters, keys
+  without values, empty recipients, `paramindex` multi-payment requests, and
+  strict amount formats. A wallet that gets these wrong can drop a memo, pay only
+  one of several requested payments, or read a different amount than intended. There was no shared, machine-readable test suite to check a parser
+  against, and no simple offline tool that tells a merchant *why* a link is wrong.
+- **Who is it for?**
+  1. Wallet and SDK developers: run 147 conformance vectors against their own
+     parser through a tiny stdin/stdout adapter, in any language.
+  2. Merchants, donation pages and developers who need to generate correct
+     links and QR codes (CLI, Python API, or the web page).
+  3. Anyone who received a payment link and wants to see what it asks for.
+- **How does it work?**
+  - `zip321/` (Python 3.11+, standard library only) implements the ZIP 321 grammar
+    and semantics exactly, plus the address formats it refers to: Base58Check
+    transparent addresses (t1, t3, tm, t2), Sapling (Bech32), Unified Addresses
+    (Bech32m + F4Jumble, full ZIP 316 structure checks, receivers listed),
+    TEX addresses (ZIP 320). Sprout is rejected as the ZIP requires. Every
+    rejection has a precise error code (30 codes) and an explanation.
+  - `zip321/vectors/zip321-vectors.json` holds 147 vectors (45 valid, 102 invalid)
+    with the expected payments or the expected error code and a one-line reason.
+    `python -m zip321 conformance -- <your adapter command>` runs them.
+  - `web/` is a static page: generator (several recipients, live per-field
+    validation, QR, SVG download, "open in wallet"), validator with examples,
+    and a "Who sees what" privacy note. It uses `web/zip321.js`, a line-by-line
+    JavaScript port of the library that passes the same vectors with the same
+    error codes and the same offending parameter.
+
+  Interpretation notes (where the ZIP leaves room, both implementations do the same):
+  - Parameter names and the scheme are matched case-insensitively (ABNF string
+    literals are case-insensitive, RFC 5234 §2.3), so `AMOUNT=1` is the amount,
+    not an ignored unknown parameter, and `amount=1&Amount=2` is a duplicate.
+    These vectors are tagged `abnf-case`.
+  - `address`, `amount`, `memo`, `label`, `message`, `req-asset` without `=value`
+    are rejected (`VALUELESS_PARAM`); unknown optional parameters may be valueless.
+  - Non-address parameters at any index need an address at that index, including
+    unknown ones (`zcash:ADDR?foo.3=x` is invalid).
+  - Memos must be canonical base64url: non-zero unused bits are rejected, so one
+    memo has exactly one encoding.
+  - A link that mixes mainnet and testnet addresses is rejected (`MIXED_NETWORKS`):
+    one transaction cannot pay both.
+  - A Unified Address can take a memo only if it has a Sapling or Orchard receiver
+    (relevant for ZIP 316 revision 2 `tu` addresses, which may be transparent-only).
+
+## 3. Zcash Integration
+- **How does your project use or contribute to Zcash?**
+  It is developer infrastructure for Zcash payment requests: a reference-grade
+  parser/builder, a conformance suite for wallet parsers, and a merchant-facing
+  link and QR generator. It grew out of contributions to an existing wallet:
+  [unstoppable-wallet-android#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080)
+  (ZIP 321 memo/label/message, strict `req-`, transparent-memo and duplicate checks)
+  and [#10081](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10081)
+  (removes a dead memo decoder whose ZIP 302 check could never be true). Both
+  are open. Every case from them is a vector here (tag `unstoppable-pr`, 56 vectors),
+  so the same checks can be run against any other wallet.
+
+  Spec finding: the third "valid" example in ZIP 321 (two `req-asset` payments)
+  is not valid as published. `req-asset.1` is 99 characters long; a 75-byte
+  version-0 asset needs 100, and the string has non-zero unused bits, so it is
+  not canonical unpadded base64url. Decoded, it would also not be the 250 000
+  units the text describes. The kit keeps the published URI as an invalid vector
+  (`zip-valid-assets-as-published`, tag `erratum`) and adds a corrected one
+  (`zip-valid-assets-fixed`). The ZIP's asset examples also use placeholder
+  Unified Addresses with invalid checksums; those two vectors are skipped by
+  default and run with address checks off via `--include-placeholders`.
+- **Which Zcash tools, libraries or protocols does it use?**
+  ZIP 321 (payment request URIs), ZIP 316 (Unified Addresses, F4Jumble,
+  revision 0 and the revision 2 draft `zu`/`tu` prefixes), ZIP 320 (TEX
+  addresses), ZIP 173 (Bech32 rules), ZIP 227 (asset identifiers, as used by
+  `req-asset`), Zcash protocol spec §5.6 (address encodings). All encodings are
+  implemented from the specifications; correctness is checked against the official
+  [zcash-test-vectors](https://github.com/zcash/zcash-test-vectors) for F4Jumble
+  (8 vectors) and Unified Addresses (60 vectors, decoded and re-encoded byte for
+  byte), and against the example addresses in ZIP 320 and ZIP 321.
+  No Zcash node, network access or wallet SDK is needed.
+- **What information remains private, if applicable?**
+  Nothing is sent anywhere: the CLI and the page work fully offline. The page has
+  a Content-Security-Policy with `connect-src 'none'`, loads no external
+  resources and stores nothing (no cookies, no localStorage); the headless browser
+  test fails if the page makes any non-file request.
+  What a payment link itself reveals is explained to the user on the page and on
+  `make`: the link is public, and the memo in it is readable by anyone who sees
+  the link or QR, even though it is encrypted on-chain when it goes to a shielded
+  address. Transparent recipients cannot receive a memo (enforced), and the page
+  says that shielded addresses hide amount and memo on-chain while transparent
+  ones do not, and recommends a fresh address per customer or invoice.
+- **Who can access this information, if applicable?**
+  Only the person running the tool. A generated link is visible to whoever it is
+  shared with; on-chain visibility then depends on the address type (see above).
+
+## 4. Installation
+- Prerequisites: Python 3.11 or newer. Optional: Node.js 20+ (for the JavaScript
+  cross-check tests), Chrome/Chromium/Edge (for the headless page test).
+- Dependencies: none at runtime. `pytest` for the tests. The QR encoder is
+  vendored (see `zip321/_vendor/NOTICE.md`).
+- Installation steps:
+  ```sh
+  git clone <this repository> && cd zip321-kit
+  python -m pip install -e ".[test]"      # or just run from the checkout, nothing to install
+  ```
+
+## 5. Running the Project
+- Configuration requirements: none.
+- Commands to run the project:
+  ```sh
+  # web page: open the file in a browser, offline
+  web/index.html
+
+  # build a link and its QR code (URI on the first line, then the SVG)
+  python -m zip321 make --to ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez \
+      --amount 0.1 --memo "Order 42" --label "Coffee shop" --svg qr.svg
+  #   --terminal draws the QR in the terminal, --network main|test rejects the other network
+
+  # check and explain a link
+  python -m zip321 parse "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&memo=SGk"
+  #   error: MEMO_ON_TRANSPARENT in 'memo'
+  #     A memo was attached to a transparent address. Transparent addresses cannot receive memos.
+
+  # inspect an address (kind, network, UA receivers)
+  python -m zip321 address u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf
+
+  # run the conformance vectors against any parser
+  python -m zip321 conformance                                   # built-in Python parser
+  python -m zip321 conformance -- python adapters/python_adapter.py
+  python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
+  python -m zip321 conformance --only-tag unstoppable-pr --json -- <your adapter>
+  ```
+  Python API:
+  ```python
+  from zip321 import Payment, build, parse, Zip321Error
+  uri = build(Payment("zs1...", amount_zat=10_000_000, memo="Order 42"))
+  req = parse(uri, network="main")          # raises Zip321Error(code, detail, param)
+  ```
+  **Testing your own wallet parser.** Write an adapter that reads one URI from
+  stdin and prints one JSON line: `{"ok": false, "error": "ANY"}` or
+  `{"ok": true, "payments": [{"index": 0, "address": "...", "amount_zat": "10000000",
+  "memo_hex": "...", "label": null, "message": null}]}`. Only `ok` is required;
+  payment fields you print are compared, fields you omit are not. Error codes
+  are reported as an agreement score, not as failures (`--strict-codes` to
+  require them). `ZIP321_NETWORK` is set for the two network-context vectors.
+  `adapters/python_adapter.py` and `adapters/node_adapter.js` are 20-line templates.
+
+## 6. Testing
+- Steps to test the project:
+  ```sh
+  python -m pip install -e ".[test]"
+  python -m pytest -q
+  python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
+  ```
+- Expected results:
+  - `354 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome and Edge
+    present). Without Node.js the 7 JavaScript tests are skipped; without a
+    Chromium-based browser the page test is skipped; without OpenCV the QR
+    decode test is skipped.
+  - What the tests cover: Bech32/Bech32m (BIP 173/350 strings), Base58Check,
+    strict base64url against the standard library, F4Jumble and Unified Address
+    official vectors, every address kind and network, ZIP 316 structure rules,
+    amounts, memos, text percent-encoding, builder round-trips (200 random
+    cases), all 147 vectors with exact error codes, the conformance runner's
+    failure detection, every CLI command, QR structure, a real QR decode with
+    OpenCV, JS-vs-Python agreement (vectors, error parameter, builder output,
+    QR matrix), complete kk/ru/en translations for every error code, and an
+    end-to-end headless browser run of `web/index.html` from disk.
+  - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
+    default, `147/147` with `--include-placeholders`, the same for the Node adapter.
+  - `.github/workflows/tests.yml` runs the same on Python 3.11, 3.12 and 3.13 with
+    Node 20 and Chrome. Locally only Python 3.13 was run.
+
+## 7. Project Limitations
+- Incomplete features:
+  - Sapling and Orchard receivers are checked for encoding, length and checksum,
+    not for being valid curve points (that needs Jubjub/Pallas arithmetic; a
+    wallet does it when it builds the transaction).
+  - ZIP 316 revision 2 (`zu`/`tu`, address expiry metadata) is a draft; it is
+    decoded and its rules are applied, but expiry is reported, not enforced
+    (that needs the current block height or time).
+  - `req-asset` is decoded (version 0, amount, 66-byte asset id) without checking
+    the asset id's inner structure. Custom assets are not active on mainnet.
+  - The web page builds links for ZEC amounts; `req-asset` links can be checked
+    there but not generated (the Python API can build them).
+  - No wallet integration beyond the "open in wallet" `zcash:` link.
+- Known issues:
+  - Case-insensitive parameter names follow the ABNF; some wallets treat names
+    as case-sensitive. Those vectors are tagged `abnf-case` and can be skipped
+    with `--skip-tag abnf-case`.
+  - The adapter protocol starts one process per vector (about 2-3 s for all
+    vectors with `-j 8`).
+  - We have not yet run the suite against other wallets' parsers; adapters for
+    them are not included.
+
+## 8. Existing work and AI assistance
+- Everything in this repository was written during the Zcash Build Weekend,
+  with AI assistance (Claude Code) for code, tests and documentation; the design,
+  the choice of checks and the review are the author's.
+- The two Unstoppable Wallet pull requests linked above are earlier work by the
+  same author. They motivated the vector set; no code is shared with them.
+- Third-party code: the QR encoder is Project Nayuki's QR Code generator library
+  (MIT; `zip321/_vendor/qrcodegen.py` and `web/qrcodegen.js`, unmodified, license
+  in the file headers). `tests/data/f4jumble.json` and `tests/data/unified_address.json`
+  are from zcash-test-vectors (MIT, `tests/data/LICENSE-zcash-test-vectors`).
+  Bech32, Base58Check, base64url, F4Jumble, SHA-256 and BLAKE2b (JavaScript) are
+  implemented here from their specifications.
+
+License: MIT (see `LICENSE`).
