@@ -1,0 +1,838 @@
+{
+ "name": "ZecDev zcash-zip321-test-vectors, converted by tools/zecdev_corpus.py",
+ "source": "https://github.com/zecdev/zcash-zip321-test-vectors",
+ "source_commit": "f76de74ac483b9c75dbbfa1ffc40ca170a0892be",
+ "license": "MIT, Copyright (c) 2026 ZecDev (see LICENSE in this folder)",
+ "format": 1,
+ "tags": {
+  "oracle-skip": "The corpus marks the Rust oracle as unable to judge this vector."
+ },
+ "count": 51,
+ "vectors": [
+  {
+   "id": "amount_just_below_max_money",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=20999999.99999999",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "2099999999999999",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "lib.rs test_zip321_spec_valid_examples valid_3: amount just less than MAX_MONEY (20999999.99999999 ZEC)."
+  },
+  {
+   "id": "amount_max_money",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=21000000",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "2100000000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "lib.rs test_zip321_spec_valid_examples valid_4: amount exactly MAX_MONEY (21000000 ZEC)."
+  },
+  {
+   "id": "amount_leading_zeros_050",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=050",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "5000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "ZIP-321 ZEC Transfer Amount rules: 'amount=050' is treated as 50 ZEC (leading zeros in the whole number are ignored). Constructed vector reusing the spec/lib.rs Sapling test address."
+  },
+  {
+   "id": "amount_leading_and_trailing_zeros_00_500",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=00.500",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "50000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "ZIP-321 ZEC Transfer Amount rules: 'amount=00.500' is treated as 0.5 ZEC (leading zeros in the whole number and trailing zeros in the decimal fraction are both ignored)."
+  },
+  {
+   "id": "amount_one_with_empty_message",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&message=",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": "",
+     "other_params": {}
+    }
+   ],
+   "why": "Required coverage vector: amount=1 combined with an empty message= param. Derived from lib.rs test_zip321_parse_empty_message (fragment 'message=' decodes to Param::Message(\"\"))."
+  },
+  {
+   "id": "amount_parse_simple_large_decimal",
+   "uri": "zcash:ztestsapling1n65uaftvs2g7075q2x2a04shfk066u3lldzxsrprfrqtzxnhc9ps73v4lhx4l9yfxj46sl0q90k?amount=3768769.02796286&message=",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling1n65uaftvs2g7075q2x2a04shfk066u3lldzxsrprfrqtzxnhc9ps73v4lhx4l9yfxj46sl0q90k",
+     "amount_zat": "376876902796286",
+     "memo_hex": null,
+     "label": null,
+     "message": "",
+     "other_params": {}
+    }
+   ],
+   "why": "lib.rs test_zip321_parse_simple: a large decimal-fraction amount (3768769.02796286 ZEC) paired with an empty message, on the ztestsapling1n65... address used by that test and test_zip321_parse_no_query_params."
+  },
+  {
+   "id": "amount_roundtrip_1_zat",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00000001",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "1",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "Derived (not a literal source URI) from lib.rs test_zip321_roundtrip_simple_amounts, which checks that 1 zatoshis round-trips through render::amount_str/parse_amount as '0.00000001'. Constructed here as a full request URI against the spec/lib.rs Sapling test address for corpus coverage."
+  },
+  {
+   "id": "amount_roundtrip_1000_zat",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.00001",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "1000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "Derived (not a literal source URI) from lib.rs test_zip321_roundtrip_simple_amounts, which checks that 1000 zatoshis round-trips through render::amount_str/parse_amount as '0.00001'. Constructed here as a full request URI against the spec/lib.rs Sapling test address for corpus coverage."
+  },
+  {
+   "id": "amount_roundtrip_100000_zat",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.001",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "Derived (not a literal source URI) from lib.rs test_zip321_roundtrip_simple_amounts, which checks that 100000 zatoshis round-trips through render::amount_str/parse_amount as '0.001'. Constructed here as a full request URI against the spec/lib.rs Sapling test address for corpus coverage."
+  },
+  {
+   "id": "amount_roundtrip_100000000_zat",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "Derived (not a literal source URI) from lib.rs test_zip321_roundtrip_simple_amounts, which checks that 100000000 zatoshis round-trips through render::amount_str/parse_amount as '1'. Constructed here as a full request URI against the spec/lib.rs Sapling test address for corpus coverage."
+  },
+  {
+   "id": "amount_roundtrip_100000000000_zat",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1000",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "Derived (not a literal source URI) from lib.rs test_zip321_roundtrip_simple_amounts, which checks that 100000000000 zatoshis round-trips through render::amount_str/parse_amount as '1000'. Constructed here as a full request URI against the spec/lib.rs Sapling test address for corpus coverage."
+  },
+  {
+   "id": "memo_json_structured",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&memo=eyAia2V5IjogIlRoaXMgaXMgYSBKU09OLXN0cnVjdHVyZWQgbWVtby4iIH0",
+   "valid": true,
+   "tags": [
+    "valid",
+    "memos"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": "7b20226b6579223a2022546869732069732061204a534f4e2d73747275637475726564206d656d6f2e22207d",
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "lib.rs test_zip321_memos m_json content ('{ \"key\": \"This is a JSON-structured memo.\" }'). The base64url memo value is copied verbatim from the invalid_6 fixture in lib.rs (there attached to a transparent address, which is invalid); here it is attached to a shielded Sapling address, which is valid."
+  },
+  {
+   "id": "memo_unicode_standalone",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&memo=VGhpcyBpcyBhIHVuaWNvZGUgbWVtbyDinKjwn6aE8J-PhvCfjok",
+   "valid": true,
+   "tags": [
+    "valid",
+    "memos"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": "54686973206973206120756e69636f6465206d656d6f20e29ca8f09fa684f09f8f86f09f8e89",
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "lib.rs test_zip321_memos m_unicode content ('This is a unicode memo ✨🦄🏆🎉'), isolated as a single-payment request. The base64url value is copied verbatim from spec/lib.rs valid_2 (memo.1)."
+  },
+  {
+   "id": "spec_valid_single_sapling_amount_memo_message",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&memo=VGhpcyBpcyBhIHNpbXBsZSBtZW1vLg&message=Thank%20you%20for%20your%20purchase",
+   "valid": true,
+   "tags": [
+    "valid",
+    "spec-examples"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": "5468697320697320612073696d706c65206d656d6f2e",
+     "label": null,
+     "message": "Thank you for your purchase",
+     "other_params": {}
+    }
+   ],
+   "why": "ZIP-321 spec Valid Examples #1 / lib.rs test_zip321_spec_valid_examples valid_1: single Sapling recipient with amount, base64url memo, and percent-encoded message."
+  },
+  {
+   "id": "spec_valid_multi_recipient",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=123.456&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=0.789&memo.1=VGhpcyBpcyBhIHVuaWNvZGUgbWVtbyDinKjwn6aE8J-PhvCfjok",
+   "valid": true,
+   "tags": [
+    "valid",
+    "spec-examples"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+     "amount_zat": "12345600000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    },
+    {
+     "index": 1,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "78900000",
+     "memo_hex": "54686973206973206120756e69636f6465206d656d6f20e29ca8f09fa684f09f8f86f09f8e89",
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "ZIP-321 spec Valid Examples #2 / lib.rs test_zip321_spec_valid_examples valid_2: one transparent + one Sapling recipient, the Sapling payment carrying a unicode memo."
+  },
+  {
+   "id": "spec_valid_regtest_example",
+   "uri": "zcash:zregtestsapling1qqqqqqqqqqqqqqqqqqcguyvaw2vjk4sdyeg0lc970u659lvhqq7t0np6hlup5lusxle7505hlz3?amount=1&memo=VGhpcyBpcyBhIHNpbXBsZSBtZW1vLg&message=Thank%20you%20for%20your%20purchase",
+   "valid": true,
+   "tags": [
+    "valid",
+    "spec-examples"
+   ],
+   "network": "regtest",
+   "payments": [
+    {
+     "index": 0,
+     "address": "zregtestsapling1qqqqqqqqqqqqqqqqqqcguyvaw2vjk4sdyeg0lc970u659lvhqq7t0np6hlup5lusxle7505hlz3",
+     "amount_zat": "100000000",
+     "memo_hex": "5468697320697320612073696d706c65206d656d6f2e",
+     "label": null,
+     "message": "Thank you for your purchase",
+     "other_params": {}
+    }
+   ],
+   "why": "lib.rs test_zip321_spec_regtest_valid_examples valid_1: same amount/memo/message payload as the mainnet/testnet spec example 1, but addressed to a regtest Sapling address."
+  },
+  {
+   "id": "structure_empty_request",
+   "uri": "zcash:",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "network": "test",
+   "payments": [],
+   "why": "lib.rs test_zip321_spec_valid_examples valid_0 (first form): 'zcash:' with no address and no query parses to an empty payment request."
+  },
+  {
+   "id": "structure_empty_request_query_marker",
+   "uri": "zcash:?",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "network": "test",
+   "payments": [],
+   "why": "lib.rs test_zip321_spec_valid_examples valid_0 (second form): 'zcash:?' also parses to an empty payment request."
+  },
+  {
+   "id": "structure_single_address_no_query_params",
+   "uri": "zcash:ztestsapling1n65uaftvs2g7075q2x2a04shfk066u3lldzxsrprfrqtzxnhc9ps73v4lhx4l9yfxj46sl0q90k",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling1n65uaftvs2g7075q2x2a04shfk066u3lldzxsrprfrqtzxnhc9ps73v4lhx4l9yfxj46sl0q90k",
+     "amount_zat": null,
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "lib.rs test_zip321_parse_no_query_params: a bare 'zcash:<sapling-address>' with no query string at all parses as a single payment with no amount/memo/label/message."
+  },
+  {
+   "id": "structure_index_gap_only_address_5",
+   "uri": "zcash:?address.5=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.5=1",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 5,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "Required coverage vector (judgment call): only address.5=/amount.5= are present; there is no empty-paramindex (index 0) address or params at all. ZIP-321 URI Semantics states paramindex values 'need not be sequential', and TransactionRequest::from_uri has no invariant requiring index 0 to be present -- it only requires that indices WITH non-address params also have a matching address at the same index (which index 5 does). Included with oracleSkip=false; flag for oracle adjudication if wrong."
+  },
+  {
+   "id": "structure_unknown_param_preserved",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&future-param=hello%20world",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": null,
+     "message": null,
+     "other_params": {
+      "future-param": "hello world"
+     }
+    }
+   ],
+   "why": "Required coverage vector: an unrecognized, non-'req-' parameter ('future-param') must be preserved/ignored per ZIP-321 Forward Compatibility rules, not cause rejection. Decoded value is percent-decoded per the 'otherparam' qchar grammar."
+  },
+  {
+   "id": "structure_empty_memo_on_sapling",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&memo=",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "network": "test",
+   "payments": [
+    {
+     "index": 0,
+     "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+     "amount_zat": "100000000",
+     "memo_hex": "",
+     "label": null,
+     "message": null,
+     "other_params": {}
+    }
+   ],
+   "why": "Required coverage vector: 'memo=' with an empty value on a Sapling address decodes to a zero-length memo, which is valid (MemoBytes::from_bytes accepts an empty byte slice, padded to 512 bytes). Do not confuse with an omitted memo (memoBase64 would be null there; here it is the empty string)."
+  },
+  {
+   "id": "invalid_address_sapling_bad_checksum",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2keq",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "network": "test",
+   "error": "invalidAddress",
+   "why": "Sapling testnet address from spec/lib.rs (ztestsapling10yy2...) with its last character changed within the bech32 charset ('z' -> 'q'), corrupting the bech32 checksum. Bech32's BCH-based checksum guarantees detection of any single-character substitution."
+  },
+  {
+   "id": "invalid_address_unified_mainnet_bad_checksum",
+   "uri": "zcash:u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxq",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "network": "main",
+   "error": "invalidAddress",
+   "why": "Mainnet unified address from zcash-test-vectors/test-vectors/zcash/unified_address.json (entry index 2, field 'unified_addr') with its last character changed within the bech32 charset ('f' -> 'q'), corrupting the bech32m checksum."
+  },
+  {
+   "id": "invalid_address_transparent_bad_checksum",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovp1",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "network": "test",
+   "error": "invalidAddress",
+   "why": "Transparent testnet address from spec/lib.rs (tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU) with its last character changed within the base58 alphabet ('U' -> '1', avoiding 0/O/I/l), corrupting the Base58Check checksum."
+  },
+  {
+   "id": "invalid_address_sapling_mixed_case",
+   "uri": "zcash:ztestsapling10YY2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "network": "test",
+   "error": "invalidAddress",
+   "why": "Sapling testnet address from spec/lib.rs (ztestsapling10yy2...) with the first 3 characters after the hrp+separator uppercased ('0yy' -> '0YY'). Bech32 forbids mixing uppercase and lowercase within a single encoded string."
+  },
+  {
+   "id": "invalid_address_sapling_wrong_network",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses",
+    "oracle-skip"
+   ],
+   "network": "main",
+   "error": "invalidAddress",
+   "why": "The exact valid testnet Sapling address from spec/lib.rs (ztestsapling10yy2...), asserted against network 'main'. The address string itself is well-formed and its checksum is valid. [oracleSkip: librustzcash zip321 parses addresses network-agnostically; network enforcement is a consumer-library requirement]"
+  },
+  {
+   "id": "invalid_address_sprout_mainnet",
+   "uri": "zcash:zcU1Cd6zYyZCd2VJF8yKgmzjxdiiU1rgTTjEwoN1CGUWCziPkUTXUjXmX7TMqdMNsTfuiGN1jQoVN4kGxUR4sAPN4XZ7pxb",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses",
+    "oracle-skip"
+   ],
+   "network": "main",
+   "error": "invalidAddress",
+   "why": "A known-good mainnet Sprout address (provided address, not from the corpus's normal source set). ZIP-321 explicitly states Sprout addresses MUST NOT be supported in payment requests. [oracleSkip: reference ZcashAddress accepts sprout; ZIP-321 forbids it -- consumer libraries must reject]"
+  },
+  {
+   "id": "invalid_amount_exceeds_i64",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=9223372036854775808",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "network": "test",
+   "error": "amountExceededSupply",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_7: amount component (9223372036854775808 = i64::MAX + 1) overflows during parsing arithmetic."
+  },
+  {
+   "id": "invalid_amount_overflow_wraps_positive",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=18446744073709551624",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "network": "test",
+   "error": "amountExceededSupply",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_7a: amount component (18446744073709551624) is documented as wrapping into a valid small positive i64 in some naive implementations, but must still be rejected by a conformant parser."
+  },
+  {
+   "id": "invalid_amount_exceeds_max_money",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=21000000.00000001",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "network": "test",
+   "error": "amountExceededSupply",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_8: amount component (21000000.00000001 ZEC) is one zatoshi over MAX_MONEY."
+  },
+  {
+   "id": "invalid_amount_negative",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=-1",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "network": "test",
+   "error": "amountInvalid",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_9: a negative amount ('-1') is not representable by the amountparam grammar (1*DIGIT [ \".\" 1*8DIGIT ]) and must be rejected."
+  },
+  {
+   "id": "invalid_amount_trailing_decimal_point",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=123.",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "network": "test",
+   "error": "amountInvalid",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_11: bad amount format, 'amount=123.' has a decimal point but no fractional digits; both the whole number and decimal fraction MUST be nonempty per spec."
+  },
+  {
+   "id": "invalid_amount_leading_decimal_point",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=.5",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "network": "test",
+   "error": "amountInvalid",
+   "why": "ZIP-321 ZEC Transfer Amount rules explicitly list 'amount=.5' as invalid (the whole number part MUST be nonempty). Constructed vector using the spec/lib.rs transparent test address."
+  },
+  {
+   "id": "spec_invalid_memo_on_transparent_address",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=123.456&memo=eyAia2V5IjogIlRoaXMgaXMgYSBKU09OLXN0cnVjdHVyZWQgbWVtby4iIH0&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=0.789&memo.1=VGhpcyBpcyBhIHVuaWNvZGUgbWVtbyDinKjwn6aE8J-PhvCfjok",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "spec-examples"
+   ],
+   "network": "test",
+   "error": "transparentMemo",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_6: a memo attached to a transparent (index 0) address is invalid, even though a second, shielded payment (index 1) also carries a memo."
+  },
+  {
+   "id": "spec_invalid_zero_valued_transparent_output",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "spec-examples"
+   ],
+   "network": "test",
+   "error": "zeroValuedTransparentOutput",
+   "why": "Required coverage vector: a zero-valued output to a transparent address is disallowed by Zcash consensus rules (PaymentError::ZeroValuedTransparentOutput / Zip321Error::ZeroValuedTransparentOutput)."
+  },
+  {
+   "id": "invalid_empty_string",
+   "uri": "",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "parseError",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_0: the empty string is not a valid ZIP-321 URI (it does not even carry the required 'zcash:' prefix). Contrast with the valid 'zcash:' and 'zcash:?' forms."
+  },
+  {
+   "id": "invalid_missing_base_address",
+   "uri": "zcash:?amount=3491405.05201255&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=5740296.87793245",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "recipientMissing",
+   "why": "ZIP-321 spec Invalid Examples #1 / lib.rs invalid_1: missing a payment address at the empty paramindex (index 0), even though amount=/address.1=/amount.1= are all present."
+  },
+  {
+   "id": "invalid_missing_indexed_address",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=1&amount.1=2&address.2=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "recipientMissing",
+   "why": "ZIP-321 spec Invalid Examples #2 / lib.rs invalid_2: missing 'address.1=' even though 'amount.1=' and 'address.2=' are present."
+  },
+  {
+   "id": "invalid_paramindex_leading_zero",
+   "uri": "zcash:?address.0=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.0=2",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "invalidParamIndex",
+   "why": "ZIP-321 spec Invalid Examples #3 / lib.rs invalid_3: 'address.0=' and 'amount.0=' are not permitted; paramindex MUST NOT have leading zeros (the empty paramindex, not '.0', denotes payment index 0)."
+  },
+  {
+   "id": "invalid_duplicate_amount",
+   "uri": "zcash:?amount=1.234&amount=2.345&address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "duplicateParameter",
+   "why": "ZIP-321 spec Invalid Examples #4a / lib.rs invalid_4: duplicate 'amount=' field at the empty paramindex."
+  },
+  {
+   "id": "invalid_duplicate_indexed_amount",
+   "uri": "zcash:?amount.1=1.234&amount.1=2.345&address.1=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "duplicateParameter",
+   "why": "ZIP-321 spec Invalid Examples #4b / lib.rs invalid_5: duplicate 'amount.1=' field at paramindex 1."
+  },
+  {
+   "id": "invalid_paramindex_too_large",
+   "uri": "zcash:?amount.10000=1.23&address.10000=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "invalidParamIndex",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_10: paramindex '10000' exceeds the 4-digit / 0..9999 limit on payment indices."
+  },
+  {
+   "id": "invalid_unrecognized_req_param",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=123.45&req-unknown=x",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "unknownRequiredParameter",
+   "why": "lib.rs test_zip321_spec_invalid_examples invalid_12: an unrecognized 'req-' prefixed parameter ('req-unknown=x') MUST cause the entire URI to be considered invalid, per Forward Compatibility rules."
+  },
+  {
+   "id": "invalid_percent_encoded_amount",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "amountInvalid",
+   "why": "ZIP-321 spec Invalid Examples (percent-encoding trio, line 1): percent-encoding is only permitted in qchar productions (label/message/otherparam values), not in amount values. 'amount=1%30' must be rejected."
+  },
+  {
+   "id": "invalid_percent_encoded_param_name",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?%61mount=1",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "parseError",
+   "why": "ZIP-321 spec Invalid Examples (percent-encoding trio, line 2): percent-encoding is not permitted in parameter names. '%61mount=1' (percent-encoded 'a') must be rejected."
+  },
+  {
+   "id": "invalid_percent_encoded_address",
+   "uri": "zcash:%74mEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "invalidAddress",
+   "why": "ZIP-321 spec Invalid Examples (percent-encoding trio, line 3): percent-encoding is not permitted within the zcashaddress production. '%74mEZ...' (percent-encoded 't') must be rejected."
+  },
+  {
+   "id": "invalid_authority_double_slash",
+   "uri": "zcash://tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "invalidURI",
+   "why": "ZIP-321 spec Invalid Examples: 'zcash://' is invalid because the grammar does not allow '//'; ZIP-321 URIs are not hierarchical URIs and have no authority component."
+  },
+  {
+   "id": "invalid_req_asset_two_recipients_flattened",
+   "uri": "zcash:?address=utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_&address.1=utest1qplk9cnv5u2r0z8a3g7yyjv4x3v5h4d0nx3uq36zj2u4p6h9ty4g8r9xk2q0d2n7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4u3aq&req-asset.1=AJAIAwAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "invalidAddress",
+   "why": "Spec req-asset example with two recipients, flattened to one line. NOTE: the spec's utest1... example addresses are fabricated and fail bech32m checksum verification, so parsers reject the leading address param before evaluating req-asset; see req_asset_with_valid_ua for the pure req-asset rejection case."
+  },
+  {
+   "id": "invalid_req_asset_sapling_multi_issue",
+   "uri": "zcash:?address=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount=5&req-asset=not@valid!chars",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "test",
+   "error": "unknownRequiredParameter",
+   "why": "ZIP-321 Custom Assets 'Invalid Examples' block, flattened from its 3-line wrapped form in zip-0321.rst into a single line. The spec calls out three independent reasons this is invalid (Sapling receivers cannot carry Custom Asset payments; the req-asset value has non-base64url characters '@'/'!'; amount and req-asset are mutually exclusive at the same paramindex). The librustzcash reference oracle rejects it uniformly for the simpler reason that it does not recognize 'req-asset' at all."
+  },
+  {
+   "id": "invalid_req_asset_with_valid_ua",
+   "uri": "zcash:u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf?req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "network": "main",
+   "error": "unknownRequiredParameter",
+   "why": "req-asset (ZSA, ZIP-227) with a checksum-valid mainnet UA from zcash-test-vectors unified_address.json row 0: the address is fine, so rejection must come from the unrecognized required parameter."
+  }
+ ]
+}

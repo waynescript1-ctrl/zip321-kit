@@ -1,0 +1,30 @@
+{
+  "total": 51,
+  "passed": 48,
+  "failed": 3,
+  "skipped": 0,
+  "error_code_agreement": {
+    "same": 0,
+    "of": 28
+  },
+  "failures": [
+    {
+      "id": "structure_empty_request",
+      "uri": "zcash:",
+      "reason": "rejected (EMPTY_REQUEST), expected valid",
+      "why": "lib.rs test_zip321_spec_valid_examples valid_0 (first form): 'zcash:' with no address and no query parses to an empty payment request."
+    },
+    {
+      "id": "structure_empty_request_query_marker",
+      "uri": "zcash:?",
+      "reason": "rejected (NO_PAYMENTS), expected valid",
+      "why": "lib.rs test_zip321_spec_valid_examples valid_0 (second form): 'zcash:?' also parses to an empty payment request."
+    },
+    {
+      "id": "spec_invalid_zero_valued_transparent_output",
+      "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0",
+      "reason": "accepted, expected rejection (zeroValuedTransparentOutput)",
+      "why": "Required coverage vector: a zero-valued output to a transparent address is disallowed by Zcash consensus rules (PaymentError::ZeroValuedTransparentOutput / Zip321Error::ZeroValuedTransparentOutput)."
+    }
+  ]
+}

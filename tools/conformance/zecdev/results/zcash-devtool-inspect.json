@@ -1,0 +1,949 @@
+{
+ "parser": "zcash-devtool inspect @8bb1378",
+ "devtool_commit": "8bb1378341765f2f0c88499a0b35581f24c905c1",
+ "passed": 50,
+ "total": 51,
+ "outcomes": [
+  {
+   "id": "amount_just_below_max_money",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "2099999999999999",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_max_money",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "2100000000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_leading_zeros_050",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "5000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_leading_and_trailing_zeros_00_500",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "50000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_one_with_empty_message",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_parse_simple_large_decimal",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling1n65uaftvs2g7075q2x2a04shfk066u3lldzxsrprfrqtzxnhc9ps73v4lhx4l9yfxj46sl0q90k",
+      "amount_zat": "376876902796286",
+      "memo_hex": null,
+      "label": null,
+      "message": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_roundtrip_1_zat",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "1",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_roundtrip_1000_zat",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "1000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_roundtrip_100000_zat",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_roundtrip_100000000_zat",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount_roundtrip_100000000000_zat",
+   "valid": true,
+   "tags": [
+    "valid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "memo_json_structured",
+   "valid": true,
+   "tags": [
+    "valid",
+    "memos"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": "7b20226b6579223a2022546869732069732061204a534f4e2d73747275637475726564206d656d6f2e22207d",
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "memo_unicode_standalone",
+   "valid": true,
+   "tags": [
+    "valid",
+    "memos"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": "54686973206973206120756e69636f6465206d656d6f20e29ca8f09fa684f09f8f86f09f8e89",
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "spec_valid_single_sapling_amount_memo_message",
+   "valid": true,
+   "tags": [
+    "valid",
+    "spec-examples"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": "5468697320697320612073696d706c65206d656d6f2e",
+      "label": null,
+      "message": "Thank you for your purchase"
+     }
+    ]
+   }
+  },
+  {
+   "id": "spec_valid_multi_recipient",
+   "valid": true,
+   "tags": [
+    "valid",
+    "spec-examples"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount_zat": "12345600000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     },
+     {
+      "index": 1,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "78900000",
+      "memo_hex": "54686973206973206120756e69636f6465206d656d6f20e29ca8f09fa684f09f8f86f09f8e89",
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "spec_valid_regtest_example",
+   "valid": true,
+   "tags": [
+    "valid",
+    "spec-examples"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zregtestsapling1qqqqqqqqqqqqqqqqqqcguyvaw2vjk4sdyeg0lc970u659lvhqq7t0np6hlup5lusxle7505hlz3",
+      "amount_zat": "100000000",
+      "memo_hex": "5468697320697320612073696d706c65206d656d6f2e",
+      "label": null,
+      "message": "Thank you for your purchase"
+     }
+    ]
+   }
+  },
+  {
+   "id": "structure_empty_request",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": []
+   }
+  },
+  {
+   "id": "structure_empty_request_query_marker",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": []
+   }
+  },
+  {
+   "id": "structure_single_address_no_query_params",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling1n65uaftvs2g7075q2x2a04shfk066u3lldzxsrprfrqtzxnhc9ps73v4lhx4l9yfxj46sl0q90k",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "structure_index_gap_only_address_5",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 5,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "structure_unknown_param_preserved",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "structure_empty_memo_on_sapling",
+   "valid": true,
+   "tags": [
+    "valid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": "",
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "invalid_address_sapling_bad_checksum",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_address_unified_mainnet_bad_checksum",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_address_transparent_bad_checksum",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_address_sapling_mixed_case",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_address_sapling_wrong_network",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses",
+    "oracle-skip"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (invalidAddress)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "invalid_address_sprout_mainnet",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "addresses",
+    "oracle-skip"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_amount_exceeds_i64",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_amount_overflow_wraps_positive",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_amount_exceeds_max_money",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_amount_negative",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_amount_trailing_decimal_point",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_amount_leading_decimal_point",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "amounts"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "spec_invalid_memo_on_transparent_address",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "spec-examples"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "spec_invalid_zero_valued_transparent_output",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "spec-examples"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_empty_string",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "OTHER_FORMAT",
+    "detail": "Non-standard transparent script"
+   }
+  },
+  {
+   "id": "invalid_missing_base_address",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_missing_indexed_address",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_paramindex_leading_zero",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_duplicate_amount",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_duplicate_indexed_amount",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_paramindex_too_large",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_unrecognized_req_param",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_percent_encoded_amount",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_percent_encoded_param_name",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_percent_encoded_address",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_authority_double_slash",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_req_asset_two_recipients_flattened",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_req_asset_sapling_multi_issue",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  },
+  {
+   "id": "invalid_req_asset_with_valid_ua",
+   "valid": false,
+   "tags": [
+    "invalid",
+    "structure"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "error": "NOT_ZIP321",
+    "detail": "String does not match known Zcash data formats."
+   }
+  }
+ ]
+}

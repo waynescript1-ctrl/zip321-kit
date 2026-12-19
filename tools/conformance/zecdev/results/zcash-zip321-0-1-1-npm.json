@@ -1,0 +1,24 @@
+{
+  "total": 51,
+  "passed": 49,
+  "failed": 2,
+  "skipped": 0,
+  "error_code_agreement": {
+    "same": 0,
+    "of": 29
+  },
+  "failures": [
+    {
+      "id": "structure_empty_request",
+      "uri": "zcash:",
+      "reason": "rejected (INVALID_URI), expected valid",
+      "why": "lib.rs test_zip321_spec_valid_examples valid_0 (first form): 'zcash:' with no address and no query parses to an empty payment request."
+    },
+    {
+      "id": "structure_empty_request_query_marker",
+      "uri": "zcash:?",
+      "reason": "rejected (NO_PAYMENTS), expected valid",
+      "why": "lib.rs test_zip321_spec_valid_examples valid_0 (second form): 'zcash:?' also parses to an empty payment request."
+    }
+  ]
+}

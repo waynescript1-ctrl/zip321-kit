@@ -208,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--devtool", help="path or command of zcash-devtool")
     ap.add_argument("--adapter", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--json", help="write every outcome to this file")
+    ap.add_argument("--vectors", help="vector file (default: the bundled 147 vectors)")
     ap.add_argument("--jobs", "-j", type=int, default=8)
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
@@ -223,13 +224,13 @@ def main(argv: list[str] | None = None) -> int:
 
     from zip321 import conformance
 
-    vectors = conformance.load_vectors()["vectors"]
+    vectors = conformance.load_vectors(args.vectors)["vectors"]
     me = [sys.executable, str(Path(__file__).resolve()), "--adapter", "--devtool", " ".join(devtool)]
     cmd = subprocess.list2cmdline(me) if os.name == "nt" else shlex.join(me)
     report = conformance.run(cmd, vectors, jobs=args.jobs, timeout=120.0)
     commit = devtool_commit(devtool)
 
-    print(f"zcash-devtool {commit}: {report.passed}/{len(report.outcomes)} vectors agree with zip321-kit")
+    print(f"zcash-devtool {commit}: {report.passed}/{len(report.outcomes)} vectors agree with " + ("zip321-kit" if args.vectors is None else Path(args.vectors).name))
     for o in report.failed:
         print(f"  {o.vector['id']}: {o.reason}")
     for o in report.outcomes:

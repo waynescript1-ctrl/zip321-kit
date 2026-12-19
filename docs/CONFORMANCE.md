@@ -275,6 +275,46 @@ output is in `tools/conformance/results/z-labs-zip321-0-1-1-npm.json`. By kind:
 - **Empty requests.** The crate returns an empty `TransactionRequest` for
   `zcash:` and `zcash:?`; a wallet calling it must check for zero payments.
 
+## An outside corpus: ZecDev zcash-zip321-test-vectors
+
+Our 147 vectors were written by us, so our parsers pass them by construction.
+[zecdev/zcash-zip321-test-vectors](https://github.com/zecdev/zcash-zip321-test-vectors)
+(MIT, commit `f76de74`) is a corpus of 51 vectors written by other people for the
+Swift and Kotlin ZIP 321 libraries and checked against the librustzcash `zip321`
+crate. `tools/zecdev_corpus.py` converts it to our vector format without
+touching a URI (memo base64 to hex, `amountZat` to a string; `--check` re-converts
+and compares), so every adapter above runs it unchanged:
+
+```sh
+python -m zip321 conformance --vectors tools/conformance/zecdev/zecdev-vectors.json -- <adapter>
+```
+
+| parser | agrees with the corpus | raw outcomes |
+|---|---:|---|
+| zcash-devtool `inspect` at `8bb1378` (librustzcash, the corpus's own reference) | 50/51 | [`zcash-devtool-inspect.json`](../tools/conformance/zecdev/results/zcash-devtool-inspect.json) |
+| zcash-zip321 0.1.1 (npm) | 49/51 | [`zcash-zip321-0-1-1-npm.json`](../tools/conformance/zecdev/results/zcash-zip321-0-1-1-npm.json) |
+| zip321-kit (Python) | 48/51 | [`zip321-kit-python.json`](../tools/conformance/zecdev/results/zip321-kit-python.json) |
+| zip321-kit `web/zip321.js` | 48/51 | [`zip321-kit-web-zip321-js.json`](../tools/conformance/zecdev/results/zip321-kit-web-zip321-js.json) |
+| @z-labs/zip321 0.1.1 (npm) | 29/51 | [`z-labs-zip321-0-1-1-npm.json`](../tools/conformance/zecdev/results/z-labs-zip321-0-1-1-npm.json) |
+
+devtool, which uses the corpus's reference crate, disagrees only on the one
+vector the corpus itself marks as beyond that crate (`oracleSkip`: a testnet
+address under a mainnet context). That is also a check that the conversion kept
+every vector's meaning.
+
+Our parsers disagree with the corpus on three vectors, and each is a point
+already listed above (in "Open questions" and the "stricter reading" table);
+the corpus found nothing new in our code:
+
+| vector | corpus | zip321-kit | why we keep ours |
+|---|---|---|---|
+| `structure_empty_request` (`zcash:`) | valid, 0 payments | `EMPTY_REQUEST` | the ZIP 321 ABNF needs an address or `?` after `zcash:` (`zcashurn = "zcash:" ( zcashaddress [ "?" zcashparams ] / "?" zcashparams )`), and URIs that do not match the grammar MUST NOT be accepted |
+| `structure_empty_request_query_marker` (`zcash:?`) | valid, 0 payments | `NO_PAYMENTS` | our stricter reading, not a MUST: the grammar admits it, but the ZIP describes a request as "having one or more payments", and a request with no payment cannot be paid |
+| `spec_invalid_zero_valued_transparent_output` (`tm…?amount=0`) | invalid | accepted | the amount grammar allows `0`; the crate, `zcash-zip321` and now this corpus reject it as a consensus matter. Three sources against one: this is the strongest open question, and it belongs in the ZIP text |
+
+@z-labs/zip321 fails the same way as on our vectors: it checks no addresses and
+accepts `amount=1%30`-style percent-encoding (`invalid_percent_encoded_amount`).
+
 ## Reproduce
 
 ```sh
