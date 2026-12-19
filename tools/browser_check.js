@@ -1,0 +1,120 @@
+// Headless end-to-end check of web/index.html opened from disk (file://).
+// Usage: node --experimental-websocket tools/browser_check.js <chrome-or-edge-exe> [screenshot-dir]
+// Starts the browser headless (no window), fills the form through the DevTools
+// protocol, and asserts on the result. Exits non-zero on any failure or console error.
+const { spawn } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+
+const exe = process.argv[2];
+const shots = process.argv[3];
+const page = "file:///" + path.resolve(__dirname, "..", "web", "index.html").replace(/\\/g, "/");
+const port = 9300 + Math.floor(Math.random() * 500);
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "zip321-browser-"));
+const proc = spawn(exe, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1200,1500", "about:blank"], { stdio: "ignore" });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws, id = 0;
+const pending = new Map();
+const consoleErrors = [];
+function send(method, params) {
+  return new Promise((resolve, reject) => {
+    const i = ++id;
+    pending.set(i, { resolve, reject });
+    ws.send(JSON.stringify({ id: i, method, params: params || {} }));
+  });
+}
+async function evaluate(expr) {
+  const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error("page exception: " + JSON.stringify(r.exceptionDetails).slice(0, 400));
+  return r.result.value;
+}
+async function shot(name) {
+  if (!shots) return;
+  const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+  fs.writeFileSync(path.join(shots, name), Buffer.from(r.data, "base64"));
+}
+function fill(sel, value, row) {
+  return evaluate(`(() => { const r = document.querySelectorAll('#recipients .recipient')[${row || 0}];
+    const n = r.querySelector('${sel}'); n.value = ${JSON.stringify(value)};
+    n.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+}
+const failures = [];
+function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? "ok   " : "FAIL ") + msg); }
+
+(async () => {
+  let targets;
+  for (let i = 0; i < 50; i++) {
+    try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.length) break; } catch (e) { /* not up yet */ }
+    await sleep(200);
+  }
+  const target = targets.find((t) => t.type === "page");
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener("open", r));
+  ws.addEventListener("message", (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result); }
+    if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consoleErrors.push(JSON.stringify(m.params.args).slice(0, 300));
+    if (m.method === "Runtime.exceptionThrown") consoleErrors.push(JSON.stringify(m.params.exceptionDetails).slice(0, 300));
+    if (m.method === "Log.entryAdded" && m.params.entry.level === "error") consoleErrors.push(m.params.entry.text);
+    if (m.method === "Network.requestWillBeSent" && !m.params.request.url.startsWith("file:") && !m.params.request.url.startsWith("data:") && !m.params.request.url.startsWith("blob:")) {
+      consoleErrors.push("network request: " + m.params.request.url);
+    }
+  });
+  await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable"); await send("Network.enable");
+  await send("Page.navigate", { url: page });
+  await sleep(1500);
+
+  expect(await evaluate("typeof Zip321 === 'object' && typeof qrcodegen === 'object'"), "scripts load from file:// under the CSP");
+  await evaluate("document.querySelector('[data-lang=en]').click()");
+  const ZS = "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez";
+  await fill('[name="address"]', ZS);
+  await fill('[name="amount"]', "0.1");
+  await fill('[name="memo"]', "Order #42");
+  await fill('[name="label"]', "Coffee shop");
+  const uri = await evaluate("document.querySelector('#uri').textContent");
+  expect(uri === `zcash:${ZS}?amount=0.1&memo=T3JkZXIgIzQy&label=Coffee%20shop`, "generator builds the expected URI: " + uri);
+  expect(await evaluate("!!document.querySelector('#qr svg path') && document.querySelector('#qr svg path').getAttribute('d').length > 1000"), "QR SVG is rendered");
+  expect((await evaluate("document.querySelector('.hint[data-for=address]').textContent")).includes("Sapling"), "address is recognised as Sapling");
+  await shot("create-en.png");
+
+  await fill('[name="address"]', "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC");
+  expect((await evaluate("document.querySelector('.hint[data-for=memo]').textContent")).includes("Transparent addresses"), "memo to transparent address is explained");
+  expect(await evaluate("document.querySelector('#out').hidden"), "no link is shown while the form is invalid");
+  await fill('[name="memo"]', "");
+  await fill('[name="amount"]', "1,5");
+  expect((await evaluate("document.querySelector('.hint[data-for=amount]').classList.contains('bad')")), "bad amount is flagged");
+  await fill('[name="amount"]', "1.5");
+  await evaluate("document.querySelector('#add').click()");
+  await fill('[name="address"]', ZS, 1);
+  await fill('[name="amount"]', "2", 1);
+  await evaluate("document.querySelector('#network').value='main'; document.querySelector('#network').dispatchEvent(new Event('change'))");
+  expect((await evaluate("document.querySelectorAll('.hint[data-for=address]')[1].textContent")).includes("different network"), "testnet address rejected when mainnet is selected");
+  await evaluate("document.querySelector('#network').value=''; document.querySelector('#network').dispatchEvent(new Event('change'))");
+  expect((await evaluate("document.querySelector('#out-error').textContent")).includes("mixes mainnet and testnet"), "mixed networks explained");
+
+  await evaluate("document.querySelector('[data-lang=ru]').click()");
+  expect((await evaluate("document.querySelector('#out-error').textContent")).includes("смешаны"), "Russian explanation");
+  await evaluate("document.querySelector('[data-lang=kk]').click()");
+  expect((await evaluate("document.querySelector('#out-error').textContent")).includes("араласқан"), "Kazakh explanation");
+  expect((await evaluate("document.querySelector('.privacy h2').textContent")) === "Кім не көреді", "Kazakh privacy note");
+
+  await evaluate("document.querySelector('#tab-check').click()");
+  expect(await evaluate("getComputedStyle(document.querySelector('#panel-create')).display === 'none'"), "create panel is hidden on the check tab");
+  await evaluate("document.querySelector('#examples button').click()");
+  expect((await evaluate("document.querySelector('#check-out').textContent")).includes("ZIP 321"), "valid example is accepted");
+  expect((await evaluate("document.querySelector('#check-out').textContent")).includes("123.456"), "amounts are shown");
+  await shot("check-valid-kk.png");
+  await evaluate("document.querySelector('[data-lang=en]').click()");
+  await evaluate("document.querySelectorAll('#examples button')[2].click()");
+  const txt = await evaluate("document.querySelector('#check-out').textContent");
+  expect(txt.includes("Invalid link") && txt.includes("base64url") && txt.includes("memo"), "padded memo explained");
+  await shot("check-invalid-en.png");
+
+  expect(consoleErrors.length === 0, "no console errors or network requests: " + consoleErrors.join(" | "));
+  ws.close();
+  proc.kill();
+  process.exit(failures.length ? 1 : 0);
+})().catch((e) => { console.error(e); proc.kill(); process.exit(2); });

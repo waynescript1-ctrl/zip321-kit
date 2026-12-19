@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Zcash payment link (ZIP 321)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1 data-i18n="title">Zcash payment link</h1>
+      <p class="sub" data-i18n="subtitle"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="kk">KK</button>
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-create" aria-selected="true" data-i18n="tabCreate"></button>
+    <button type="button" role="tab" id="tab-check" aria-selected="false" data-i18n="tabCheck"></button>
+    <label class="net"><span data-i18n="network"></span>
+      <select id="network">
+        <option value="" data-i18n="netAny"></option>
+        <option value="main" data-i18n="netMain"></option>
+        <option value="test" data-i18n="netTest"></option>
+      </select>
+    </label>
+  </div>
+
+  <section id="panel-create" class="panel grid">
+    <div>
+      <div id="recipients"></div>
+      <button type="button" id="add" class="ghost" data-i18n="addRecipient"></button>
+    </div>
+    <aside class="result" aria-live="polite">
+      <h2 data-i18n="result"></h2>
+      <div id="out-empty" class="muted" data-i18n="emptyResult"></div>
+      <div id="out-error" class="error" hidden></div>
+      <div id="out" hidden>
+        <div id="qr" class="qr"></div>
+        <code id="uri" class="uri"></code>
+        <div class="actions">
+          <button type="button" id="copy" data-i18n="copy"></button>
+          <button type="button" id="download" class="ghost" data-i18n="downloadSvg"></button>
+          <a id="open" class="ghost button" data-i18n="openWallet"></a>
+        </div>
+        <p id="qr-error" class="warn" hidden data-i18n="qrTooLong"></p>
+      </div>
+    </aside>
+  </section>
+
+  <section id="panel-check" class="panel" hidden>
+    <textarea id="check-input" rows="4" spellcheck="false" autocomplete="off" data-i18n-ph="checkPh"></textarea>
+    <div class="examples"><span data-i18n="examples"></span> <span id="examples"></span></div>
+    <div id="check-out" aria-live="polite"></div>
+  </section>
+
+  <section class="privacy">
+    <h2 data-i18n="privacyTitle"></h2>
+    <ul id="privacy"></ul>
+  </section>
+</main>
+
+<footer class="wrap foot"><span data-i18n="footer"></span></footer>
+
+<template id="recipient-tpl">
+  <fieldset class="recipient">
+    <legend><span data-i18n="recipient"></span> <span class="num"></span>
+      <button type="button" class="link remove" data-i18n="remove"></button></legend>
+    <label><span data-i18n="address"></span>
+      <input name="address" autocomplete="off" spellcheck="false" data-i18n-ph="addressPh"></label>
+    <div class="hint info" data-for="address"></div>
+    <label><span data-i18n="amount"></span>
+      <input name="amount" inputmode="decimal" autocomplete="off" placeholder="0.1"></label>
+    <div class="hint" data-for="amount" data-i18n="amountHint"></div>
+    <label><span data-i18n="memo"></span> <span class="count"></span>
+      <textarea name="memo" rows="2"></textarea></label>
+    <div class="hint" data-for="memo" data-i18n="memoHint"></div>
+    <div class="two">
+      <label><span data-i18n="label"></span><input name="label" autocomplete="off"></label>
+      <label><span data-i18n="message"></span><input name="message" autocomplete="off"></label>
+    </div>
+    <div class="hint" data-for="label" data-i18n="labelHint"></div>
+  </fieldset>
+</template>
+
+<script src="qrcodegen.js"></script>
+<script src="zip321.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
