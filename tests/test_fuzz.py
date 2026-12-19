@@ -106,6 +106,8 @@ def semantic(req: PaymentRequest) -> list[dict]:
         d = p.to_json()
         d.pop("index")
         d.pop("address_info", None)
+        if "other_params" in d:  # keys carry the payment's index as written ("foo.2")
+            d["other_params"] = {k.split(".")[0]: v for k, v in d["other_params"].items()}
         out.append(d)
     return out
 

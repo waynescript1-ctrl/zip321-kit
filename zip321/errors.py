@@ -50,7 +50,7 @@ class Zip321Error(ValueError):
         assert code in CODES, code
         self.code = code
         self.detail = detail
-        self.param = param
+        self.param = param or None  # an empty name ("&=x") is reported as no parameter, as in web/zip321.js
         msg = code + (f" ({param})" if param else "") + (f": {detail}" if detail else "")
         super().__init__(msg)
 

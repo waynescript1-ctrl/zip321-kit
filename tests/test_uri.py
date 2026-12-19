@@ -149,3 +149,9 @@ def test_build_takes_back_parsed_unknown_params_of_any_payment():
     ps = [Payment(p.address, p.amount_zat, p.memo, p.label, p.message, p.asset, dict(p.other)) for p in parse(uri).payments]
     assert ps[1].other == {"foo.1": "x y", "flag.1": None}
     assert build(ps) == uri
+
+
+def test_empty_parameter_name_is_reported_without_param():
+    # found by the Python/JavaScript differential fuzz: Python said param '', JavaScript null
+    exc = validate("zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&=x")
+    assert exc.code == "INVALID_PARAM_NAME" and exc.param is None
