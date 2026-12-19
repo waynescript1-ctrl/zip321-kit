@@ -334,5 +334,5 @@ doc = {
 }
 out = ROOT / "zip321" / "vectors" / "zip321-vectors.json"
 out.parent.mkdir(exist_ok=True)
-out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 print(f"wrote {len(V)} vectors to {out}")
