@@ -46,10 +46,19 @@
       $("#panel-" + name).hidden = which !== name;
     }
     $(".net").hidden = which === "invoice"; // the invoice names its own network
+    $(".shield").hidden = which === "invoice";
   }
   for (const name of TABS) $("#tab-" + name).addEventListener("click", () => showTab(name));
   $("#network").addEventListener("change", () => { update(); check(); });
   const network = () => $("#network").value || null;
+  $("#shielded-only").addEventListener("change", () => { update(); check(); });
+  const shieldedOnly = () => $("#shielded-only").checked;
+  // why a recipient fails the shielded-only guard, or null if it passes
+  function shieldedProblem(info) {
+    const parts = Z.transparentParts(info);
+    if (!parts.length) return null;
+    return info.kind === "unified" ? t("shUaTransparent").replace("{r}", parts.join(", ")) : t("shTransparent");
+  }
 
   // ---------------------------------------------------------- recipients
   function addRecipient() {
@@ -108,6 +117,8 @@
           if (network() && info.network !== network()) throw new Z.Zip321Error("NETWORK_MISMATCH");
           ah.textContent = describe(info);
           ah.classList.add("ok");
+          const sp = shieldedOnly() ? shieldedProblem(info) : null;
+          if (sp) { ah.textContent = describe(info) + ". " + sp; ah.classList.replace("ok", "bad"); fieldError = true; }
         } catch (e) { ah.textContent = explain(e.code); ah.classList.add("bad"); fieldError = true; }
       }
       // amount
@@ -169,11 +180,13 @@
       box.replaceChildren(document.importNode(doc.documentElement, true));
       $("#qr-error").hidden = true;
       $("#download").hidden = false;
+      $("#download-png").hidden = false;
     } catch (e) {
       currentSvg = "";
       box.replaceChildren();
       $("#qr-error").hidden = false;
       $("#download").hidden = true;
+      $("#download-png").hidden = true;
     }
   }
 
@@ -188,9 +201,26 @@
   });
   $("#download").addEventListener("click", () => {
     if (!currentSvg) return;
-    const a = el("a", { href: URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml" })), download: "zcash-payment-qr.svg" });
+    const a = el("a", { href: URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml" })), download: Z.qrFileName(currentUri, "svg") });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  // PNG: the same QR matrix drawn on a canvas, 8 px per module, 4-module white border (as zip321/qr.py qr_png)
+  function qrPngDataUrl(text) {
+    const qr = qrcodegen.QrCode.encodeText(text, qrcodegen.QrCode.Ecc.MEDIUM);
+    const border = 4, scale = 8, dim = (qr.size + 2 * border) * scale;
+    const c = document.createElement("canvas");
+    c.width = c.height = dim;
+    const g = c.getContext("2d");
+    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, dim, dim);
+    g.fillStyle = "#000000";
+    for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) if (qr.getModule(x, y)) g.fillRect((x + border) * scale, (y + border) * scale, scale, scale);
+    return c.toDataURL("image/png");
+  }
+  $("#download-png").addEventListener("click", () => {
+    if (!currentUri) return;
+    const a = el("a", { href: qrPngDataUrl(currentUri), download: Z.qrFileName(currentUri, "png") });
+    document.body.append(a); a.click(); a.remove();
   });
 
   // ---------------------------------------------------------- check
@@ -231,7 +261,12 @@
       out.replaceChildren(el("div", { class: "verdict bad-box" }, rows));
       return;
     }
+    const issues = shieldedOnly() ? Z.shieldedOnlyIssues(req) : [];
     const blocks = [el("h3", { class: "good", text: "✓ " + t("valid") })];
+    if (issues.length) {
+      blocks.push(el("h3", { class: "bad", text: "✗ " + t("shCheckBad") }));
+      for (const i of issues) blocks.push(el("p", { class: "shield-issue", text: t("payment") + " " + i.payment + ": " + shieldedProblem(req.payments[i.payment - 1].info) }));
+    }
     let total = 0n;
     for (const p of req.payments) {
       const dl = el("dl");
@@ -248,7 +283,7 @@
       blocks.push(el("div", { class: "payment" }, [el("h4", { text: t("payment") + " " + (req.payments.indexOf(p) + 1) + (p.index ? "  (paramindex ." + p.index + ")" : "") }), dl]));
     }
     if (req.payments.length > 1) blocks.push(el("p", { class: "total", text: t("total") + ": " + Z.formatAmount(total) + " ZEC" }));
-    out.replaceChildren(el("div", { class: "verdict good-box" }, blocks));
+    out.replaceChildren(el("div", { class: "verdict " + (issues.length ? "bad-box" : "good-box") }, blocks));
   }
 
   // ---------------------------------------------------------- compare with an invoice

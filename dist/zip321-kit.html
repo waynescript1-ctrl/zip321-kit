@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zWMKz2wIJ3HcHKaVPOS8EwOjNP88hmeJ238OvvonTdc=' 'sha256-yjuzOGKooag5bK5mcb/56uLdUyqJkKjLXfnsWa3xhVg=' 'sha256-1PRNjKWXOznP1QyzQdwgT+jyU+DyMusik4GI6pt6ds8=' 'sha256-HLILuSOI+ASeohw67qsvC8cRr60YeDh/DJyQEeHvMsw=' 'sha256-rxc3RtaHro6xkM2mmomvzXJfLep3qssFnrrlJjJ89dA='; style-src 'sha256-vzfBc+L3gruxksYQomjzN9GEGkraSyoAWqDL+BCBJb4='; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zWMKz2wIJ3HcHKaVPOS8EwOjNP88hmeJ238OvvonTdc=' 'sha256-Ndm7/03hun2xYWU8dt0v3MsSNTcl2zQEG49kQlj3lSU=' 'sha256-JJEXKlSDzr3hjwvQD8Yt+HVRl5mZmZWRLtcC2hKNOhE=' 'sha256-HLILuSOI+ASeohw67qsvC8cRr60YeDh/DJyQEeHvMsw=' 'sha256-QSmdQlgemi37cAhbFXV++V1xHDoEuk73+zq4wm7OxK8='; style-src 'sha256-zg0kfUVEo9LsE8v8oDj/n4SkSI2Vv8KJxGZQHn+731s='; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Zcash payment link (ZIP 321)</title>
 <style>
@@ -41,6 +41,8 @@ h1::before { content: "ⓩ "; color: var(--accent); }
 .tabs [role="tab"] { border: 1px solid var(--line); background: var(--card); padding: 8px 16px; border-radius: 999px; font: inherit; cursor: pointer; color: var(--muted); }
 .tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .net { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem; }
+.shield { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: .9rem; cursor: pointer; }
+.shield input { width: auto; margin: 0; }
 select, input, textarea {
   font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%;
 }
@@ -161,6 +163,7 @@ table.cmp tr.st-extra, table.cmp tr.st-missing { background: #fdecea; }
         <option value="test" data-i18n="netTest"></option>
       </select>
     </label>
+    <label class="shield"><input type="checkbox" id="shielded-only"> <span data-i18n="shieldedOnly"></span></label>
   </div>
 
   <section id="panel-create" class="panel grid">
@@ -178,6 +181,7 @@ table.cmp tr.st-extra, table.cmp tr.st-missing { background: #fdecea; }
         <div class="actions">
           <button type="button" id="copy" data-i18n="copy"></button>
           <button type="button" id="download" class="ghost" data-i18n="downloadSvg"></button>
+          <button type="button" id="download-png" class="ghost" data-i18n="downloadPng"></button>
           <a id="open" class="ghost button" data-i18n="openWallet"></a>
         </div>
         <p id="qr-error" class="warn" hidden data-i18n="qrTooLong"></p>
@@ -1991,8 +1995,29 @@ var qrcodegen = new function() {
     };
   }
 
+  // Shielded-only guard (same rules as zip321/shielded.py): transparent and TEX
+  // recipients, and Unified Addresses with a P2PKH or P2SH receiver (ZIP 316).
+  function transparentParts(info) {
+    if (info.kind === "p2pkh" || info.kind === "p2sh" || info.kind === "tex") return [info.kind];
+    if (info.kind === "unified") return info.receivers.filter((r) => r === "p2pkh" || r === "p2sh");
+    return [];
+  }
+  function shieldedOnlyIssues(req) {
+    const out = [];
+    req.payments.forEach((p, i) => {
+      const inf = p.info || decodeAddress(p.address);
+      const parts = transparentParts(inf);
+      if (parts.length) out.push({ payment: i + 1, paramindex: p.index, address: p.address, kind: inf.kind, transparent: parts,
+        code: inf.kind === "unified" ? "UA_TRANSPARENT_RECEIVER" : "TRANSPARENT_ADDRESS" });
+    });
+    return out;
+  }
+  // Download name for a QR image: zcash-payment-<first 8 hex of SHA-256(uri)>.<ext> (as zip321/qr.py qr_filename).
+  function qrFileName(uri, ext) { return "zcash-payment-" + hex(sha256(utf8enc.encode(uri))).slice(0, 8) + "." + ext; }
+
   return {
     parse, validate, build, toJSON, decodeAddress, parseAmount, formatAmount, decodeMemo, encodeMemo,
+    transparentParts, shieldedOnlyIssues, qrFileName,
     Zip321Error,
     _internal: { sha256, blake2b, f4jumble, f4jumbleInv, bech32Decode, bech32Encode, base58checkDecode, base58checkEncode, b64urlEncode, b64urlDecode, encodeUnified, hex, fromHex },
   };
@@ -2054,6 +2079,11 @@ var qrcodegen = new function() {
       copy: "Copy",
       copied: "Copied",
       downloadSvg: "Download QR (SVG)",
+      downloadPng: "Download PNG",
+      shieldedOnly: "Shielded only",
+      shTransparent: "Shielded only: this is a transparent address. The amount and both addresses are public on the blockchain.",
+      shUaTransparent: "Shielded only: this Unified Address also has a transparent receiver ({r}). A wallet without shielded support could pay it transparently (ZIP 316).",
+      shCheckBad: "Not fully shielded",
       openWallet: "Open in wallet",
       checkPh: "Paste a zcash: link here",
       examples: "Examples:",
@@ -2142,6 +2172,11 @@ var qrcodegen = new function() {
       copy: "Копировать",
       copied: "Скопировано",
       downloadSvg: "Скачать QR (SVG)",
+      downloadPng: "Скачать PNG",
+      shieldedOnly: "Только защищённые",
+      shTransparent: "Только защищённые: это прозрачный адрес. Сумма и оба адреса видны всем в блокчейне.",
+      shUaTransparent: "Только защищённые: в этом Unified Address есть и прозрачный получатель ({r}). Кошелёк без поддержки защищённых адресов может заплатить на него открыто (ZIP 316).",
+      shCheckBad: "Ссылка защищена не полностью",
       openWallet: "Открыть в кошельке",
       checkPh: "Вставьте ссылку zcash: сюда",
       examples: "Примеры:",
@@ -2230,6 +2265,11 @@ var qrcodegen = new function() {
       copy: "Көшіру",
       copied: "Көшірілді",
       downloadSvg: "QR жүктеу (SVG)",
+      downloadPng: "PNG жүктеу",
+      shieldedOnly: "Тек қорғалған",
+      shTransparent: "Тек қорғалған: бұл ашық мекенжай. Сома мен екі мекенжай блокчейнде бәріне көрінеді.",
+      shUaTransparent: "Тек қорғалған: бұл Unified Address-те ашық алушы да бар ({r}). Қорғалған мекенжайларды қолдамайтын әмиян оған ашық төлей алады (ZIP 316).",
+      shCheckBad: "Сілтеме толық қорғалмаған",
       openWallet: "Әмиянда ашу",
       checkPh: "zcash: сілтемесін осында қойыңыз",
       examples: "Мысалдар:",
@@ -2771,10 +2811,19 @@ var qrcodegen = new function() {
       $("#panel-" + name).hidden = which !== name;
     }
     $(".net").hidden = which === "invoice"; // the invoice names its own network
+    $(".shield").hidden = which === "invoice";
   }
   for (const name of TABS) $("#tab-" + name).addEventListener("click", () => showTab(name));
   $("#network").addEventListener("change", () => { update(); check(); });
   const network = () => $("#network").value || null;
+  $("#shielded-only").addEventListener("change", () => { update(); check(); });
+  const shieldedOnly = () => $("#shielded-only").checked;
+  // why a recipient fails the shielded-only guard, or null if it passes
+  function shieldedProblem(info) {
+    const parts = Z.transparentParts(info);
+    if (!parts.length) return null;
+    return info.kind === "unified" ? t("shUaTransparent").replace("{r}", parts.join(", ")) : t("shTransparent");
+  }
 
   // ---------------------------------------------------------- recipients
   function addRecipient() {
@@ -2833,6 +2882,8 @@ var qrcodegen = new function() {
           if (network() && info.network !== network()) throw new Z.Zip321Error("NETWORK_MISMATCH");
           ah.textContent = describe(info);
           ah.classList.add("ok");
+          const sp = shieldedOnly() ? shieldedProblem(info) : null;
+          if (sp) { ah.textContent = describe(info) + ". " + sp; ah.classList.replace("ok", "bad"); fieldError = true; }
         } catch (e) { ah.textContent = explain(e.code); ah.classList.add("bad"); fieldError = true; }
       }
       // amount
@@ -2894,11 +2945,13 @@ var qrcodegen = new function() {
       box.replaceChildren(document.importNode(doc.documentElement, true));
       $("#qr-error").hidden = true;
       $("#download").hidden = false;
+      $("#download-png").hidden = false;
     } catch (e) {
       currentSvg = "";
       box.replaceChildren();
       $("#qr-error").hidden = false;
       $("#download").hidden = true;
+      $("#download-png").hidden = true;
     }
   }
 
@@ -2913,9 +2966,26 @@ var qrcodegen = new function() {
   });
   $("#download").addEventListener("click", () => {
     if (!currentSvg) return;
-    const a = el("a", { href: URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml" })), download: "zcash-payment-qr.svg" });
+    const a = el("a", { href: URL.createObjectURL(new Blob([currentSvg], { type: "image/svg+xml" })), download: Z.qrFileName(currentUri, "svg") });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  // PNG: the same QR matrix drawn on a canvas, 8 px per module, 4-module white border (as zip321/qr.py qr_png)
+  function qrPngDataUrl(text) {
+    const qr = qrcodegen.QrCode.encodeText(text, qrcodegen.QrCode.Ecc.MEDIUM);
+    const border = 4, scale = 8, dim = (qr.size + 2 * border) * scale;
+    const c = document.createElement("canvas");
+    c.width = c.height = dim;
+    const g = c.getContext("2d");
+    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, dim, dim);
+    g.fillStyle = "#000000";
+    for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) if (qr.getModule(x, y)) g.fillRect((x + border) * scale, (y + border) * scale, scale, scale);
+    return c.toDataURL("image/png");
+  }
+  $("#download-png").addEventListener("click", () => {
+    if (!currentUri) return;
+    const a = el("a", { href: qrPngDataUrl(currentUri), download: Z.qrFileName(currentUri, "png") });
+    document.body.append(a); a.click(); a.remove();
   });
 
   // ---------------------------------------------------------- check
@@ -2956,7 +3026,12 @@ var qrcodegen = new function() {
       out.replaceChildren(el("div", { class: "verdict bad-box" }, rows));
       return;
     }
+    const issues = shieldedOnly() ? Z.shieldedOnlyIssues(req) : [];
     const blocks = [el("h3", { class: "good", text: "✓ " + t("valid") })];
+    if (issues.length) {
+      blocks.push(el("h3", { class: "bad", text: "✗ " + t("shCheckBad") }));
+      for (const i of issues) blocks.push(el("p", { class: "shield-issue", text: t("payment") + " " + i.payment + ": " + shieldedProblem(req.payments[i.payment - 1].info) }));
+    }
     let total = 0n;
     for (const p of req.payments) {
       const dl = el("dl");
@@ -2973,7 +3048,7 @@ var qrcodegen = new function() {
       blocks.push(el("div", { class: "payment" }, [el("h4", { text: t("payment") + " " + (req.payments.indexOf(p) + 1) + (p.index ? "  (paramindex ." + p.index + ")" : "") }), dl]));
     }
     if (req.payments.length > 1) blocks.push(el("p", { class: "total", text: t("total") + ": " + Z.formatAmount(total) + " ZEC" }));
-    out.replaceChildren(el("div", { class: "verdict good-box" }, blocks));
+    out.replaceChildren(el("div", { class: "verdict " + (issues.length ? "bad-box" : "good-box") }, blocks));
   }
 
   // ---------------------------------------------------------- compare with an invoice

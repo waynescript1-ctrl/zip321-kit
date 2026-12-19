@@ -31,6 +31,8 @@ h1::before { content: "ⓩ "; color: var(--accent); }
 .tabs [role="tab"] { border: 1px solid var(--line); background: var(--card); padding: 8px 16px; border-radius: 999px; font: inherit; cursor: pointer; color: var(--muted); }
 .tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .net { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem; }
+.shield { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: .9rem; cursor: pointer; }
+.shield input { width: auto; margin: 0; }
 select, input, textarea {
   font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%;
 }

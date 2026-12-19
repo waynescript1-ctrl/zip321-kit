@@ -82,6 +82,31 @@ function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? 
   expect((await evaluate("document.querySelector('.hint[data-for=address]').textContent")).includes("Sapling"), "address is recognised as Sapling");
   await shot("create-en.png");
 
+  // PNG download: capture the link the button clicks, then read the PNG back and compare it with the QR matrix
+  const png = await evaluate(`(async () => {
+    let got = null;
+    const orig = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { got = { href: this.href, download: this.download }; };
+    try { document.querySelector('#download-png').click(); } finally { HTMLAnchorElement.prototype.click = orig; }
+    if (!got) return null;
+    const img = new Image(); img.src = got.href; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, c.width, c.height).data;
+    const uri = document.querySelector('#uri').textContent;
+    const qr = qrcodegen.QrCode.encodeText(uri, qrcodegen.QrCode.Ecc.MEDIUM);
+    let bad = 0;
+    for (let y = -4; y < qr.size + 4; y++) for (let x = -4; x < qr.size + 4; x++) {
+      const dark = x >= 0 && y >= 0 && x < qr.size && y < qr.size && qr.getModule(x, y);
+      const v = px[(((y + 4) * 8 + 4) * c.width + (x + 4) * 8 + 4) * 4];
+      if (v !== (dark ? 0 : 255)) bad++;
+    }
+    return { download: got.download, expected: Zip321.qrFileName(uri, 'png'), prefix: got.href.slice(0, 22), width: img.width, size: qr.size, bad };
+  })()`);
+  expect(png && png.prefix === "data:image/png;base64,", "PNG download is a data: URL made on the page (no network)");
+  expect(png && /^zcash-payment-[0-9a-f]{8}\.png$/.test(png.download) && png.download === png.expected, "PNG file name carries the URI hash: " + (png && png.download));
+  expect(png && png.width === (png.size + 8) * 8 && png.bad === 0, "PNG pixels equal the QR matrix" + (png ? ` (${png.bad} wrong modules)` : ""));
+
   await fill('[name="address"]', "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC");
   expect((await evaluate("document.querySelector('.hint[data-for=memo]').textContent")).includes("Transparent addresses"), "memo to transparent address is explained");
   expect(await evaluate("document.querySelector('#out').hidden"), "no link is shown while the form is invalid");
@@ -89,6 +114,11 @@ function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? 
   await fill('[name="amount"]', "1,5");
   expect((await evaluate("document.querySelector('.hint[data-for=amount]').classList.contains('bad')")), "bad amount is flagged");
   await fill('[name="amount"]', "1.5");
+  expect(!(await evaluate("document.querySelector('#out').hidden")), "a transparent recipient is valid ZIP 321 by default");
+  await evaluate("document.querySelector('#shielded-only').click()");
+  expect((await evaluate("document.querySelector('.hint[data-for=address]').textContent")).includes("Shielded only: this is a transparent address"), "shielded-only flags a t-address");
+  expect(await evaluate("document.querySelector('#out').hidden"), "shielded-only: no link for a transparent recipient");
+  await evaluate("document.querySelector('#shielded-only').click()");
   await evaluate("document.querySelector('#add').click()");
   await fill('[name="address"]', ZS, 1);
   await fill('[name="amount"]', "2", 1);
@@ -110,6 +140,11 @@ function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? 
   expect((await evaluate("document.querySelector('#check-out').textContent")).includes("123.456"), "amounts are shown");
   await shot("check-valid-kk.png");
   await evaluate("document.querySelector('[data-lang=en]').click()");
+  await evaluate("document.querySelector('#shielded-only').click()");
+  let sh = await evaluate("document.querySelector('#check-out').textContent");
+  expect(sh.includes("Not fully shielded") && sh.includes("Payment 1: Shielded only") && !sh.includes("Payment 2: Shielded"), "shielded-only flags the transparent payment in a checked link");
+  await evaluate("document.querySelector('#shielded-only').click()");
+  expect(!(await evaluate("document.querySelector('#check-out').textContent")).includes("Not fully shielded"), "shielded-only off: no flag");
   await evaluate("document.querySelectorAll('#examples button')[2].click()");
   const txt = await evaluate("document.querySelector('#check-out').textContent");
   expect(txt.includes("Invalid link") && txt.includes("base64url") && txt.includes("memo"), "padded memo explained");
