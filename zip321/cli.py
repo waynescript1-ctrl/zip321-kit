@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,address,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,address,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -257,6 +257,18 @@ def _cmd_privacy(args) -> int:
     return 0
 
 
+def _cmd_walletconnect(args) -> int:
+    from .walletconnect import TransferError, transfer_request
+
+    try:
+        out = transfer_request(args.uri, args.funding_source)
+    except TransferError as exc:
+        print(f"error: {exc.code}: {exc.detail}", file=sys.stderr)
+        return 1
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
 def _cmd_address(args) -> int:
     try:
         info = decode_address(args.address)
@@ -391,6 +403,14 @@ def main(argv: list[str] | None = None) -> int:
     pv = sub.add_parser("privacy", help="what a payment link reveals, to whoever sees it and on chain")
     pv.add_argument("uri")
     pv.set_defaults(func=_cmd_privacy)
+
+    wc = sub.add_parser(
+        "walletconnect",
+        help="turn a payment link into a WalletConnect zcash_transfer request (Zcash Wallet Adapter), strictly checked",
+    )
+    wc.add_argument("uri")
+    wc.add_argument("--funding-source", choices=["shielded", "transparent"], default="shielded")
+    wc.set_defaults(func=_cmd_walletconnect)
 
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")
