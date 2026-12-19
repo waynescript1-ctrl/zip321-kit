@@ -50,7 +50,7 @@ python -m zip321 check-invoice "<zcash: сілтеме>" --invoice docs/invoice-
 ## 5. Логтар мен қолдау хаттарынан кілттер мен seed-фразаларды табу
 
 ```sh
-python -m zip321 scan logs/ support-ticket.txt
+python -m zip321 scan docs/ README.md
 python -m zip321 privacy "<zcash: сілтеме>"    # сілтемеден не көрінеді, блокчейнде не көрінеді
 ```
 

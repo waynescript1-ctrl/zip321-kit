@@ -1,5 +1,7 @@
 # zip321-kit
 
+[![tests](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml)
+
 **Check a Zcash payment link before anyone pays.** A strict ZIP 321 toolkit: build and check `zcash:` payment
 links and QR codes (Python library and CLI, an offline web page in kk / ru / en), and a conformance suite of
 147 vectors that runs against any wallet's parser, in any language, with one command.
@@ -22,6 +24,14 @@ the link and says why: on the page ("Check a link", then **Try a dangerous link*
 python -m zip321 lint "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30" --lang en
 ```
 
+| | Create a link | Check a link: `amount=1%30` refused | Compare with an invoice: a missing zero |
+|---|---|---|---|
+| desktop | ![Create a link tab on a desktop: a testnet Sapling address, 0.1 ZEC, memo "Order 42", label "Coffee shop"; the QR code and the ZIP 321 link appear on the right with Copy, Download QR and Open in wallet buttons](docs/screens/create-desktop.png) | ![Check a link tab on a desktop after Try a dangerous link: the link with amount=1%30 is marked Invalid link, percent-encoding is not allowed in amount, with the note that a parser decoding %30 first reads 10 ZEC](docs/screens/check-dangerous-desktop.png) | ![Compare with an invoice tab on a desktop: the invoice asks 0.0012 ZEC, the link asks 0.012 ZEC; the page says the link does not match, do not pay, and that it looks like a misplaced decimal point, 10 times more](docs/screens/invoice-desktop.png) |
+| phone | ![The same Create a link screen on a 390 px wide phone: QR code, the link and the buttons stacked in one column](docs/screens/create-phone.png) | ![The same dangerous link on a phone: Invalid link, percent-encoding is allowed only in label, message and unknown parameters, where: amount](docs/screens/check-dangerous-phone.png) | ![The same invoice check on a phone: Line 1 asks 0.0012 ZEC, the link 0.012 ZEC, misplaced decimal point, 10 times more; count the zeros before paying](docs/screens/invoice-phone.png) |
+
+Made headless from `web/index.html` by `node --experimental-websocket tools/screenshots.js <chrome-or-edge>`
+(desktop 1366×900, phone 390×844 at 2×).
+
 ## What the vectors found in real parsers
 
 The same 147 vectors, run through each parser's own code ([docs/CONFORMANCE.md](docs/CONFORMANCE.md); the
@@ -33,11 +43,14 @@ outcome of every vector is recorded under `tools/conformance/`):
 | `zip321` crate 0.11.0 (librustzcash), and zcash-devtool built on it | 132/147 | 3 |
 | `zcash-zip321` 0.1.1 (npm) | 145/147 | 0 |
 | `@z-labs/zip321` 0.1.1 (npm) | 83/147 | 39 |
+| create-zcash-app's SDK `@zcash-app/sdk` 0.1.0-alpha.12 (npm), `parsePaymentRequest` | 36/147 | 76, reads `amount=1%30` as 10 ZEC ([F11](docs/FINDINGS.md)) |
 | a 20-line parser on `URLSearchParams`, the quick way ([`adapters/naive_adapter.mjs`](adapters/naive_adapter.mjs)) | 63/145 | reads `amount=1%30` as 10 ZEC |
 
 The other way round: on [ZecDev's shared corpus](https://github.com/zecdev/zcash-zip321-test-vectors), 51 vectors
 written by others for the Swift and Kotlin ZIP 321 libraries, zip321-kit agrees on 48/51, and the three differences
 are open questions of the ZIP text, each explained ([CONFORMANCE.md](docs/CONFORMANCE.md#an-outside-corpus-zecdev-zcash-zip321-test-vectors)).
+TEX addresses (ZIP 320): [cryppit's community vectors](https://github.com/cryppit/zcash-tex-vectors), 33 cases plus 2
+optional `texregtest` ones, agree 33/33 with both our parsers ([CONFORMANCE.md](docs/CONFORMANCE.md#tex-addresses-cryppit-zcash-tex-vectors-zip-320)).
 The vectors also found a malformed value in the ZIP 321 text itself ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open).
 Every finding with a reproduction: [docs/FINDINGS.md](docs/FINDINGS.md).
 
@@ -122,6 +135,37 @@ Pitfalls we ran into, each with a vector: [docs/GOTCHAS.md](docs/GOTCHAS.md).
 Feature by feature next to another ZIP 321 tool, with the test for each row: [docs/COMPARISON.md](docs/COMPARISON.md).
 
 
+## Check it yourself: command → what you should see
+
+From the activated environment (Quickstart). Each line was run on Windows 11, Python 3.13; exit codes in brackets.
+
+| command | what you should see |
+|---|---|
+| `python -m zip321 conformance` | `passed 145/145, failed 0, skipped 2` [0], in under a second |
+| `python -m zip321 lint "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30" --lang en` | `1 problem(s) found`, `PERCENT_NOT_ALLOWED in 'amount'` with the ZIP 321 section [1] |
+| the `check-invoice` command in Quickstart step 3 | `✗ DOES NOT MATCH the invoice — do not pay`, then the amount line and the extra recipient [1] |
+| `python tools/guard_demo.py` | every step `[ok]`, last line `all verdicts as expected` [0] |
+| `python tools/conformance/tex/run_tex.py` | 35 lines, last `agree 33/33, optional 2 not counted` [0] |
+| `python -m zip321 conformance --vectors tools/conformance/zecdev/zecdev-vectors.json` | `passed 48/51, failed 3, skipped 0` [1]: the three open questions in [CONFORMANCE.md](docs/CONFORMANCE.md#an-outside-corpus-zecdev-zcash-zip321-test-vectors) |
+| `python -m zip321 scan docs` | `VIEWING KEY: Unified full viewing key` in `docs/live/kitrecv.ufvk.txt` (the testnet wallet's key, published on purpose so anyone can check the live payment) and `SECRET: seed phrase in a payment link's memo` in the poisoned demo invoice; neither is printed [1] |
+| `python -m zip321 privacy "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"` | `transparent address: once paid, the address, the amount and the sender's transparent inputs are public on chain` [0] |
+| `python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"` | JSON with `"method": "zcash_transfer"`, `"to"`, `"amount": "0.1"` [0] |
+| `python -m pytest -q` (after `pip install -e ".[test]"`) | the count in §6, no failures [0] |
+
+## If it does not run
+
+| symptom | fix |
+|---|---|
+| `python: command not found` (Ubuntu, macOS) | use `python3`, or activate the venv from Quickstart, which makes `python` work |
+| `ensurepip is not available` when making the venv | `sudo apt install python3-venv`, then make the venv again |
+| PowerShell: "running scripts is disabled on this system" | `Set-ExecutionPolicy -Scope Process Bypass`, then `.venv\Scripts\activate` again |
+| `No module named zip321` | run from the repository folder (`cd zip321-kit`), or `python -m pip install -e .` |
+| `SyntaxError` or `requires Python 3.11` | `python --version`; install 3.11 or newer (on Windows `py -3.12 -m venv .venv`) |
+| Russian or Kazakh text shows as `???` in an old Windows console | `chcp 65001`, or use Windows Terminal; the CLI writes UTF-8 |
+| `pytest` reports skipped tests | expected without Node.js, Chrome/Edge, OpenCV or Pillow; §6 lists what each one adds |
+| the page shows nothing after a double-click | open `dist/zip321-kit.html` instead (one file); some browsers block local scripts in a folder opened from a zip |
+| `npm install` fails in `tools/conformance/js` | only the outside-parser runs need it; use `npm install --ignore-scripts` with Node 18 or newer |
+
 ## One file, offline, and the demo
 
 Download **`dist/zip321-kit.html`** (one file, 173 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser:
@@ -142,21 +186,47 @@ every finding of the five, with before and after: [ashyq-qor.pages.dev/#/finding
 
 ![Path of one donation: payment link checked (zip321-kit), paid from a wallet in tenge terms (Unstoppable KZ), recipient name verified (Zingo × ZNS), fund books, votes, audit and paid AI report (Ashyq Qor), documents sealed with a proof (Mör)](docs/path-of-money.svg)
 
-## Category VI: what is asked and where it is
+## Category VI: what the category asks and where it is
 
-Category VI is Developer Tools & Infrastructure; its suggested starter project is
-a payment link generator.
+Category VI is Developer Tools & Infrastructure. The left column quotes the
+[category page](https://buildz.cash/category/developer-tools-infrastructure) as it reads on 2026-12-20, one row
+per project idea and per developer resource. "Not done" means not done here.
 
-| asked | where it is |
+**Project ideas**
+
+| the page says | in this repository |
 |---|---|
-| A payment link generator | `web/index.html` (offline page, kk/ru/en: links, QR, SVG) and `python -m zip321 make` |
-| It works | `python -m pytest -q` (see §6), 147 conformance vectors, CI on every push (`.github/workflows/tests.yml`) |
-| Real use of Zcash | ZIP 321, 316, 320, 173, 227 implemented from the specs and checked against the official zcash-test-vectors; an error in ZIP 321's own example, fix proposed upstream (open): [zcash/zips#1604](https://github.com/zcash/zips/pull/1604); links built by `python -m zip321 make` paid on testnet: one scanned and paid in Unstoppable KZ on an Android emulator (tx [`37dad241…0019`](https://testnet.cipherscan.app/tx/37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019), block 4763020), one paid from a desktop wallet with the memo intact (tx [`9f76e7ed…3817`](https://testnet.cipherscan.app/tx/9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817), block 4762687): [docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) |
-| A tool other developers can use | `zip321 conformance -- <adapter>` for a parser in any language ("Test your own parser" above); run against the `zip321` crate, zcash-devtool, Unstoppable Wallet's parser and two npm packages, and the other way round against ZecDev's 51-vector corpus; every mismatch sorted into "breaks a MUST", "misses a SHOULD" and "our stricter reading": [docs/CONFORMANCE.md](docs/CONFORMANCE.md) |
-| Errors people can understand | `python -m zip321 lint <uri> --lang en\|ru\|kk`: every problem in a link, with the ZIP 321 section and the rule it breaks; the same texts on the web page |
-| Privacy and security | offline, `connect-src 'none'`, nothing stored; memo visibility explained; strict parsing (`req-`, memos, amounts) and property-based fuzzing: [docs/FUZZING.md](docs/FUZZING.md) |
-| Code and documentation | this README, `docs/`, tests for every module, honest limits in §7 |
-| Found and fixed in the ecosystem | [docs/FINDINGS.md](docs/FINDINGS.md), each with a reproduction: Unstoppable Wallet read `amount=1%30` as 10 ZEC ([PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open); its 17 MUST violations are 0 in our fork Unstoppable KZ (100/147 before, 127/147 after) |
+| **Wallet compatibility.** Build a test suite comparing payment and address support across wallets. | 147 ZIP 321 vectors run through the code of six outside parsers: the `zip321` crate (librustzcash) and zcash-devtool on it, Unstoppable Wallet's parser, create-zcash-app's SDK, two npm packages ([table above](#what-the-vectors-found-in-real-parsers), [CONFORMANCE.md](docs/CONFORMANCE.md)); addresses: official zcash-test-vectors and cryppit's TEX vectors (33/33). Not run: Zashi/Zodl, YWallet, Zingo, the Swift and Kotlin SDKs |
+| **Wallet connection.** Create reusable examples and tests for existing WalletConnect integrations. | `python -m zip321 walletconnect <link>` turns a payment link into the Zcash Wallet Adapter's `zcash_transfer` request after the strict check, and refuses what one transfer cannot carry; [`tests/test_walletconnect.py`](tests/test_walletconnect.py) restates the adapter's documented checks and lists links they alone would forward (bad checksum, over 21 million ZEC, memo to a t-address, testnet address). Not done: a live WalletConnect session with a wallet |
+| **Local development.** Create Docker-based Zcash development environments and integration tests. | Not done: no Docker environment. The integration evidence is the two testnet payments below |
+| **Payment request compatibility.** Test ZIP 321 implementations across wallets. | the whole kit: vectors, `zip321 conformance -- <adapter>` for a parser in any language, findings with fixes ([FINDINGS.md](docs/FINDINGS.md): Unstoppable Wallet [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), 17 MUST violations → 0 in our fork; [zcash/zips#1604](https://github.com/zcash/zips/pull/1604)) |
+| **FROST interoperability.** Test whether different FROST implementations can exchange signing requests. | Not done |
+| **Infrastructure decentralization.** Deploy a node and light-wallet infrastructure in Kazakhstan. | Not done |
+| **Infrastructure monitoring.** Monitor endpoint availability, latency and synchronization. | Not done |
+| **Privacy diagnostics.** Identify information exposed through application logs and network requests. | `python -m zip321 privacy <link>`: what anyone who sees a link learns and what the chain shows once it is paid; `python -m zip321 scan <logs>` lists payment links and addresses in logs as exposures ([`tests/test_scan.py`](tests/test_scan.py)); network requests: the page makes none (`connect-src 'none'`) and the headless test fails on any. Not done: watching another application's network traffic |
+| **Secret detection.** Detect sensitive Zcash keys in logs, repositories and support messages. | `python -m zip321 scan PATH\|-`: BIP 39 seed phrases (also one word per line, or inside a link's memo), Sapling spending keys, WIF and Sprout keys (checksums verified), `xprv`, Unified and Sapling viewing keys; exit 1, the secret is never printed ([`tests/test_scan.py`](tests/test_scan.py)). Run on this repository it finds the testnet viewing key published on purpose in `docs/live/` and the demo's poisoned invoice |
+| **Wallet recovery.** Test and improve backup and recovery workflows. | Not done |
+| **Localization.** Add Kazakh and Russian translations to existing wallets and SDK examples. | the page, every error and `lint` / `check-invoice` in kk / ru / en (`test_translations_complete`); developer examples in [Kazakh](docs/SDK_EXAMPLES.kk.md) and [Russian](docs/SDK_EXAMPLES.ru.md). Translation of a wallet is a separate entry (Unstoppable KZ), not counted here |
+| **Network upgrades.** Test wallet compatibility with protocol upgrades. | ZIP 316 revision 2 addresses (`zu`/`tu`, expiry) decoded, vectors tagged `zip316-rev2`, with how each parser handles them; ZIP 320 TEX. Not done: NU7 or Ironwood behaviour of a wallet |
+
+**Developer resources**
+
+| resource on the page | used or compared |
+|---|---|
+| **Building Zcash End-to-End** (forum 56647): integration challenges between nodes, indexers, wallet state, transaction construction and application interfaces | the boundary it describes, link → wallet → chain, was crossed for real: a link built by `zip321 make` was scanned as a QR in Unstoppable KZ on an Android emulator and paid on testnet ([tx `37dad241…0019`](https://testnet.cipherscan.app/tx/37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019), block 4763020); another paid from a desktop wallet with the memo byte for byte ([tx `9f76e7ed…3817`](https://testnet.cipherscan.app/tx/9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817)): [LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) |
+| **Zcash Wallet Adapter** (NoirWallet, WalletConnect v2 transport) | its `zcash_transfer` contract is the target of `zip321 walletconnect` ([`zip321/walletconnect.py`](zip321/walletconnect.py), tests above) |
+| **TEX Address Compatibility** (ZIP-320, cryppit test vectors) | ZIP 320 implemented in both parsers; the community vectors run: 33/33, 2 optional `texregtest` not counted ([CONFORMANCE.md](docs/CONFORMANCE.md#tex-addresses-cryppit-zcash-tex-vectors-zip-320), [`tests/test_tex_vectors.py`](tests/test_tex_vectors.py)) |
+| **Interoperable FROST Co-signing** | Not used |
+| **Zcash Wallet Devtools Proposal** (forum 59218): privacy-aware debugging, payment request diagnostics | compared item by item: [COMPARISON.md](docs/COMPARISON.md#next-to-the-zcash-wallet-devtools-proposal) |
+| **Zero-indexer** | Not used: the kit makes no network requests and needs no indexer |
+| **Create-zcash-app** (alpha scaffolding, shielded-payment tests) | its SDK's ZIP 321 parser run through the vectors: 36/147, reads `amount=1%30` as 10 ZEC ([FINDINGS F11](docs/FINDINGS.md)) |
+| **Nodes and Light-wallet Services** (Zebra, lightwalletd, Zaino) | Not used: offline tool |
+| **Zcash Wallet Libraries** (librustzcash, Swift, Kotlin) | librustzcash's `zip321` crate 0.11.0 run (132/147, 3 MUST) and zcash-devtool on it; Swift and Kotlin SDKs not run (ZecDev's corpus for their ZIP 321 libraries run the other way: 48/51) |
+| **ZIP-321** (specification) | implemented from the text; every rule quoted in [CONFORMANCE.md](docs/CONFORMANCE.md#mismatches-by-what-zip-321-says); an error in its own example, fix proposed ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open) |
+| **Nym × Zcash Integration Guide** | Not used: nothing to route, the kit sends nothing over the network |
+| **Zcash Testnet** | two payments of links built here, txids above |
+
+Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test, what is not protected).
 
 ## 1. Team
 - Name: Begzat (GitHub: `waynescript1-ctrl`)
@@ -186,6 +256,9 @@ a payment link generator.
     "Who sees what" note) on `web/zip321.js`, a line-by-line JavaScript port that passes the same vectors with the
     same error codes. Where the ZIP leaves room, both read it the same way: [docs/INTERPRETATION.md](docs/INTERPRETATION.md).
   - `zip321/guard.py`: ALLOW/DENY a link under an owner's policy before an agent pays it, also as an MCP server (`python -m zip321 mcp`); [docs/GUARD.md](docs/GUARD.md).
+  - `zip321/scan.py`: `scan` finds seed phrases, spending, WIF and viewing keys in logs, repositories and support
+    messages without printing them, and lists payment links and addresses as exposures; `privacy` says what one link
+    reveals. `zip321/walletconnect.py`: a link as a WalletConnect `zcash_transfer` request, strictly checked first.
   - A missing or extra zero gets its own finding: an invoice of 0.0012 ZEC and a link asking 0.012 ZEC is reported as `AMOUNT_DECIMAL_SHIFT` ("looks like a misplaced decimal point … 10× more") by `check-invoice` and on the page (**Try: missing zero**).
 
 ## 3. Zcash Integration
@@ -214,6 +287,8 @@ a payment link generator.
   What a link itself reveals is explained on the page and by `make`: the link is public, and its memo is readable
   by anyone who sees the link or QR, even though it is encrypted on-chain for a shielded address. Transparent
   recipients cannot receive a memo (enforced); the page recommends a fresh address per customer or invoice.
+  `python -m zip321 privacy <link>` prints the same for one link. Threat model, every attack with its defence and
+  test, and what is not protected: [SECURITY.md](SECURITY.md).
 - **Who can access this information, if applicable?**
   Only the person running the tool. A generated link is visible to whoever it is
   shared with; on-chain visibility then depends on the address type (see above).
@@ -269,6 +344,14 @@ a payment link generator.
   python -m zip321 guard "zcash:tmASZQ1xLny5Q3zpmFLz7xFcgXoWYe6epcB?amount=0.001" --policy docs/guard/cafe-policy.json
   python -m zip321 mcp --policy docs/guard/cafe-policy.json
 
+  # secrets and privacy leaks in logs, repos or a pasted support message (- = stdin): exit 1 on a seed phrase,
+  # spending, WIF or viewing key (never printed); payment links and addresses are listed (--strict: exit 1 too)
+  python -m zip321 scan docs/ README.md
+  python -m zip321 privacy "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"   # what the link and the chain reveal
+
+  # a link as a WalletConnect zcash_transfer request (Zcash Wallet Adapter), refused if one transfer cannot carry it
+  python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"
+
   # inspect an address (kind, network, UA receivers)
   python -m zip321 address u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf
 
@@ -278,6 +361,7 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   python -m zip321 conformance --only-tag unstoppable-pr --json -- <your adapter>
   python -m zip321 conformance --vectors tools/conformance/zecdev/zecdev-vectors.json   # ZecDev's 51 vectors
+  python tools/conformance/tex/run_tex.py          # cryppit's ZIP 320 TEX vectors (--js: the page's parser)
   ```
   Python API:
   ```python
@@ -307,10 +391,10 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **830 tests** and ends with no failures: 830 passed with every optional part present
+  - `pytest` collects **887 tests** and ends with no failures: 887 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 827 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 825 passed, 5 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 884 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 882 passed, 5 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
@@ -318,8 +402,8 @@ a payment link generator.
   - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
     default (the 2 skipped of the 147 vectors use the ZIP's placeholder addresses),
     `147/147` with `--include-placeholders`, the same for the Node adapter.
-  - `.github/workflows/tests.yml` runs the same on Python 3.11, 3.12 and 3.13 with Node 20 and Chrome
-    (`tests/test_ci.py` checks the matrix).
+  - `.github/workflows/tests.yml` runs the same on Ubuntu with Python 3.11, 3.12 and 3.13 and on macOS with
+    Python 3.13, with Node 20 and Chrome (`tests/test_ci.py` checks the matrix).
 
 ## 7. Project Limitations
 - Incomplete features:
@@ -337,7 +421,8 @@ a payment link generator.
     are tagged `abnf-case` (`--skip-tag abnf-case`).
   - The adapter protocol starts one process per vector (about 2-3 s for all vectors with `-j 8`).
   - The suite has been run against the `zip321` crate 0.11.0, zcash-devtool, Unstoppable Wallet's
-    `AddressUriParser` and two npm packages; Zashi, YWallet and Zingo were not run. Those runs need Rust, a wallet
+    `AddressUriParser`, create-zcash-app's SDK and two npm packages; Zashi, YWallet, Zingo and the Swift and
+    Kotlin SDKs were not run. Those runs need Rust, a wallet
     build or npm and are not part of CI (the ZecDev corpus run of our own parsers is).
 
 ## 8. Existing work and AI assistance
@@ -348,7 +433,9 @@ a payment link generator.
 - Third-party code and data: the QR encoder is Project Nayuki's QR Code generator library (MIT;
   `zip321/_vendor/qrcodegen.py` and `web/qrcodegen.js`, unmodified). `tests/data/f4jumble.json` and
   `tests/data/unified_address.json` are from zcash-test-vectors (MIT, `tests/data/LICENSE-zcash-test-vectors`);
-  `tools/conformance/zecdev/` holds ZecDev's corpus, converted (MIT, its `LICENSE` next to it). Bech32,
+  `tools/conformance/zecdev/` holds ZecDev's corpus, converted (MIT, its `LICENSE` next to it);
+  `tools/conformance/tex/tex-vectors.json` is cryppit's zcash-tex-vectors, unmodified (MIT, its `LICENSE` next to it).
+  Outside parsers run by the adapters in `tools/conformance/` are installed from npm or crates.io, not copied here. Bech32,
   Base58Check, base64url, F4Jumble, SHA-256 and BLAKE2b (JavaScript) are implemented here from their specifications.
 
 License: MIT (see `LICENSE`).

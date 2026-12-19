@@ -50,7 +50,7 @@ python -m zip321 check-invoice "<ссылка zcash:>" --invoice docs/invoice-ex
 ## 5. Найти ключи и seed-фразы в логах и обращениях в поддержку
 
 ```sh
-python -m zip321 scan logs/ support-ticket.txt
+python -m zip321 scan docs/ README.md
 python -m zip321 privacy "<ссылка zcash:>"     # что видно по ссылке и что видно в блокчейне
 ```
 
