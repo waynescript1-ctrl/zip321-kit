@@ -389,6 +389,10 @@ def build(payments: list[Payment] | Payment, *, network: str | None = None, chec
         if p.message is not None:
             parts.append(f"message{sfx}={pct_encode(p.message)}")
         for k, v in p.other.items():
+            # parse() keeps the key as written ("foo.2"); the builder numbers payments itself
+            m = _KEY_RE.match(k)
+            if m and m.group(2) and m.group(2)[0] != "0" and len(m.group(2)) <= 4:
+                k = m.group(1)
             if not _KEY_RE.match(k) or "." in k or k.lower() in KNOWN or k.lower().startswith("req-"):
                 raise Zip321Error("INVALID_PARAM_NAME", "extra parameters must be plain unknown names", k)
             parts.append(f"{k}{sfx}" + ("" if v is None else "=" + pct_encode(v)))

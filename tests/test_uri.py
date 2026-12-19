@@ -140,3 +140,12 @@ def test_syntax_only_mode_still_checks_memo_and_assets():
 def test_type_error():
     with pytest.raises(TypeError):
         parse(b"zcash:x")  # type: ignore[arg-type]
+
+
+def test_build_takes_back_parsed_unknown_params_of_any_payment():
+    # found by tests/test_fuzz.py: parse() keeps "foo.1" as written, build() used to reject it
+    a = "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn"
+    uri = f"zcash:?address={a}&address.1={a}&foo.1=x%20y&flag.1"
+    ps = [Payment(p.address, p.amount_zat, p.memo, p.label, p.message, p.asset, dict(p.other)) for p in parse(uri).payments]
+    assert ps[1].other == {"foo.1": "x y", "flag.1": None}
+    assert build(ps) == uri
