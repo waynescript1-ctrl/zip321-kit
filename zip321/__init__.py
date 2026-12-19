@@ -3,6 +3,7 @@
 from .address import AddressInfo, decode_address
 from .errors import CODES, EXPLAIN, Zip321Error
 from .invoice import InvoiceError, InvoiceReport, check_invoice, load_invoice
+from .shielded import ShieldedIssue, shielded_only_issues, transparent_parts
 from .uri import (
     Asset,
     Payment,
@@ -27,6 +28,7 @@ __all__ = [
     "InvoiceReport",
     "Payment",
     "PaymentRequest",
+    "ShieldedIssue",
     "Zip321Error",
     "build",
     "check_invoice",
@@ -37,5 +39,7 @@ __all__ = [
     "load_invoice",
     "parse",
     "parse_amount",
+    "shielded_only_issues",
+    "transparent_parts",
     "validate",
 ]

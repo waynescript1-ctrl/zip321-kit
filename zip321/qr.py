@@ -1,6 +1,13 @@
-"""QR rendering (SVG and terminal) on top of the vendored Nayuki encoder."""
+"""QR rendering (SVG, PNG and terminal) on top of the vendored Nayuki encoder.
+
+The PNG writer uses only the standard library (zlib, struct): no Pillow needed.
+"""
 
 from __future__ import annotations
+
+import hashlib
+import struct
+import zlib
 
 from ._vendor.qrcodegen import QrCode
 
@@ -31,6 +38,35 @@ def qr_svg(text: str, ecc: str = "M", border: int = 4, module_px: int = 8) -> st
         f'<path d="{cells}" fill="#000000"/>\n'
         "</svg>\n"
     )
+
+
+def qr_png(text: str, ecc: str = "M", border: int = 4, module_px: int = 8) -> bytes:
+    """An 8-bit grayscale PNG: black modules on white, `module_px` pixels per module."""
+    m = qr_matrix(text, ecc)
+    n = len(m)
+    dim = (n + 2 * border) * module_px
+    white_row = b"\x00" + b"\xff" * dim  # filter byte 0 (None) + pixels
+    rows = []
+    for y in range(-border, n + border):
+        if not 0 <= y < n:
+            rows.append(white_row * module_px)
+            continue
+        line = bytearray(b"\xff" * (border * module_px))
+        for x in range(n):
+            line += (b"\x00" if m[y][x] else b"\xff") * module_px
+        line += b"\xff" * (border * module_px)
+        rows.append((b"\x00" + bytes(line)) * module_px)
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", dim, dim, 8, 0, 0, 0, 0)  # 8-bit, grayscale, deflate, no interlace
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b"")
+
+
+def qr_filename(uri: str, ext: str) -> str:
+    """zcash-payment-<first 8 hex of SHA-256(uri)>.<ext>; the web page names its downloads the same way."""
+    return f"zcash-payment-{hashlib.sha256(uri.encode('utf-8')).hexdigest()[:8]}.{ext}"
 
 
 def qr_terminal(text: str, ecc: str = "M", border: int = 2) -> str:
