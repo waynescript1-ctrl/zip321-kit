@@ -315,6 +315,35 @@ the corpus found nothing new in our code:
 @z-labs/zip321 fails the same way as on our vectors: it checks no addresses and
 accepts `amount=1%30`-style percent-encoding (`invalid_percent_encoded_amount`).
 
+## TEX addresses: cryppit zcash-tex-vectors (ZIP 320)
+
+[cryppit/zcash-tex-vectors](https://github.com/cryppit/zcash-tex-vectors) (MIT,
+version 3, commit `5fc7244`, copied unmodified to `tools/conformance/tex/`) has
+35 cases written by someone else: TEX addresses to decode, transparent
+addresses to turn into their TEX form, and four ZIP 321 payment requests that
+pay a TEX address. Each case is read on its own consumer network.
+`tools/conformance/tex/run_tex.py` compares valid or rejected and, for valid
+cases, every field the vector gives (network, key hash, P2PKH form,
+scriptPubKey, TEX form, recipients):
+
+```sh
+python tools/conformance/tex/run_tex.py          # Python parser
+python tools/conformance/tex/run_tex.py --js     # web/zip321.js, the page's parser (Node)
+```
+
+| parser | result | raw outcomes |
+|---|---|---|
+| zip321-kit (Python) | agree 33/33, 2 optional not counted | [`zip321-kit-python.json`](../tools/conformance/tex/results/zip321-kit-python.json) |
+| zip321-kit `web/zip321.js` | agree 33/33, 2 optional not counted | [`zip321-kit-web-zip321-js.json`](../tools/conformance/tex/results/zip321-kit-web-zip321-js.json) |
+
+The two optional cases use `texregtest`, a librustzcash/Zebra convention that
+ZIP 320 does not specify; both parsers reject it, which the vectors allow. A
+TEX recipient with a memo is refused with `MEMO_ON_TRANSPARENT`, also at index 1
+of a multi-payment request. `tests/test_tex_vectors.py` runs both parsers and
+checks these numbers. The run found nothing to fix in our code. Not run on these
+vectors: the `zip321` crate and the npm packages (no address-decoding adapter
+was written for them; their TEX handling inside links shows in the 147-vector table).
+
 ## Reproduce
 
 ```sh

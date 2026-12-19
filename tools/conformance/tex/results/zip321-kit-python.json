@@ -1,0 +1,468 @@
+{
+ "vectors": "cryppit/zcash-tex-vectors v3 (5fc7244)",
+ "parser": "zip321-kit (Python)",
+ "agree": 33,
+ "counted": 33,
+ "optional": 2,
+ "cases": [
+  {
+   "id": "zip320-mainnet",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "network": "main",
+    "pubkey_hash": "8286bf790866805397e3a947640b77a43f0b43a5",
+    "transparent": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "script_pubkey": "76a9148286bf790866805397e3a947640b77a43f0b43a588ac"
+   },
+   "agrees": true
+  },
+  {
+   "id": "zip320-key-testnet",
+   "direction": "decode",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "network": "test",
+    "pubkey_hash": "8286bf790866805397e3a947640b77a43f0b43a5",
+    "transparent": "tmMcWbZU8t39htCR1fQRfRSHtkW4p3Ax5Se",
+    "script_pubkey": "76a9148286bf790866805397e3a947640b77a43f0b43a588ac"
+   },
+   "agrees": true
+  },
+  {
+   "id": "zip320-key-regtest",
+   "direction": "decode",
+   "consumer_network": "regtest",
+   "optional": true,
+   "expected_valid": true,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": false
+  },
+  {
+   "id": "uppercase-mainnet",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "network": "main",
+    "pubkey_hash": "8286bf790866805397e3a947640b77a43f0b43a5",
+    "transparent": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "script_pubkey": "76a9148286bf790866805397e3a947640b77a43f0b43a588ac"
+   },
+   "agrees": true
+  },
+  {
+   "id": "zero-hash-mainnet",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "network": "main",
+    "pubkey_hash": "0000000000000000000000000000000000000000",
+    "transparent": "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs",
+    "script_pubkey": "76a914000000000000000000000000000000000000000088ac"
+   },
+   "agrees": true
+  },
+  {
+   "id": "ff-hash-testnet",
+   "direction": "decode",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "network": "test",
+    "pubkey_hash": "ffffffffffffffffffffffffffffffffffffffff",
+    "transparent": "tmZ3xKHCq5AkyZKPRdaTBUc3TV9Xqy8fet6",
+    "script_pubkey": "76a914ffffffffffffffffffffffffffffffffffffffff88ac"
+   },
+   "agrees": true
+  },
+  {
+   "id": "bech32-not-bech32m",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "payload-19-bytes",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "payload-21-bytes",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "payload-with-prefix",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "payload-empty",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "excess-padding",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "non-zero-padding",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "mixed-case",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "checksum-typo",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "invalid-character",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "non-ascii-character",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "ADDRESS_SYNTAX"
+   },
+   "agrees": true
+  },
+  {
+   "id": "no-separator",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "too-short",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "unknown-hrp",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "testnet-tex-on-mainnet",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "wrong-network"
+   },
+   "agrees": true
+  },
+  {
+   "id": "mainnet-tex-on-testnet",
+   "direction": "decode",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "wrong-network"
+   },
+   "agrees": true
+  },
+  {
+   "id": "regtest-tex-on-mainnet",
+   "direction": "decode",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "zip320-t1-to-tex",
+   "direction": "from_transparent",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "network": "main",
+    "tex": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+    "pubkey_hash": "8286bf790866805397e3a947640b77a43f0b43a5"
+   },
+   "agrees": true
+  },
+  {
+   "id": "testnet-tm-to-textest",
+   "direction": "from_transparent",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "network": "test",
+    "tex": "textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz",
+    "pubkey_hash": "8286bf790866805397e3a947640b77a43f0b43a5"
+   },
+   "agrees": true
+  },
+  {
+   "id": "regtest-tm-to-texregtest",
+   "direction": "from_transparent",
+   "consumer_network": "regtest",
+   "optional": true,
+   "expected_valid": true,
+   "ours": {
+    "valid": false,
+    "error": "wrong-network"
+   },
+   "agrees": false
+  },
+  {
+   "id": "p2sh-has-no-tex",
+   "direction": "from_transparent",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "not-p2pkh"
+   },
+   "agrees": true
+  },
+  {
+   "id": "testnet-p2sh-has-no-tex",
+   "direction": "from_transparent",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "not-p2pkh"
+   },
+   "agrees": true
+  },
+  {
+   "id": "tm-on-mainnet",
+   "direction": "from_transparent",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "wrong-network"
+   },
+   "agrees": true
+  },
+  {
+   "id": "unknown-prefix",
+   "direction": "from_transparent",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "t1-bad-checksum",
+   "direction": "from_transparent",
+   "consumer_network": "main",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "INVALID_ADDRESS"
+   },
+   "agrees": true
+  },
+  {
+   "id": "zip321-tex-no-memo",
+   "direction": "payment_request",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "recipients": [
+     {
+      "index": 0,
+      "address": "textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz",
+      "tex": true,
+      "memo": false
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "id": "zip321-tex-with-memo",
+   "direction": "payment_request",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "MEMO_ON_TRANSPARENT"
+   },
+   "agrees": true
+  },
+  {
+   "id": "zip321-shielded-memo-and-tex",
+   "direction": "payment_request",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": true,
+   "ours": {
+    "valid": true,
+    "recipients": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "tex": false,
+      "memo": true
+     },
+     {
+      "index": 1,
+      "address": "textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz",
+      "tex": true,
+      "memo": false
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "id": "zip321-tex-memo-at-index-1",
+   "direction": "payment_request",
+   "consumer_network": "test",
+   "optional": false,
+   "expected_valid": false,
+   "ours": {
+    "valid": false,
+    "error": "MEMO_ON_TRANSPARENT"
+   },
+   "agrees": true
+  }
+ ]
+}
