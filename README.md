@@ -188,9 +188,9 @@ every finding of the five, with before and after: [ashyq-qor.pages.dev/#/finding
 
 ## Category VI: what the category asks and where it is
 
-Category VI is Developer Tools & Infrastructure. The left column quotes the
-[category page](https://buildz.cash/category/developer-tools-infrastructure) as it reads on 2026-12-20, one row
-per project idea and per developer resource. "Not done" means not done here.
+Category VI is Developer Tools & Infrastructure. One row per project idea (quoted word for word from the
+[category page](https://buildz.cash/category/developer-tools-infrastructure) as it reads on 2026-12-20) and per
+developer resource (named as on the page, described in short). "Not done" means not done here.
 
 **Project ideas**
 
