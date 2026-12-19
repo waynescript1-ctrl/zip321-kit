@@ -5,6 +5,10 @@ build and validate `zcash:` payment URIs and QR codes, a conformance test suite
 that any wallet's parser can be run against, and an offline web page (kk / ru / en)
 that creates and checks payment links and explains every error in plain words.
 
+> **Accountable privacy.** Zcash lets people stay private while what must be accountable can be proven.
+> zip321-kit is the first step of that path: a payment link that means exactly what it says, checked before
+> anyone pays. It is one of four tools built on the same idea: [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
+
 ## 1. Team
 - Name: Begzat (GitHub: `waynescript1-ctrl`)
 - Role: design, implementation, tests, documentation
