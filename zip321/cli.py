@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,parse,address,conformance,adapter}."""
+"""Command line: python -m zip321 {make,parse,lint,address,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pathlib import Path
 from . import conformance
 from .address import decode_address
 from .errors import Zip321Error
+from .lint import LANGS, format_report, lint
 from .qr import qr_svg, qr_terminal
 from .uri import Payment, build, parse, parse_amount
 
@@ -106,6 +107,15 @@ def _cmd_parse(args) -> int:
     return 0
 
 
+def _cmd_lint(args) -> int:
+    report = lint(args.uri, network=args.network)
+    if args.json:
+        print(json.dumps(report.to_json(args.lang), ensure_ascii=False, indent=2))
+    else:
+        print(format_report(report, args.lang))
+    return 0 if report.ok else 1
+
+
 def _cmd_address(args) -> int:
     try:
         info = decode_address(args.address)
@@ -172,6 +182,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--json", action="store_true")
     p.add_argument("--no-address-check", action="store_true", help="check URI syntax only")
     p.set_defaults(func=_cmd_parse)
+
+    lt = sub.add_parser("lint", help="list every problem in a payment URI, with the ZIP 321 section (en/ru/kk)")
+    lt.add_argument("uri")
+    lt.add_argument("--lang", choices=list(LANGS), default="en", help="language of the explanations")
+    lt.add_argument("--network", choices=["main", "test", "regtest"])
+    lt.add_argument("--json", action="store_true")
+    lt.set_defaults(func=_cmd_lint)
 
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")
