@@ -39,13 +39,15 @@ that creates and checks payment links and explains every error in plain words.
 
 Pitfalls we ran into, each with a vector: [docs/GOTCHAS.md](docs/GOTCHAS.md).
 
+Feature by feature next to another ZIP 321 tool, with the test for each row: [docs/COMPARISON.md](docs/COMPARISON.md).
+
 Where this kit sits on the path of one donation:
 
 ![Path of one donation: payment link checked (zip321-kit), paid from a wallet in tenge terms (Unstoppable KZ), recipient name verified (Zingo × ZNS), fund books, votes, audit and paid AI report (Ashyq Qor), documents sealed with a proof (Mör)](docs/path-of-money.svg)
 
 ## One file, offline
 
-Download **`dist/zip321-kit.html`** (one file, about 155 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser. All scripts and styles are
+Download **`dist/zip321-kit.html`** (one file, about 160 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser. All scripts and styles are
 inside it, it makes no network requests (`connect-src 'none'`), and its Content-Security-Policy lists the SHA-256 hash
 of every inlined script, so no other code can run in it. It has the same three tabs as `web/index.html`: create a link,
 check a link, compare a link with an invoice. To rebuild it from `web/`: `python tools/build_single.py`
@@ -192,7 +194,14 @@ a payment link generator.
   # build a link and its QR code (URI on the first line, then the SVG)
   python -m zip321 make --to ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez \
       --amount 0.1 --memo "Order 42" --label "Coffee shop" --svg qr.svg
-  #   --terminal draws the QR in the terminal, --network main|test rejects the other network
+  #   --terminal draws the QR in the terminal, --network main|test rejects the other network,
+  #   --png [file] writes a PNG (standard library only), --shielded-only refuses transparent recipients
+
+  # QR code of an existing link (validated first): PNG named zcash-payment-<hash>.png, SVG, or terminal
+  python -m zip321 qr "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.1" --png
+
+  # shielded only: flag t-addresses, TEX and Unified Addresses with a transparent receiver (ZIP 316), exit 1
+  python -m zip321 parse --shielded-only "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"
 
   # check and explain a link
   python -m zip321 parse "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&memo=SGk"
@@ -252,9 +261,9 @@ a payment link generator.
   - `pytest` ends with `N passed` and no failures. The exact count grows as tests are added, so it is not
     written here; it was last run with every optional part present on Python 3.13.5, Windows 11, Node 20.19,
     with Chrome, Edge and OpenCV, 2026-12-19 (`pip install opencv-python` for the QR-decode test). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
-    skipped there without a browser). Without Node.js the 11 JavaScript tests are skipped; without a
-    Chromium-based browser the page test is skipped; without OpenCV the QR
-    decode test is skipped.
+    skipped there without a browser). Without Node.js the 13 JavaScript tests are skipped; without a
+    Chromium-based browser the page test is skipped; without OpenCV the two QR
+    decode tests are skipped, without Pillow one PNG test is skipped.
   - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
   - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
     default (the 2 skipped of the 147 vectors use the ZIP's placeholder addresses),
