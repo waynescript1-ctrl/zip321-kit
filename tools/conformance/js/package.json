@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "zcash-zip321": "0.1.1",
-    "@z-labs/zip321": "0.1.1"
+    "@z-labs/zip321": "0.1.1",
+    "@zcash-app/sdk": "0.1.0-alpha.12"
   }
 }

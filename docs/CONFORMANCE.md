@@ -1,8 +1,8 @@
 # Conformance against real parsers
 
-The 147 vectors in `zip321/vectors/zip321-vectors.json` were run against four
+The 147 vectors in `zip321/vectors/zip321-vectors.json` were run against five
 ZIP 321 parsers that this project did not write, plus our own two. Every number
-below comes from an actual run on 2026-12-19 (Windows 11, Python 3.13.5,
+below comes from an actual run on 2026-12-19 (create-zcash-app's SDK: 2026-12-20) (Windows 11, Python 3.13.5,
 Node 20.19.5, Rust 1.99 stable, JDK 25). The raw outcome of every vector, with
 the parser's own output, is in [`tools/conformance/results/`](../tools/conformance/results/).
 
@@ -20,6 +20,7 @@ address checks off simply see an invalid address).
 | Unstoppable Wallet Android `AddressUriParser` | fork checkout, branch `kazakhstan-edition` at `13327a9`, `AddressUriParser.kt` sha256 `8a90d5e376db1341…` | [`tools/conformance/kotlin-uw`](../tools/conformance/kotlin-uw): the wallet's `AddressUriParser.kt` and `ZcashRequestUri.kt` compiled **unmodified**, with small stubs for app plumbing they import | no (the wallet validates addresses later, in another layer) |
 | [`zcash-zip321`](https://www.npmjs.com/package/zcash-zip321) (npm) | 0.1.1 | [`tools/conformance/js/zcash_zip321_adapter.mjs`](../tools/conformance/js/zcash_zip321_adapter.mjs) | yes |
 | [`@z-labs/zip321`](https://www.npmjs.com/package/@z-labs/zip321) (npm) | 0.1.1 | [`tools/conformance/js/zlabs_zip321_adapter.mjs`](../tools/conformance/js/zlabs_zip321_adapter.mjs) | no (grammar only) |
+| [create-zcash-app](https://forum.zcashcommunity.com/t/create-zcash-app-zcash-builders-from-first-command-to-shielded-payment/59704) SDK [`@zcash-app/sdk`](https://www.npmjs.com/package/@zcash-app/sdk) (npm, Apache-2.0), `parsePaymentRequest` | 0.1.0-alpha.12, run 2026-12-20 | [`tools/conformance/js/cza_sdk_adapter.mjs`](../tools/conformance/js/cza_sdk_adapter.mjs) | no; one payment only, no `message` |
 
 npm was searched for `zip321`, `zip-321`, `zcash uri`, `zcash payment`. Two
 packages parse `zcash:` URIs and were run. `zcash-zip321-alpha` (Rust bindings,
@@ -38,24 +39,24 @@ Pass = valid vector accepted with the expected payment fields, or invalid vector
 rejected. Error codes are not compared (each parser names errors differently).
 A vector can have several tags, so the group rows overlap.
 
-| vector group | n | zip321-kit (Python) | zip321-kit web/zip321.js | zip321 crate 0.11.0 (Rust) | Unstoppable Wallet AddressUriParser (fork at `13327a9`, before the fix) | Unstoppable KZ fork at `56ff1d4a5` (after the fix) ¹ | zcash-zip321 0.1.1 (npm) | @z-labs/zip321 0.1.1 (npm) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all | 147 | **147/147** | **147/147** | 132/147 | 100/147 | **127/147** | 145/147 | 83/147 |
-| zip-321-example | 14 | **14/14** | **14/14** | 13/14 | 8/14 | 12/14 | **14/14** | 5/14 |
-| unstoppable-pr | 56 | **56/56** | **56/56** | 53/56 | 48/56 | 54/56 | **56/56** | 35/56 |
-| syntax | 11 | **11/11** | **11/11** | 7/11 | 3/11 | **11/11** | **11/11** | 5/11 |
-| text | 11 | **11/11** | **11/11** | 9/11 | 9/11 | **11/11** | **11/11** | 8/11 |
-| amount | 24 | **24/24** | **24/24** | 23/24 | **24/24** | **24/24** | 23/24 | 22/24 |
-| memo | 22 | **22/22** | **22/22** | **22/22** | 17/22 | 19/22 | **22/22** | 10/22 |
-| multi | 10 | **10/10** | **10/10** | 9/10 | 4/10 | 7/10 | **10/10** | 7/10 |
-| address | 27 | **27/27** | **27/27** | 24/27 | 12/27 | 15/27 | 26/27 | 11/27 |
-| unified | 11 | **11/11** | **11/11** | **11/11** | 4/11 | 4/11 | 10/11 | 4/11 |
-| asset | 7 | **7/7** | **7/7** | 6/7 | 6/7 | 6/7 | **7/7** | 2/7 |
-| abnf-case | 2 | **2/2** | **2/2** | 0/2 | 0/2 | **2/2** | **2/2** | 0/2 |
-| network-context | 2 | **2/2** | **2/2** | 1/2 | 1/2 | 1/2 | **2/2** | 1/2 |
-| zip316-rev2 | 3 | **3/3** | **3/3** | **3/3** | 1/3 | 1/3 | 2/3 | 1/3 |
-| *valid vectors accepted* | 45 | 45/45 | 45/45 | 37/45 | 34/45 | 37/45 | 43/45 | 42/45 |
-| *invalid vectors rejected* | 102 | 102/102 | 102/102 | 95/102 | 66/102 | 90/102 | 102/102 | 41/102 |
+| vector group | n | zip321-kit (Python) | zip321-kit web/zip321.js | zip321 crate 0.11.0 (Rust) | Unstoppable Wallet AddressUriParser (fork at `13327a9`, before the fix) | Unstoppable KZ fork at `56ff1d4a5` (after the fix) ¹ | zcash-zip321 0.1.1 (npm) | @z-labs/zip321 0.1.1 (npm) | create-zcash-app SDK 0.1.0-alpha.12 (npm) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| all | 147 | **147/147** | **147/147** | 132/147 | 100/147 | **127/147** | 145/147 | 83/147 | 36/147 |
+| zip-321-example | 14 | **14/14** | **14/14** | 13/14 | 8/14 | 12/14 | **14/14** | 5/14 | 1/14 |
+| unstoppable-pr | 56 | **56/56** | **56/56** | 53/56 | 48/56 | 54/56 | **56/56** | 35/56 | 5/56 |
+| syntax | 11 | **11/11** | **11/11** | 7/11 | 3/11 | **11/11** | **11/11** | 5/11 | 4/11 |
+| text | 11 | **11/11** | **11/11** | 9/11 | 9/11 | **11/11** | **11/11** | 8/11 | 4/11 |
+| amount | 24 | **24/24** | **24/24** | 23/24 | **24/24** | **24/24** | 23/24 | 22/24 | 11/24 |
+| memo | 22 | **22/22** | **22/22** | **22/22** | 17/22 | 19/22 | **22/22** | 10/22 | 2/22 |
+| multi | 10 | **10/10** | **10/10** | 9/10 | 4/10 | 7/10 | **10/10** | 7/10 | 0/10 |
+| address | 27 | **27/27** | **27/27** | 24/27 | 12/27 | 15/27 | 26/27 | 11/27 | 11/27 |
+| unified | 11 | **11/11** | **11/11** | **11/11** | 4/11 | 4/11 | 10/11 | 4/11 | 4/11 |
+| asset | 7 | **7/7** | **7/7** | 6/7 | 6/7 | 6/7 | **7/7** | 2/7 | 1/7 |
+| abnf-case | 2 | **2/2** | **2/2** | 0/2 | 0/2 | **2/2** | **2/2** | 0/2 | 0/2 |
+| network-context | 2 | **2/2** | **2/2** | 1/2 | 1/2 | 1/2 | **2/2** | 1/2 | 1/2 |
+| zip316-rev2 | 3 | **3/3** | **3/3** | **3/3** | 1/3 | 1/3 | 2/3 | 1/3 | 1/3 |
+| *valid vectors accepted* | 45 | 45/45 | 45/45 | 37/45 | 34/45 | 37/45 | 43/45 | 42/45 | 35/45 |
+| *invalid vectors rejected* | 102 | 102/102 | 102/102 | 95/102 | 66/102 | 90/102 | 102/102 | 41/102 | 1/102 |
 
 ¹ Not run by this repository: the per-vector outcome of the fork comes from the fork's own JVM test
 (`Zip321ConformanceTest` on branch `kazakhstan-edition` at `56ff1d4a5` of
@@ -100,55 +101,63 @@ github.com/zcash/zips, read on 2026-12-19.
 | zip321 crate 0.11.0 (Rust) | 132/147 | 3 | 3 | 9 |
 | zip321-kit (Python) | 147/147 | 0 | 0 | 0 |
 | zip321-kit web/zip321.js | 147/147 | 0 | 0 | 0 |
+| create-zcash-app `@zcash-app/sdk` 0.1.0-alpha.12 (npm) | 36/147 | 76 | 22 | 13 |
 
 ### breaks the spec (MUST)
 
 | rule (ZIP 321 text) | vectors | failed by |
 |---|---|---|
-| "Purported ZIP 321 URIs that cannot be parsed according to the above grammar MUST NOT be accepted." | `empty-request`, `fragment`, `index-empty`, `index-negative`, `index-nonnumeric`, `label-bad-escape`, `label-equals`, `label-slash`, `label-space`, `label-truncated-escape`, `name-starts-digit`, `name-underscore`, `path-bad-char`, `zip-invalid-authority`, `zip-invalid-index-zero` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; zip321 crate 0.11.0 (Rust) |
-| "this grammar does not allow percent encoding outside the productions that use `qchar`" (+ the grammar MUST NOT) | `memo-pct`, `zip-invalid-pct-in-address`, `zip-invalid-pct-in-amount`, `zip-invalid-pct-in-name` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser |
-| "If there are any non-address parameters having a given `paramindex`, then the URI MUST contain an address parameter having that `paramindex`." | `amount-only`, `empty-address-1`, `empty-address-param`, `unknown-only`, `unknown-optional-needs-address`, `zip-invalid-missing-address-0`, `zip-invalid-missing-address-1` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser |
-| "A `paramindex` MUST NOT have leading zero(s)." | `index-leading-zero` | @z-labs/zip321 0.1.1 (npm) |
-| "The amount MUST NOT be greater than 21000000 ZEC" | `amount-invalid-21000000.00000001`, `amount-invalid-99999999999` | @z-labs/zip321 0.1.1 (npm) |
-| "The decoded memo contents MUST NOT exceed 512 bytes" | `memo-513` | @z-labs/zip321 0.1.1 (npm) |
-| "Parsers MUST consider the entire URI invalid if the address associated with the same `paramindex` does not permit the use of memos (i.e. it is a transparent address)." | `memo-empty-to-transparent`, `memo-to-t1`, `memo-to-t2`, `memo-to-t3`, `memo-to-tex`, `memo-to-textest`, `memo-to-tm`, `memo-to-transparent-index-2` | @z-labs/zip321 0.1.1 (npm) |
-| "If a parser does not recognize any variables which are prefixed with a `req-`, it MUST consider the entire URI invalid." | `req-unknown`, `req-unknown-indexed` | @z-labs/zip321 0.1.1 (npm) |
-| "Sprout addresses MUST NOT be supported in payment requests." | `addr-sprout` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser |
-| "a payment request for a Custom Asset MUST use a Unified Address that encodes at least one Orchard receiver." | `asset-sapling`, `asset-ua-no-orchard`, `zip-invalid-asset-sapling` | @z-labs/zip321 0.1.1 (npm) |
-| "A URI containing both an `amount` parameter and a `req-asset` parameter at the same `paramindex` MUST be rejected." | `asset-with-amount` | @z-labs/zip321 0.1.1 (npm) |
+| "Purported ZIP 321 URIs that cannot be parsed according to the above grammar MUST NOT be accepted." | `asset-valueless`, `empty-request`, `fragment`, `index-empty`, `index-five-digits`, `index-negative`, `index-nonnumeric`, `label-bad-escape`, `label-equals`, `label-slash`, `label-space`, `label-truncated-escape`, `name-starts-digit`, `name-underscore`, `path-bad-char`, `valueless-address`, `valueless-amount`, `valueless-amount.1`, `valueless-label`, `valueless-memo`, `valueless-message`, `zip-invalid-authority`, `zip-invalid-index-zero` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm); zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| "this grammar does not allow percent encoding outside the productions that use `qchar`" (+ the grammar MUST NOT) | `memo-pct`, `zip-invalid-pct-in-address`, `zip-invalid-pct-in-amount`, `zip-invalid-pct-in-name` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "If there are any non-address parameters having a given `paramindex`, then the URI MUST contain an address parameter having that `paramindex`." | `amount-only`, `empty-address-1`, `empty-address-param`, `unknown-only`, `unknown-optional-needs-address`, `zip-invalid-missing-address-0`, `zip-invalid-missing-address-1` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "A `paramindex` MUST NOT have leading zero(s)." | `index-leading-zero` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "The amount MUST NOT be greater than 21000000 ZEC" | `amount-invalid-21000000.00000001`, `amount-invalid-99999999999` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "The decoded memo contents MUST NOT exceed 512 bytes" | `memo-513` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "Parsers MUST consider the entire URI invalid if the address associated with the same `paramindex` does not permit the use of memos (i.e. it is a transparent address)." | `memo-empty-to-transparent`, `memo-to-t1`, `memo-to-t2`, `memo-to-t3`, `memo-to-tex`, `memo-to-textest`, `memo-to-tm`, `memo-to-transparent-index-2` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "If a parser does not recognize any variables which are prefixed with a `req-`, it MUST consider the entire URI invalid." | `req-unknown`, `req-unknown-indexed`, `req-unknown-valueless` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "Sprout addresses MUST NOT be supported in payment requests." | `addr-sprout` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "a payment request for a Custom Asset MUST use a Unified Address that encodes at least one Orchard receiver." | `asset-sapling`, `asset-ua-no-orchard`, `zip-invalid-asset-sapling` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "A URI containing both an `amount` parameter and a `req-asset` parameter at the same `paramindex` MUST be rejected." | `asset-with-amount` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "There MUST NOT be more than one occurrence of a given parameter and paramindex." | `dup-address-1`, `dup-label`, `dup-memo`, `dup-path-and-param`, `unknown-duplicate`, `zip-invalid-duplicate-amount`, `zip-invalid-duplicate-amount-1` | create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "both the whole number and the decimal fraction MUST be nonempty. No other separators ... are permitted." (and the grammar: digits only, no sign or exponent) | `amount-invalid-+1`, `amount-invalid--1`, `amount-invalid-.5`, `amount-invalid-0x10`, `amount-invalid-1.2.3`, `amount-invalid-1e3`, `amount-invalid-50,00`, `amount-invalid-50,000.00`, `amount-invalid-50.`, `amount-invalid-empty` | create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "There MUST NOT be more than 8 digits in the decimal fraction." | `amount-invalid-0.123456789` | create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| memo is base64url "with padding omitted. Implementations MUST NOT accept the characters +, /, and =." | `memo-padded`, `memo-padded-2`, `memo-plus`, `memo-slash` | create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
 
 ### misses a SHOULD / refuses an allowed URI
 
 | rule (ZIP 321 text) | vectors | failed by |
 |---|---|---|
-| "Implementations SHOULD check that each instance of `zcashaddress` is a valid string encoding of an address" (for UAs ZIP 316's own rules then apply) | `addr-btc`, `addr-garbage`, `addr-sapling-bech32m`, `addr-sapling-mixedcase`, `addr-t1-checksum`, `addr-ua-checksum`, `addr-ua-descending`, `addr-ua-p2pkh-and-p2sh`, `addr-ua-transparent-only`, `addr-ua-wrong-padding`, `addr-zs-checksum` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser |
-| "If the context of whether the payment URI is intended for Testnet or Mainnet is available, then each address SHOULD be checked to be for the correct network." | `network-context-mismatch` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; zip321 crate 0.11.0 (Rust) |
-| "implementations MUST use the version value to determine how to decode the remainder": rejecting an unknown version or a short value follows from it, the ZIP does not say so in words | `asset-short`, `asset-version-1` | @z-labs/zip321 0.1.1 (npm) |
-| grammar `otherparam = paramname [ paramindex ] [ "=" *qchar ]`, and unknown parameters "SHOULD be ignored": refused although allowed | `unknown-optional-valueless` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; zip321 crate 0.11.0 (Rust) |
-| grammar `zcashparam = [ ... ]` (every alternative optional), so `&&` parses: refused although allowed | `empty-params-between` | Unstoppable Wallet AddressUriParser; zip321 crate 0.11.0 (Rust) |
-| "Implementations SHOULD construct a single transaction that pays all of the specified instances of `zcashaddress`." Refused on purpose (the wallet pays one recipient) | `multi-order-free`, `multi-path-plus-indexed`, `multi-sparse-indices`, `zip-valid-two-recipients` | Unstoppable Wallet AddressUriParser |
-| grammar `memoparam = "memo" [ paramindex ] "=" *base64url`, "Contents for the Zcash shielded memo field": no text requirement, a binary memo is allowed | `memo-512`, `memo-dash-underscore` | Unstoppable Wallet AddressUriParser |
+| grammar: `+` is a `qchar`, a literal character; ZIP 321 has no form encoding, so reading it as a space changes the label the payer sees | `label-plus-literal` | create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "Implementations SHOULD check that each instance of `zcashaddress` is a valid string encoding of an address" (for UAs ZIP 316's own rules then apply) | `addr-btc`, `addr-garbage`, `addr-sapling-bech32m`, `addr-sapling-mixedcase`, `addr-t1-checksum`, `addr-ua-checksum`, `addr-ua-descending`, `addr-ua-p2pkh-and-p2sh`, `addr-ua-transparent-only`, `addr-ua-wrong-padding`, `addr-zs-checksum` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| "If the context of whether the payment URI is intended for Testnet or Mainnet is available, then each address SHOULD be checked to be for the correct network." | `network-context-mismatch` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm); zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| "implementations MUST use the version value to determine how to decode the remainder": rejecting an unknown version or a short value follows from it, the ZIP does not say so in words | `asset-short`, `asset-version-1` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| grammar `otherparam = paramname [ paramindex ] [ "=" *qchar ]`, and unknown parameters "SHOULD be ignored": refused although allowed | `unknown-optional-valueless` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| grammar `zcashparam = [ ... ]` (every alternative optional), so `&&` parses: refused although allowed | `empty-params-between` | Unstoppable Wallet AddressUriParser; zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| "Implementations SHOULD construct a single transaction that pays all of the specified instances of `zcashaddress`." Refused on purpose (the wallet pays one recipient) | `multi-order-free`, `multi-path-plus-indexed`, `multi-sparse-indices`, `zip-valid-two-recipients` | Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| grammar `memoparam = "memo" [ paramindex ] "=" *base64url` allows an empty value (an empty memo); read as no memo | `memo-empty` | create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| grammar `memoparam = "memo" [ paramindex ] "=" *base64url`, "Contents for the Zcash shielded memo field": no text requirement, a binary memo is allowed | `memo-512`, `memo-dash-underscore` | Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
 
 ### our stricter reading
 
 | rule (ZIP 321 text) | vectors | failed by |
 |---|---|---|
-| ZIP 321 is silent; we read its ABNF literals as case-insensitive (RFC 5234 §2.3) and the scheme as case-insensitive (RFC 3986 §3.1). A case-sensitive parser is also defensible (`AMOUNT` then parses as an unknown `otherparam`) | `key-case-duplicate`, `key-uppercase`, `scheme-uppercase` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; zip321 crate 0.11.0 (Rust) |
-| ZIP 321 is silent; we reject one request that pays both networks | `addr-mixed-networks` | @z-labs/zip321 0.1.1 (npm); zip321 crate 0.11.0 (Rust) |
-| ZIP 321 says only "base64url ... with padding omitted"; RFC 4648 §3.5 lets a decoder accept or reject non-zero pad bits. We reject (one memo, one encoding) | `memo-noncanonical` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser |
-| the grammar allows `amount=0`; two other parsers refuse a zero transparent output (consensus). Open question | `amount-valid-0` | zcash-zip321 0.1.1 (npm); zip321 crate 0.11.0 (Rust) |
-| `zcash:?` parses; the ZIP describes a request "having one or more payments" but states no MUST for zero | `no-payments`, `no-payments-amps` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; zip321 crate 0.11.0 (Rust) |
-| ZIP 321 does not say labels are UTF-8; we reject bytes that are not | `label-bad-utf8` | Unstoppable Wallet AddressUriParser |
-| ZIP 316 revision 2 is a draft | `addr-ua-rev2-tu-memo`, `addr-ua-rev2-tu-transparent`, `addr-ua-rev2-zu-transparent` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; zcash-zip321 0.1.1 (npm) |
-| our erratum to the ZIP's own example (zips#1604, open): the published value is 99 characters, not 100 | `zip-valid-assets-as-published` | @z-labs/zip321 0.1.1 (npm) |
-| the parser does not implement `req-asset`; rejecting it is what the `req-` MUST asks | `asset-ua-orchard`, `zip-valid-assets-fixed` | Unstoppable Wallet AddressUriParser; zip321 crate 0.11.0 (Rust) |
-| accepted; the parser returns the address lower-cased, only the output differs | `addr-sapling-uppercase` | zip321 crate 0.11.0 (Rust) |
-| a generic multi-scheme parser accepts `bitcoin:` by design; out of scope | `not-zcash` | Unstoppable Wallet AddressUriParser |
+| ZIP 321 is silent; we read its ABNF literals as case-insensitive (RFC 5234 §2.3) and the scheme as case-insensitive (RFC 3986 §3.1). A case-sensitive parser is also defensible (`AMOUNT` then parses as an unknown `otherparam`) | `key-case-duplicate`, `key-uppercase`, `scheme-uppercase` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm); zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| ZIP 321 is silent; we reject one request that pays both networks | `addr-mixed-networks` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm); zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| ZIP 321 says only "base64url ... with padding omitted"; RFC 4648 §3.5 lets a decoder accept or reject non-zero pad bits. We reject (one memo, one encoding) | `memo-noncanonical` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| the grammar allows `amount=0`; two other parsers refuse a zero transparent output (consensus). Open question | `amount-valid-0` | zcash-devtool inspect @8bb1378; zcash-zip321 0.1.1 (npm); zip321 crate 0.11.0 (Rust) |
+| `zcash:?` parses; the ZIP describes a request "having one or more payments" but states no MUST for zero | `no-payments`, `no-payments-amps` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm); zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| a base64url value of length 1 mod 4 decodes to no byte string; the ZIP does not say what to do, we refuse it | `memo-bad-length` | create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| ZIP 321 does not say labels are UTF-8; we reject bytes that are not | `label-bad-utf8` | Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| ZIP 316 revision 2 is a draft | `addr-ua-rev2-tu-memo`, `addr-ua-rev2-tu-transparent`, `addr-ua-rev2-zu-transparent` | @z-labs/zip321 0.1.1 (npm); Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm); zcash-zip321 0.1.1 (npm) |
+| our erratum to the ZIP's own example (zips#1604, open): the published value is 99 characters, not 100 | `zip-valid-assets-as-published` | @z-labs/zip321 0.1.1 (npm); create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
+| the parser does not implement `req-asset`; rejecting it is what the `req-` MUST asks | `asset-ua-orchard`, `zip-valid-assets-fixed` | Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm); zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| accepted; the parser returns the address lower-cased, only the output differs | `addr-sapling-uppercase` | zcash-devtool inspect @8bb1378; zip321 crate 0.11.0 (Rust) |
+| a generic multi-scheme parser accepts `bitcoin:` by design; out of scope | `not-zcash` | Unstoppable Wallet AddressUriParser; create-zcash-app @zcash-app/sdk 0.1.0-alpha.12 (npm) |
 
 So, counting only what the ZIP requires: the `zip321` crate breaks a MUST on
 3 vectors (`zcash:` with nothing after it, and two malformed `%` escapes in a
 label), `zcash-zip321` on none, Unstoppable Wallet's URI layer on 17 and
-`@z-labs/zip321` on 39. Of Unstoppable's 20 in the middle column, 12 are address
+`@z-labs/zip321` on 39, and create-zcash-app's SDK on 76. Of Unstoppable's 20 in the middle column, 12 are address
 and network checks the wallet does later in another layer.
 
 **17 → 0 in Unstoppable KZ.** The 17 MUST violations above were found by these
@@ -260,6 +269,26 @@ output is in `tools/conformance/results/z-labs-zip321-0-1-1-npm.json`. By kind:
 - accepts every invalid address vector (no address decoding) and every invalid
   `req-asset` vector;
 - rejects `ZCASH:` and valueless unknown parameters (`&flag`).
+
+### create-zcash-app SDK `@zcash-app/sdk` 0.1.0-alpha.12 (npm): 36/147
+
+The ZIP 321 code a scaffolded create-zcash-app project gets (`dist/payment.js`): `parsePaymentRequest` reads
+the link with `new URL()` and `URLSearchParams`, the same way as the 20-line
+[`adapters/naive_adapter.mjs`](../adapters/naive_adapter.mjs), and returns one payment. It accepts 101 of the
+102 invalid vectors. What that means for a payer:
+
+- `zcash:tm…?amount=1%30` is read as **10 ZEC** (1 000 000 000 zatoshis): the same misreading as Unstoppable
+  Wallet's F2 ([FINDINGS](FINDINGS.md)).
+- `amount=1&amount=10` is read as 1 ZEC, silently (`zip-invalid-duplicate-amount`); `amount=50,00`, `1e3`
+  and `0x10` are read through `parseFloat`.
+- a memo to a transparent address and an unknown `req-` parameter are accepted (both MUST be refused).
+- multi-payment links come back as one payment: the other recipients are dropped.
+- `label=Coffee+shop` is read as "Coffee shop" (`label-plus-literal`); ZIP 321 has no form encoding.
+
+Its builder, `buildPaymentRequest`, writes the same way round: `label: "Coffee shop"` becomes
+`label=Coffee+shop` (a ZIP 321 wallet shows "Coffee+shop"), it builds `amount=21000000.00000001` and a memo
+to a transparent address without refusing (both refused by `python -m zip321 lint`), and converts zatoshis
+through a JavaScript `Number`. Found on 2026-12-20; not yet reported upstream.
 
 ## Open questions found by the run
 
@@ -383,3 +412,6 @@ so the run can be repeated.
   `zcash:` logic is the wallet's own code.
 - Older versions of the `zip321` crate were not run.
 - Zashi, YWallet, Zingo and other wallets with their own parsers were not run.
+- The Swift and Kotlin SDKs (`zcash-swift-wallet-sdk`, `zcash-android-wallet-sdk`) were not run: no Swift
+  toolchain here, and the Android SDK build needs the Android toolchain; ZecDev's corpus (written for their
+  ZIP 321 libraries) was run the other way round instead.

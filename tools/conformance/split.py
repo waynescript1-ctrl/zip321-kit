@@ -43,6 +43,14 @@ RULES: dict[str, tuple[str, str]] = {
                               "one Orchard receiver.\""),
     "asset-amount": ("must", "\"A URI containing both an `amount` parameter and a `req-asset` parameter at the same "
                              "`paramindex` MUST be rejected.\""),
+    "duplicate": ("must", "\"There MUST NOT be more than one occurrence of a given parameter and paramindex.\""),
+    "amount-format": ("must", "\"both the whole number and the decimal fraction MUST be nonempty. No other separators "
+                              "... are permitted.\" (and the grammar: digits only, no sign or exponent)"),
+    "amount-decimals": ("must", "\"There MUST NOT be more than 8 digits in the decimal fraction.\""),
+    "memo-alphabet": ("must", "memo is base64url \"with padding omitted. Implementations MUST NOT accept the characters "
+                              "+, /, and =.\""),
+    "plus-literal": ("should", "grammar: `+` is a `qchar`, a literal character; ZIP 321 has no form encoding, so reading it "
+                             "as a space changes the label the payer sees"),
     "address-check": ("should", "\"Implementations SHOULD check that each instance of `zcashaddress` is a valid string "
                                 "encoding of an address\" (for UAs ZIP 316's own rules then apply)"),
     "network": ("should", "\"If the context of whether the payment URI is intended for Testnet or Mainnet is "
@@ -56,6 +64,8 @@ RULES: dict[str, tuple[str, str]] = {
                               "although allowed"),
     "multi": ("should", "\"Implementations SHOULD construct a single transaction that pays all of the specified "
                         "instances of `zcashaddress`.\" Refused on purpose (the wallet pays one recipient)"),
+    "memo-empty": ("should", "grammar `memoparam = \"memo\" [ paramindex ] \"=\" *base64url` allows an empty value "
+                             "(an empty memo); read as no memo"),
     "memo-binary": ("should", "grammar `memoparam = \"memo\" [ paramindex ] \"=\" *base64url`, \"Contents for the "
                               "Zcash shielded memo field\": no text requirement, a binary memo is allowed"),
     "abnf-case": ("reading", "ZIP 321 is silent; we read its ABNF literals as case-insensitive (RFC 5234 §2.3) and "
@@ -68,6 +78,8 @@ RULES: dict[str, tuple[str, str]] = {
                                "(consensus). Open question"),
     "no-payments": ("reading", "`zcash:?` parses; the ZIP describes a request \"having one or more payments\" but "
                                "states no MUST for zero"),
+    "memo-decode": ("reading", "a base64url value of length 1 mod 4 decodes to no byte string; the ZIP does not say "
+                               "what to do, we refuse it"),
     "label-utf8": ("reading", "ZIP 321 does not say labels are UTF-8; we reject bytes that are not"),
     "zip316-rev2": ("reading", "ZIP 316 revision 2 is a draft"),
     "erratum": ("reading", "our erratum to the ZIP's own example (zips#1604, open): the published value is 99 "
@@ -101,6 +113,21 @@ VECTOR_RULE: dict[str, str] = {
     "zip-invalid-asset-sapling": "asset-orchard", "asset-ua-no-orchard": "asset-orchard",
     "asset-sapling": "asset-orchard",
     "asset-with-amount": "asset-amount",
+    "zip-invalid-duplicate-amount": "duplicate", "zip-invalid-duplicate-amount-1": "duplicate",
+    "unknown-duplicate": "duplicate", "dup-path-and-param": "duplicate", "dup-memo": "duplicate",
+    "dup-label": "duplicate", "dup-address-1": "duplicate",
+    "amount-invalid-50,000.00": "amount-format", "amount-invalid-50,00": "amount-format",
+    "amount-invalid-50.": "amount-format", "amount-invalid-.5": "amount-format", "amount-invalid-empty": "amount-format",
+    "amount-invalid--1": "amount-format", "amount-invalid-+1": "amount-format", "amount-invalid-1e3": "amount-format",
+    "amount-invalid-1.2.3": "amount-format", "amount-invalid-0x10": "amount-format",
+    "amount-invalid-0.123456789": "amount-decimals",
+    "memo-padded": "memo-alphabet", "memo-padded-2": "memo-alphabet", "memo-plus": "memo-alphabet",
+    "memo-slash": "memo-alphabet",
+    "req-unknown-valueless": "req-unknown",
+    "valueless-address": "grammar", "valueless-amount": "grammar", "valueless-memo": "grammar",
+    "valueless-label": "grammar", "valueless-message": "grammar", "valueless-amount.1": "grammar",
+    "asset-valueless": "grammar", "index-five-digits": "grammar",
+    "label-plus-literal": "plus-literal",
     # should / refused although allowed
     "addr-sapling-mixedcase": "address-check", "addr-t1-checksum": "address-check",
     "addr-zs-checksum": "address-check", "addr-ua-checksum": "address-check",
@@ -114,6 +141,7 @@ VECTOR_RULE: dict[str, str] = {
     "zip-valid-two-recipients": "multi", "multi-sparse-indices": "multi", "multi-order-free": "multi",
     "multi-path-plus-indexed": "multi",
     "memo-512": "memo-binary", "memo-dash-underscore": "memo-binary",
+    "memo-empty": "memo-empty",
     # our reading
     "scheme-uppercase": "abnf-case", "key-uppercase": "abnf-case", "key-case-duplicate": "abnf-case",
     "addr-mixed-networks": "mixed-networks",
@@ -121,6 +149,7 @@ VECTOR_RULE: dict[str, str] = {
     "amount-valid-0": "zero-amount",
     "no-payments": "no-payments", "no-payments-amps": "no-payments",
     "label-bad-utf8": "label-utf8",
+    "memo-bad-length": "memo-decode",
     "addr-ua-rev2-tu-memo": "zip316-rev2", "addr-ua-rev2-zu-transparent": "zip316-rev2",
     "addr-ua-rev2-tu-transparent": "zip316-rev2",
     "zip-valid-assets-as-published": "erratum",

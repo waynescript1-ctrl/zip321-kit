@@ -1,6 +1,6 @@
 # Findings in the Zcash ecosystem, and what was done about each
 
-Every finding below was made with this kit's vectors, its fuzzing or its decoder, on 19 Dec 2026. Each one
+Every finding below was made with this kit's vectors, its fuzzing or its decoder, on 19 Dec 2026 (F11 on 20 Dec). Each one
 has: where it is, how it was found, how to reproduce it, why it matters, what was done, and its status.
 "Status" is only what is true now; nothing here is reported as merged unless it is.
 
@@ -16,6 +16,7 @@ has: where it is, how it was found, how to reproduce it, why it matters, what wa
 | F8 | npm `@z-labs/zip321` 0.1.1 | 83 of 147: grammar only, no address checks, 61 invalid links accepted; 39 mismatches break a MUST ([split](CONFORMANCE.md#mismatches-by-what-zip-321-says)) | a site using it to validate links lets malformed ones through | [CONFORMANCE.md](CONFORMANCE.md) | documented |
 | F9 | this kit | fuzzing found two of our own bugs: the builder refused what the parser returned, and the Python and JS parsers disagreed on one error | our own output was not round-trip safe | fixed, with property tests that keep it so | fixed in this repository |
 | F10 | ZIP 321 text | open questions the text does not settle: zero-valued transparent amounts, case of parameter names, empty requests | parsers legitimately disagree | written down with each parser's behaviour ([CONFORMANCE.md](CONFORMANCE.md)) | candidates for a clarifying ZIP change; not filed |
+| F11 | create-zcash-app SDK `@zcash-app/sdk` 0.1.0-alpha.12 (npm) | 36 of 147: `parsePaymentRequest` reads `amount=1%30` as **10 ZEC**, takes the first of two amounts, accepts memos to transparent addresses and unknown `req-`, drops all but one recipient; `buildPaymentRequest` writes a label's space as `+` and builds amounts over 21 million ZEC | an app scaffolded with it shows or pays a different amount than the link says | adapter and raw outcomes in `tools/conformance/` ([CONFORMANCE.md](CONFORMANCE.md#create-zcash-app-sdk-zcash-appsdk-010-alpha12-npm-36147)) | found 20 Dec 2026, not yet reported upstream |
 
 ## How to reproduce
 
