@@ -103,7 +103,7 @@ Mismatches in the URI layer itself:
 | `memo-512` | memo starting `0xF6` (512 bytes) | rejected | accept: a binary (non-UTF-8) memo is valid ZIP 321 |
 | `memo-dash-underscore` | `memo=-_-_` (bytes `fb ff bf`) | rejected | accept, same reason: the wallet only takes memos that decode as UTF-8 text |
 | `memo-noncanonical` | `memo=SGl` (non-zero unused bits) | accepted | reject: one memo, one encoding |
-| `memo-pct`, `zip-invalid-pct-in-amount`, `zip-invalid-pct-in-name`, `zip-invalid-pct-in-address` | `%xx` outside label/message | accepted (decoded) | reject: percent-encoding is only allowed in `qchar` values |
+| `memo-pct`, `zip-invalid-pct-in-amount`, `zip-invalid-pct-in-name`, `zip-invalid-pct-in-address` | `%xx` outside label/message | accepted (decoded: `amount=1%30` becomes 10 ZEC, found by [fuzzing](FUZZING.md)) | reject: percent-encoding is only allowed in `qchar` values |
 | `zip-invalid-authority` | `zcash://tm…` | accepted | reject: ZIP 321 has no `//` |
 | `empty-address-param` | `zcash:?address=&amount=1` | accepted | reject |
 | `no-payments`, `amount-only`, `unknown-only` | no address at all | accepted | reject |

@@ -9,6 +9,21 @@ that creates and checks payment links and explains every error in plain words.
 > zip321-kit is the first step of that path: a payment link that means exactly what it says, checked before
 > anyone pays. It is one of four tools built on the same idea: [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
+## Category VI: what is asked and where it is
+
+Category VI is Developer Tools & Infrastructure; its suggested starter project is
+a payment link generator.
+
+| asked | where it is |
+|---|---|
+| A payment link generator | `web/index.html` (offline page, kk/ru/en: links, QR, SVG) and `python -m zip321 make` |
+| It works | `python -m pytest -q` (see §6), 147 conformance vectors, CI on every push (`.github/workflows/tests.yml`) |
+| Real use of Zcash | ZIP 321, 316, 320, 173, 227 implemented from the specs and checked against the official zcash-test-vectors; an error in ZIP 321's own example fixed upstream: [zcash/zips#1604](https://github.com/zcash/zips/pull/1604) |
+| A tool other developers can use | the vector suite and adapter protocol (`python -m zip321 conformance -- <adapter>`); [docs/CONFORMANCE.md](docs/CONFORMANCE.md): the vectors run against the `zip321` Rust crate, Unstoppable Wallet's parser and two npm packages, with every mismatch |
+| Errors people can understand | `python -m zip321 lint <uri> --lang en\|ru\|kk`: every problem in a link, with the ZIP 321 section and the rule it breaks; the same texts on the web page |
+| Privacy and security | offline, `connect-src 'none'`, nothing stored; memo visibility explained; strict parsing (`req-`, memos, amounts) and property-based fuzzing: [docs/FUZZING.md](docs/FUZZING.md) |
+| Code and documentation | this README, `docs/`, tests for every module, honest limits in §7 |
+
 ## 1. Team
 - Name: Begzat (GitHub: `waynescript1-ctrl`)
 - Role: design, implementation, tests, documentation
@@ -139,6 +154,11 @@ that creates and checks payment links and explains every error in plain words.
   #   error: MEMO_ON_TRANSPARENT in 'memo'
   #     A memo was attached to a transparent address. Transparent addresses cannot receive memos.
 
+  # list every problem in a link, with the ZIP 321 section (en, ru or kk)
+  python -m zip321 lint --lang ru "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1,5&memo=SGk&req-x=1"
+  #   3 проблем(ы) найдено
+  #   1. INVALID_AMOUNT in 'amount'  [ZIP 321, ZEC Transfer Amount] ...
+
   # inspect an address (kind, network, UA receivers)
   python -m zip321 address u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf
 
@@ -171,7 +191,7 @@ that creates and checks payment links and explains every error in plain words.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `354 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome and Edge
+  - `523 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome and Edge
     present). Without Node.js the 7 JavaScript tests are skipped; without a
     Chromium-based browser the page test is skipped; without OpenCV the QR
     decode test is skipped.
@@ -182,8 +202,14 @@ that creates and checks payment links and explains every error in plain words.
     cases), all 147 vectors with exact error codes, the conformance runner's
     failure detection, every CLI command, QR structure, a real QR decode with
     OpenCV, JS-vs-Python agreement (vectors, error parameter, builder output,
-    QR matrix), complete kk/ru/en translations for every error code, and an
-    end-to-end headless browser run of `web/index.html` from disk.
+    QR matrix), complete kk/ru/en translations for every error code, an
+    end-to-end headless browser run of `web/index.html` from disk, `lint`
+    (every vector's first finding equals the parser's error, multi-problem
+    links, the ZIP section of every code, translations identical to the web
+    page), property-based tests with hypothesis (round trip, canonical output,
+    no crashes, 1 500 mutated links through Python and JavaScript; see
+    [docs/FUZZING.md](docs/FUZZING.md)) and a check that CI runs these commands.
+    Without `hypothesis` the property tests are skipped.
   - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
     default, `147/147` with `--include-placeholders`, the same for the Node adapter.
   - `.github/workflows/tests.yml` runs the same on Python 3.11, 3.12 and 3.13 with
@@ -208,8 +234,11 @@ that creates and checks payment links and explains every error in plain words.
     with `--skip-tag abnf-case`.
   - The adapter protocol starts one process per vector (about 2-3 s for all
     vectors with `-j 8`).
-  - We have not yet run the suite against other wallets' parsers; adapters for
-    them are not included.
+  - The suite has been run against the `zip321` Rust crate 0.11.0, Unstoppable
+    Wallet's `AddressUriParser` and two npm packages
+    ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)); other wallets (Zashi, YWallet,
+    Zingo) were not run. Those runs need Rust, a wallet build or npm and are not
+    part of CI.
 
 ## 8. Existing work and AI assistance
 - Everything in this repository was written during the Zcash Build Weekend,
