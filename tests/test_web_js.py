@@ -111,7 +111,7 @@ def test_page_has_no_external_resources():
     html = (WEB / "index.html").read_text(encoding="utf-8")
     assert "http://" not in html.replace("http://www.w3.org", "") and "https://" not in html
     assert "connect-src 'none'" in html
-    for f in ("app.js", "zip321.js", "i18n.js"):
+    for f in ("app.js", "zip321.js", "i18n.js", "invoice.js"):
         src = (WEB / f).read_text(encoding="utf-8")
         assert "fetch(" not in src and "XMLHttpRequest" not in src and "localStorage" not in src
         assert ".innerHTML" not in src
@@ -178,3 +178,15 @@ const xs = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify(xs.map(x => { try { INV.loadInvoice(x); return 'accepted'; } catch (e) { return e instanceof INV.InvoiceError ? 'refused' : String(e); } })));
 """
     assert node(script, bad) == ["refused"] * len(bad)
+
+
+def test_page_invoice_examples_are_the_vectors():
+    import re
+
+    vectors = {v["id"]: v for v in json.loads((ROOT / "zip321" / "vectors" / "invoice-vectors.json").read_text(encoding="utf-8"))["vectors"]}
+    app = (WEB / "app.js").read_text(encoding="utf-8")
+    for vid in ("extra-recipient-same-total", "amount-moved-between-recipients", "ua-with-attacker-orchard"):
+        v = vectors[vid]
+        assert f'uri: "{v["uri"]}"' in app, vid
+        for p in v["invoice"]["payments"]:
+            assert re.search(r'address: "%s", amount: "%s"' % (p["address"], re.escape(p["amount"])), app), vid

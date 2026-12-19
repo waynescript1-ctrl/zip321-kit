@@ -9,7 +9,8 @@ const path = require("path");
 
 const exe = process.argv[2];
 const shots = process.argv[3];
-const page = "file:///" + path.resolve(__dirname, "..", "web", "index.html").replace(/\\/g, "/");
+// ZIP321_PAGE=dist/zip321-kit.html runs the same checks on the single-file build.
+const page = "file:///" + path.resolve(__dirname, "..", process.env.ZIP321_PAGE || path.join("web", "index.html")).replace(/\\/g, "/");
 const port = 9300 + Math.floor(Math.random() * 500);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "zip321-browser-"));
 const proc = spawn(exe, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
@@ -113,6 +114,30 @@ function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? 
   const txt = await evaluate("document.querySelector('#check-out').textContent");
   expect(txt.includes("Invalid link") && txt.includes("base64url") && txt.includes("memo"), "padded memo explained");
   await shot("check-invalid-en.png");
+
+  await evaluate("document.querySelector('#tab-invoice').click()");
+  expect(await evaluate("getComputedStyle(document.querySelector('#panel-check')).display === 'none'"), "check panel is hidden on the invoice tab");
+  await evaluate("document.querySelector('#ex-extra').click()");
+  let inv = await evaluate("document.querySelector('#inv-out').textContent");
+  expect(inv.includes("does not match") && inv.includes("not on the invoice: 0.1 ZEC") && inv.includes("total alone"), "extra recipient with the same total is caught");
+  expect(await evaluate("document.querySelectorAll('#inv-out tr.st-extra').length === 1"), "the extra recipient has its own table row");
+  await evaluate("document.querySelector('#ex-moved').click()");
+  inv = await evaluate("document.querySelector('#inv-out').textContent");
+  expect(inv.includes("the invoice asks 1 ZEC") && inv.includes("the link asks 2 ZEC"), "amount moved between recipients is caught");
+  await evaluate("document.querySelector('#ex-ua').click()");
+  inv = await evaluate("document.querySelector('#inv-out').textContent");
+  expect(inv.includes("share a sapling receiver") && inv.includes("byte-for-byte"), "look-alike Unified Address is explained");
+  await evaluate("(() => { const u = document.querySelector('#inv-uri'); u.value = 'zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1'; u.dispatchEvent(new Event('input')); })()");
+  await evaluate("(() => { const j = document.querySelector('#inv-json'); j.value = JSON.stringify({network: 'test', payments: [{address: 'tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU', amount: '1'}]}); j.dispatchEvent(new Event('input')); })()");
+  expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("matches the invoice"), "a matching link is accepted");
+  await evaluate("(() => { const j = document.querySelector('#inv-json'); j.value = '[{\"address\": \"tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU\", \"amount\": 1}]'; j.dispatchEvent(new Event('input')); })()");
+  expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("cannot be used"), "a float amount in the invoice is refused");
+  await evaluate("document.querySelector('[data-lang=ru]').click(); document.querySelector('#ex-extra').click()");
+  expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("Ссылка добавляет получателя"), "invoice findings in Russian");
+  await evaluate("document.querySelector('[data-lang=kk]').click()");
+  expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("шотта жоқ алушыны"), "invoice findings in Kazakh");
+  await evaluate("document.querySelector('[data-lang=en]').click(); document.querySelector('#ex-extra').click()");
+  await shot("invoice-extra-en.png");
 
   expect(consoleErrors.length === 0, "no console errors or network requests: " + consoleErrors.join(" | "));
   ws.close();

@@ -27,6 +27,7 @@
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-create" aria-selected="true" data-i18n="tabCreate"></button>
     <button type="button" role="tab" id="tab-check" aria-selected="false" data-i18n="tabCheck"></button>
+    <button type="button" role="tab" id="tab-invoice" aria-selected="false" data-i18n="tabInvoice"></button>
     <label class="net"><span data-i18n="network"></span>
       <select id="network">
         <option value="" data-i18n="netAny"></option>
@@ -68,6 +69,26 @@
     <div id="check-out" aria-live="polite"></div>
   </section>
 
+  <section id="panel-invoice" class="panel" hidden>
+    <p class="intro" data-i18n="invIntro"></p>
+    <div class="inv-grid">
+      <label><span data-i18n="invLink"></span>
+        <textarea id="inv-uri" rows="7" spellcheck="false" autocomplete="off" data-i18n-ph="checkPh"></textarea></label>
+      <label><span data-i18n="invInvoice"></span>
+        <textarea id="inv-json" rows="7" spellcheck="false" autocomplete="off" data-i18n-ph="invJsonPh"></textarea></label>
+    </div>
+    <div class="examples">
+      <label class="file-btn"><span data-i18n="invUpload"></span><input type="file" id="inv-file" accept=".json,application/json,text/plain"></label>
+      <span data-i18n="examples"></span>
+      <span class="ex-row">
+        <button type="button" class="link" id="ex-extra" data-i18n="exExtra"></button>
+        <button type="button" class="link" id="ex-moved" data-i18n="exMoved"></button>
+        <button type="button" class="link" id="ex-ua" data-i18n="exUa"></button>
+      </span>
+    </div>
+    <div id="inv-out" aria-live="polite"></div>
+  </section>
+
   <section class="privacy">
     <h2 data-i18n="privacyTitle"></h2>
     <ul id="privacy"></ul>
@@ -100,6 +121,7 @@
 <script src="qrcodegen.js"></script>
 <script src="zip321.js"></script>
 <script src="i18n.js"></script>
+<script src="invoice.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

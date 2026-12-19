@@ -2,7 +2,8 @@
 (function () {
   "use strict";
   const Z = window.Zip321;
-  const { I18N, ERRORS } = window.Zip321I18N;
+  const { I18N, ERRORS, INVOICE } = window.Zip321I18N;
+  const INV = window.Zip321Invoice;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
@@ -33,18 +34,19 @@
     renumber();
     update();
     check();
+    compare();
   }
   $$(".lang button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; applyLang(); }));
 
   // ---------------------------------------------------------- tabs
+  const TABS = ["create", "check", "invoice"];
   function showTab(which) {
-    $("#tab-create").setAttribute("aria-selected", String(which === "create"));
-    $("#tab-check").setAttribute("aria-selected", String(which === "check"));
-    $("#panel-create").hidden = which !== "create";
-    $("#panel-check").hidden = which !== "check";
+    for (const name of TABS) {
+      $("#tab-" + name).setAttribute("aria-selected", String(which === name));
+      $("#panel-" + name).hidden = which !== name;
+    }
   }
-  $("#tab-create").addEventListener("click", () => showTab("create"));
-  $("#tab-check").addEventListener("click", () => showTab("check"));
+  for (const name of TABS) $("#tab-" + name).addEventListener("click", () => showTab(name));
   $("#network").addEventListener("change", () => { update(); check(); });
   const network = () => $("#network").value || null;
 
@@ -246,6 +248,73 @@
     }
     if (req.payments.length > 1) blocks.push(el("p", { class: "total", text: t("total") + ": " + Z.formatAmount(total) + " ZEC" }));
     out.replaceChildren(el("div", { class: "verdict good-box" }, blocks));
+  }
+
+  // ---------------------------------------------------------- compare with an invoice
+  // The same cases as zip321/vectors/invoice-vectors.json (extra-recipient-same-total,
+  // amount-moved-between-recipients, ua-with-attacker-orchard); tests/test_web_js.py checks they stay equal.
+  const INV_EXAMPLES = {
+    "ex-extra": {
+      uri: "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=0.9&address.1=tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk&amount.1=0.1",
+      invoice: { network: "test", payments: [{ address: "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU", amount: "1" }] },
+    },
+    "ex-moved": {
+      uri: "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=2&address.1=tmASEZrd5JevqDoq4S6zxoetJ76ovMJLvme&amount.1=1",
+      invoice: { network: "test", payments: [{ address: "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU", amount: "1" }, { address: "tmASEZrd5JevqDoq4S6zxoetJ76ovMJLvme", amount: "2" }] },
+    },
+    "ex-ua": {
+      uri: "zcash:utest16qthv653jvfv6m2jdr83976pdyy2k4ff9d50wktx0s8lhg55ymrx6fwsgmja58adfcvqsy2492kzp996raxf72sqkk5v4sv3w2n4ql0kj7greyfkuyvz6ar7dk6mzxfn7ru57jg5wv3zuqhckcmrwculyhmgexsm4j8ptyy4cvjxmkd4?amount=1",
+      invoice: { network: "test", payments: [{ address: "utest1nj700jw4dzv4ahjwh3cqf8d3zxu9ktyp6dz5lltl6ynnlwwjdqrscey5vu06n9x95mgurhthxlm8ju983zk09cpquc6gs7zmez56rqkcvs6jmalt98srfjsr8gzjvchu4967ufp7q26t9q2aj4ennu9346gz5caela5vrat8dq4wflp4", amount: "1" }] },
+    },
+  };
+  for (const [id, ex] of Object.entries(INV_EXAMPLES)) {
+    $("#" + id).addEventListener("click", () => {
+      $("#inv-uri").value = ex.uri;
+      $("#inv-json").value = JSON.stringify(ex.invoice, null, 2);
+      compare();
+    });
+  }
+  $("#inv-uri").addEventListener("input", compare);
+  $("#inv-json").addEventListener("input", compare);
+  $("#inv-file").addEventListener("change", (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { $("#inv-json").value = String(r.result); compare(); ev.target.value = ""; };
+    r.readAsText(f);
+  });
+
+  const shortAddr = (a) => (a.length <= 22 ? a : a.slice(0, 12) + "…" + a.slice(-6));
+  function compare() {
+    const out = $("#inv-out");
+    const uri = $("#inv-uri").value.trim();
+    const json = $("#inv-json").value.trim();
+    if (!uri && !json) { out.replaceChildren(); return; }
+    if (!uri || !json) { out.replaceChildren(el("p", { class: "muted", text: t("invNeedBoth") })); return; }
+    let report;
+    try { report = INV.checkInvoice(uri, json); } catch (e) {
+      if (!(e instanceof INV.InvoiceError)) throw e;
+      out.replaceChildren(el("div", { class: "verdict bad-box" }, [el("h3", { class: "bad", text: "✗ " + t("invBadInvoice") }), el("p", { class: "muted small", text: e.message })]));
+      return;
+    }
+    const items = report.findings.map((f) => el("li", {
+      class: f.ok ? "ok" : (INV.NOTE_CODES.includes(f.code) ? "note" : "bad"),
+      text: INV.render(f, lang, INVOICE, ERRORS),
+    }));
+    const blocks = [el("h3", { class: report.ok ? "good" : "bad", text: (report.ok ? "✓ " : "✗ ") + t(report.ok ? "invMatch" : "invNoMatch") }), el("ul", { class: "findings" }, items)];
+    if (report.rows.length) {
+      const head = el("tr", {}, [t("invColLine"), t("invColInvoice"), "ZEC", t("invColLink"), "ZEC", t("invColStatus")].map((h) => el("th", { text: h })));
+      const body = report.rows.map((r) => el("tr", { class: "st-" + r.status }, [
+        el("td", { text: r.line === null ? "—" : String(r.line) }),
+        el("td", { class: "mono", text: r.expected_address ? shortAddr(r.expected_address) : "—", title: r.expected_address || "" }),
+        el("td", { class: "amt", text: r.expected_amount || "—" }),
+        el("td", { class: "mono", text: r.actual_address ? shortAddr(r.actual_address) : "—", title: r.actual_address || "" }),
+        el("td", { class: "amt", text: r.actual_amount || "—" }),
+        el("td", { class: "st", text: t("st_" + r.status) }),
+      ]));
+      blocks.push(el("div", { class: "cmp-wrap" }, el("table", { class: "cmp" }, [el("thead", {}, head), el("tbody", {}, body)])));
+    }
+    out.replaceChildren(el("div", { class: "verdict " + (report.ok ? "good-box" : "bad-box") }, blocks));
   }
 
   // ---------------------------------------------------------- start
