@@ -21,16 +21,18 @@ checked by mathematics, not promised by an operator.
 
 We call this **accountable privacy**: people stay private, and what must be accountable can be proven.
 
-## One idea, four tools
+## One idea, five tools
 
 | Where money or a record goes wrong | What stays private | What anyone can check | Tool |
 |---|---|---|---|
 | a payment link is malformed or misleading | the payer | that the link means exactly what it says, before paying | [zip321-kit](https://github.com/waynescript1-ctrl/zip321-kit) |
+| a wallet shows a payment request a shop or fund cannot read in its own language and currency | the payer | that the request carries the right amount and memo, in tenge terms | [Unstoppable KZ](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan) |
+| a payment goes to a look-alike name | the payer | that the name resolves to the address its public profile pins | [Zingo × ZNS](https://github.com/waynescript1-ctrl/zingo-zns-profile) |
 | a fund's money disappears; one person decides | each donor and each vote | every coin in, every coin out, every decision and its rule | [Ashyq Qor](https://github.com/waynescript1-ctrl/ashyq-qor) |
 | a document is changed after the fact | the document itself | that this exact document existed at this block, and who sealed it | [Mör](https://github.com/waynescript1-ctrl/mor) |
 | an AI service is paid but nobody sees the books | the buyer | every payment received and every cent spent on the model | [Ashyq Qor paid reports](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/OVERPAY.md) |
 
-The same principles run through all four:
+The same principles run through all five (the paid reports are part of Ashyq Qor):
 
 1. **Private by default.** Nothing about a person is published unless that person or the owner decides.
 2. **Proof, not trust.** Every public claim comes with something anyone can recompute: a txid, a viewing key, a hash, a test vector.

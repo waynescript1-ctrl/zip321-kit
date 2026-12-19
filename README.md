@@ -7,13 +7,12 @@ that creates and checks payment links and explains every error in plain words.
 
 > **Accountable privacy.** Zcash lets people stay private while what must be accountable can be proven.
 > zip321-kit is the first step of that path: a payment link that means exactly what it says, checked before
-> anyone pays. It is one of four tools built on the same idea: [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
-
-![Path of one donation: payment link checked (zip321-kit), paid from a wallet in tenge terms (Unstoppable KZ), recipient name verified (Zingo × ZNS), fund books, votes, audit and paid AI report (Ashyq Qor), documents sealed with a proof (Mör)](docs/path-of-money.svg)
+> anyone pays. It is one of five tools on one path (zip321-kit, Unstoppable KZ, Zingo × ZNS, Ashyq Qor, Mör):
+> [docs/ACCOUNTABLE_PRIVACY.md](docs/ACCOUNTABLE_PRIVACY.md).
 
 ## Quickstart (under a minute)
 
-1. **Open `web/index.html`** in a browser (double-click; works offline; hosted copy: will be added). Go to "Check a link" and press **Try a dangerous link**. It pastes
+1. **Open `web/index.html`** in a browser (double-click; works offline), or the hosted copy at [zip321-kit.pages.dev](https://zip321-kit.pages.dev/). Go to "Check a link" and press **Try a dangerous link**. It pastes
    `zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30` and refuses it with the reason: `%30` is a percent-encoded `0`, so a person reads
    1 ZEC, while a parser that decodes `%` before parsing reads **10 ZEC**. Unstoppable Wallet's parser did exactly that
    ([FINDINGS F2](docs/FINDINGS.md), fix in [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open).
@@ -27,7 +26,7 @@ that creates and checks payment links and explains every error in plain words.
    ```
    Exit code 1 and three lines: the amount differs, an extra recipient, same total with a different split. The page has the
    same check in its third tab, with one-click examples.
-4. **Run the conformance table** (147 vectors against the built-in parser; point it at your own wallet's parser with an adapter, see section 5):
+4. **Run the conformance table** (147 vectors against the built-in parser, 2 of them with the ZIP's placeholder addresses skipped unless `--include-placeholders`; point it at your own wallet's parser with an adapter, see section 5):
    ```sh
    python -m zip321 conformance
    ```
@@ -40,9 +39,13 @@ that creates and checks payment links and explains every error in plain words.
 
 Pitfalls we ran into, each with a vector: [docs/GOTCHAS.md](docs/GOTCHAS.md).
 
+Where this kit sits on the path of one donation:
+
+![Path of one donation: payment link checked (zip321-kit), paid from a wallet in tenge terms (Unstoppable KZ), recipient name verified (Zingo × ZNS), fund books, votes, audit and paid AI report (Ashyq Qor), documents sealed with a proof (Mör)](docs/path-of-money.svg)
+
 ## One file, offline
 
-Download **`dist/zip321-kit.html`** (one file, about 155 KiB) and open it in any browser. All scripts and styles are
+Download **`dist/zip321-kit.html`** (one file, about 155 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser. All scripts and styles are
 inside it, it makes no network requests (`connect-src 'none'`), and its Content-Security-Policy lists the SHA-256 hash
 of every inlined script, so no other code can run in it. It has the same three tabs as `web/index.html`: create a link,
 check a link, compare a link with an invoice. To rebuild it from `web/`: `python tools/build_single.py`
@@ -51,7 +54,7 @@ check a link, compare a link with an invoice. To rebuild it from `web/`: `python
 ## Demo
 
 - **Link to your video presentation:** will be added with the submission.
-- **Link to your application:** the offline page `web/index.html`, or the same page as one file, `dist/zip321-kit.html`; there is no hosted copy. To open it, double-click the file (or open it in any browser): links, QR codes and error explanations (kk / ru / en) work without a network connection.
+- **Link to your application:** the offline page `web/index.html`, or the same page as one file, `dist/zip321-kit.html`; hosted at [zip321-kit.pages.dev](https://zip321-kit.pages.dev/), the single file at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit) (download it to use offline). To open it, double-click the file (or open it in any browser): links, QR codes and error explanations (kk / ru / en) work without a network connection.
 
 **Try it in 60 seconds** (Python 3, no dependencies):
 
@@ -119,21 +122,7 @@ a payment link generator.
     JavaScript port of the library that passes the same vectors with the same
     error codes and the same offending parameter.
 
-  Interpretation notes (where the ZIP leaves room, both implementations do the same):
-  - Parameter names and the scheme are matched case-insensitively (ABNF string
-    literals are case-insensitive, RFC 5234 §2.3), so `AMOUNT=1` is the amount,
-    not an ignored unknown parameter, and `amount=1&Amount=2` is a duplicate.
-    These vectors are tagged `abnf-case`.
-  - `address`, `amount`, `memo`, `label`, `message`, `req-asset` without `=value`
-    are rejected (`VALUELESS_PARAM`); unknown optional parameters may be valueless.
-  - Non-address parameters at any index need an address at that index, including
-    unknown ones (`zcash:ADDR?foo.3=x` is invalid).
-  - Memos must be canonical base64url: non-zero unused bits are rejected, so one
-    memo has exactly one encoding.
-  - A link that mixes mainnet and testnet addresses is rejected (`MIXED_NETWORKS`):
-    one transaction cannot pay both.
-  - A Unified Address can take a memo only if it has a Sapling or Orchard receiver
-    (relevant for ZIP 316 revision 2 `tu` addresses, which may be transparent-only).
+  Where the ZIP leaves room, both implementations read it the same way: [docs/INTERPRETATION.md](docs/INTERPRETATION.md).
 
 ## 3. Zcash Integration
 - **How does your project use or contribute to Zcash?**
@@ -260,33 +249,16 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `579 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and
-    OpenCV present, 2026-12-19; without OpenCV the QR-decode test is skipped,
-    `pip install opencv-python` to run it). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
+  - `pytest` ends with `N passed` and no failures. The exact count grows as tests are added, so it is not
+    written here; it was last run with every optional part present on Python 3.13.5, Windows 11, Node 20.19,
+    with Chrome, Edge and OpenCV, 2026-12-19 (`pip install opencv-python` for the QR-decode test). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
     skipped there without a browser). Without Node.js the 11 JavaScript tests are skipped; without a
     Chromium-based browser the page test is skipped; without OpenCV the QR
     decode test is skipped.
-  - What the tests cover: Bech32/Bech32m (BIP 173/350 strings), Base58Check,
-    strict base64url against the standard library, F4Jumble and Unified Address
-    official vectors, every address kind and network, ZIP 316 structure rules,
-    amounts, memos, text percent-encoding, builder round-trips (200 random
-    cases), all 147 vectors with exact error codes, the conformance runner's
-    failure detection, every CLI command, QR structure, a real QR decode with
-    OpenCV, JS-vs-Python agreement (vectors, error parameter, builder output,
-    QR matrix), complete kk/ru/en translations for every error code, an
-    end-to-end headless browser run of `web/index.html` from disk, `lint`
-    (every vector's first finding equals the parser's error, multi-problem
-    links, the ZIP section of every code, translations identical to the web
-    page), link-vs-invoice comparison (20 hand-written vectors in
-    `zip321/vectors/invoice-vectors.json`, refused invoices, CLI exit codes, the
-    JavaScript port giving identical findings, rows and kk/ru/en messages, the
-    page's third tab and the single-file build `dist/zip321-kit.html` driven
-    headless), property-based tests with hypothesis (round trip, canonical output,
-    no crashes, 1 500 mutated links through Python and JavaScript; see
-    [docs/FUZZING.md](docs/FUZZING.md)) and a check that CI runs these commands.
-    Without `hypothesis` the property tests are skipped.
+  - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
   - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
-    default, `147/147` with `--include-placeholders`, the same for the Node adapter.
+    default (the 2 skipped of the 147 vectors use the ZIP's placeholder addresses),
+    `147/147` with `--include-placeholders`, the same for the Node adapter.
   - `.github/workflows/tests.yml` runs the same on Python 3.11, 3.12 and 3.13 with
     Node 20 and Chrome. Locally only Python 3.13 was run.
 
