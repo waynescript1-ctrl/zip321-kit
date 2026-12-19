@@ -5,6 +5,9 @@ build and validate `zcash:` payment URIs and QR codes, a conformance test suite
 that any wallet's parser can be run against, and an offline web page (kk / ru / en)
 that creates and checks payment links and explains every error in plain words.
 
+> **Found in Zcash.** This kit's vectors and fuzzing found that Unstoppable Wallet reads `amount=1%30` as **10 ZEC** (fix in [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open), a malformed value in the ZIP 321 text itself ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open), and ZIP 321 MUST violations in other parsers: Unstoppable 17 (0 in our fork), `@z-labs/zip321` 39, the `zip321` crate and zcash-devtool 3.
+> Evidence here: [docs/FINDINGS.md](docs/FINDINGS.md), [docs/CONFORMANCE.md](docs/CONFORMANCE.md). Every finding of the five tools, with before and after: [ashyq-qor.pages.dev/#/findings](https://ashyq-qor.pages.dev/#/findings).
+
 > **Accountable privacy.** Zcash lets people stay private while what must be accountable can be proven.
 > zip321-kit is the first step of that path: a payment link that means exactly what it says, checked before
 > anyone pays. It is one of five tools on one path (zip321-kit, Unstoppable KZ, Zingo × ZNS, Ashyq Qor, Mör):
