@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zWMKz2wIJ3HcHKaVPOS8EwOjNP88hmeJ238OvvonTdc=' 'sha256-yjuzOGKooag5bK5mcb/56uLdUyqJkKjLXfnsWa3xhVg=' 'sha256-1PRNjKWXOznP1QyzQdwgT+jyU+DyMusik4GI6pt6ds8=' 'sha256-HLILuSOI+ASeohw67qsvC8cRr60YeDh/DJyQEeHvMsw=' 'sha256-sIAf8z9I1HG54P3bBlNLh5LHLuSvFbp4NSdpZwftaO4='; style-src 'sha256-vzfBc+L3gruxksYQomjzN9GEGkraSyoAWqDL+BCBJb4='; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zWMKz2wIJ3HcHKaVPOS8EwOjNP88hmeJ238OvvonTdc=' 'sha256-yjuzOGKooag5bK5mcb/56uLdUyqJkKjLXfnsWa3xhVg=' 'sha256-1PRNjKWXOznP1QyzQdwgT+jyU+DyMusik4GI6pt6ds8=' 'sha256-HLILuSOI+ASeohw67qsvC8cRr60YeDh/DJyQEeHvMsw=' 'sha256-rxc3RtaHro6xkM2mmomvzXJfLep3qssFnrrlJjJ89dA='; style-src 'sha256-vzfBc+L3gruxksYQomjzN9GEGkraSyoAWqDL+BCBJb4='; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Zcash payment link (ZIP 321)</title>
 <style>
@@ -2770,6 +2770,7 @@ var qrcodegen = new function() {
       $("#tab-" + name).setAttribute("aria-selected", String(which === name));
       $("#panel-" + name).hidden = which !== name;
     }
+    $(".net").hidden = which === "invoice"; // the invoice names its own network
   }
   for (const name of TABS) $("#tab-" + name).addEventListener("click", () => showTab(name));
   $("#network").addEventListener("change", () => { update(); check(); });

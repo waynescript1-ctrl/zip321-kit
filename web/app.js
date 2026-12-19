@@ -45,6 +45,7 @@
       $("#tab-" + name).setAttribute("aria-selected", String(which === name));
       $("#panel-" + name).hidden = which !== name;
     }
+    $(".net").hidden = which === "invoice"; // the invoice names its own network
   }
   for (const name of TABS) $("#tab-" + name).addEventListener("click", () => showTab(name));
   $("#network").addEventListener("change", () => { update(); check(); });
