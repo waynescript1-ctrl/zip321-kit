@@ -5,7 +5,7 @@ build and validate `zcash:` payment URIs and QR codes, a conformance test suite
 that any wallet's parser can be run against, and an offline web page (kk / ru / en)
 that creates and checks payment links and explains every error in plain words.
 
-> **Found in Zcash.** This kit's vectors and fuzzing found that Unstoppable Wallet reads `amount=1%30` as **10 ZEC** (fix in [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open), a malformed value in the ZIP 321 text itself ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open), and ZIP 321 MUST violations in other parsers: Unstoppable 17 (0 in our fork), `@z-labs/zip321` 39, the `zip321` crate and zcash-devtool 3.
+> **Found in Zcash.** This kit's vectors and fuzzing found that Unstoppable Wallet reads `amount=1%30` as **10 ZEC** (fix in [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open), a malformed value in the ZIP 321 text itself ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open), and ZIP 321 MUST violations in other parsers: Unstoppable 17 (0 in our fork, which now agrees on 127 of the 147 vectors), `@z-labs/zip321` 39, the `zip321` crate and zcash-devtool 3.
 > Evidence here: [docs/FINDINGS.md](docs/FINDINGS.md), [docs/CONFORMANCE.md](docs/CONFORMANCE.md). Every finding of the five tools, with before and after: [ashyq-qor.pages.dev/#/findings](https://ashyq-qor.pages.dev/#/findings).
 
 > **Accountable privacy.** Zcash lets people stay private while what must be accountable can be proven.
@@ -37,7 +37,7 @@ that creates and checks payment links and explains every error in plain words.
 | What is proven | What is not |
 |---|---|
 | These links mean exactly the amounts, memos and recipients shown, per ZIP 321: checked by 147 vectors and the official zcash-test-vectors (F4Jumble, Unified Addresses). | That the wallet **you** use parses a link the same way. Run the conformance against it. |
-| One link built by this kit was paid on testnet and the memo arrived intact: tx `9f76e7ed...3817` ([docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md)). | That any mobile wallet app opened that link; one payment, testnet only. |
+| A link built by this kit was scanned as a QR code by a mobile wallet, Unstoppable KZ on an Android emulator, and paid on testnet: tx `37dad241…0019`, block 4763020, memo `AQ1\|auyl-mektep\|115X5DVS\|path live: one donation` ([docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §2; the whole path in [ashyq-qor PATH_LIVE.md](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/PATH_LIVE.md)). An earlier link was paid from a desktop wallet with the memo arriving byte for byte: tx `9f76e7ed…3817`, block 4762687. | A physical phone: the mobile payment ran on an emulator. Zashi and YWallet were not run. Two payments, testnet only. |
 | Addresses are checked for encoding, length, checksum and network. | Who owns an address, or that it is a valid curve point: no network checks are made. |
 
 Pitfalls we ran into, each with a vector: [docs/GOTCHAS.md](docs/GOTCHAS.md).
@@ -81,12 +81,12 @@ a payment link generator.
 |---|---|
 | A payment link generator | `web/index.html` (offline page, kk/ru/en: links, QR, SVG) and `python -m zip321 make` |
 | It works | `python -m pytest -q` (see §6), 147 conformance vectors, CI on every push (`.github/workflows/tests.yml`) |
-| Real use of Zcash | ZIP 321, 316, 320, 173, 227 implemented from the specs and checked against the official zcash-test-vectors; an error in ZIP 321's own example, fix proposed upstream (open): [zcash/zips#1604](https://github.com/zcash/zips/pull/1604); one link built by `python -m zip321 make` paid on testnet, memo arrived intact (tx `9f76e7ed…3817`, block 4762687): [docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) |
+| Real use of Zcash | ZIP 321, 316, 320, 173, 227 implemented from the specs and checked against the official zcash-test-vectors; an error in ZIP 321's own example, fix proposed upstream (open): [zcash/zips#1604](https://github.com/zcash/zips/pull/1604); links built by `python -m zip321 make` paid on testnet: one scanned and paid in Unstoppable KZ on an Android emulator (tx `37dad241…0019`, block 4763020), one paid from a desktop wallet with the memo intact (tx `9f76e7ed…3817`, block 4762687): [docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) |
 | A tool other developers can use | the vector suite and adapter protocol (`python -m zip321 conformance -- <adapter>`); [docs/CONFORMANCE.md](docs/CONFORMANCE.md): the vectors run against the `zip321` Rust crate, Unstoppable Wallet's parser and two npm packages, with every mismatch sorted into "breaks a MUST of ZIP 321", "misses a SHOULD" and "our stricter reading" |
 | Errors people can understand | `python -m zip321 lint <uri> --lang en\|ru\|kk`: every problem in a link, with the ZIP 321 section and the rule it breaks; the same texts on the web page |
 | Privacy and security | offline, `connect-src 'none'`, nothing stored; memo visibility explained; strict parsing (`req-`, memos, amounts) and property-based fuzzing: [docs/FUZZING.md](docs/FUZZING.md) |
 | Code and documentation | this README, `docs/`, tests for every module, honest limits in §7 |
-| Found and fixed in the ecosystem | [docs/FINDINGS.md](docs/FINDINGS.md): a ledger of what the vectors found in other parsers and in this kit, each with a reproduction. Example: Unstoppable Wallet read `amount=1%30` as 10 ZEC; fix proposed upstream, open: [horizontalsystems/unstoppable-wallet-android#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) |
+| Found and fixed in the ecosystem | [docs/FINDINGS.md](docs/FINDINGS.md): a ledger of what the vectors found in other parsers and in this kit, each with a reproduction. Example: Unstoppable Wallet read `amount=1%30` as 10 ZEC; fix proposed upstream, open: [horizontalsystems/unstoppable-wallet-android#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080). Our vectors found 17 ZIP 321 MUST violations in that wallet's parser; all 17 are fixed in our fork, Unstoppable KZ (100/147 before, 127/147 and 0 MUST after: [docs/CONFORMANCE.md](docs/CONFORMANCE.md)) |
 
 ## 1. Team
 - Name: Begzat (GitHub: `waynescript1-ctrl`)
@@ -183,8 +183,13 @@ a payment link generator.
   vendored (see `zip321/_vendor/NOTICE.md`).
 - Installation steps:
   ```sh
-  git clone <this repository> && cd zip321-kit
+  git clone https://github.com/waynescript1-ctrl/zip321-kit && cd zip321-kit
   python -m pip install -e ".[test]"      # or just run from the checkout, nothing to install
+  ```
+  Or install it straight from GitHub (it is not on PyPI); this puts a `zip321` command on the PATH:
+  ```sh
+  python -m pip install git+https://github.com/waynescript1-ctrl/zip321-kit
+  zip321 lint "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30" --lang en
   ```
 
 ## 5. Running the Project
@@ -261,9 +266,9 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` ends with `N passed` and no failures. The exact count grows as tests are added, so it is not
-    written here; it was last run with every optional part present on Python 3.13.5, Windows 11, Node 20.19,
-    with Chrome, Edge and OpenCV, 2026-12-19 (`pip install opencv-python` for the QR-decode test). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
+  - `pytest` ends with `N passed` and no failures: **622 passed, 0 skipped** at the commit that added this line
+    (2026-12-20, Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and OpenCV, every optional part
+    present; `pip install opencv-python` for the QR-decode test); the count grows as tests are added. Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
     skipped there without a browser). Without Node.js the 13 JavaScript tests are skipped; without a
     Chromium-based browser the page test is skipped; without OpenCV the two QR
     decode tests are skipped, without Pillow one PNG test is skipped.
