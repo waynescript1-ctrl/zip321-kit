@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,parse,lint,check-invoice,address,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,address,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -12,8 +12,12 @@ from . import conformance
 from .address import decode_address
 from .errors import Zip321Error
 from .lint import LANGS, format_report, lint
-from .qr import qr_svg, qr_terminal
+from .qr import qr_filename, qr_png, qr_svg, qr_terminal
+from .shielded import shielded_only_issues
 from .uri import Payment, build, parse, parse_amount
+
+SHIELDED_HELP = "refuse transparent recipients and Unified Addresses with a transparent receiver (ZIP 316)"
+PNG_HELP = "write the QR as PNG (no Pillow needed); without a file name: zcash-payment-<hash>.png"
 
 
 def adapter_output(uri: str, network: str | None = None, skip_address_check: bool = False) -> dict:
@@ -42,6 +46,41 @@ def _fail(exc: Zip321Error) -> int:
     return 1
 
 
+def _shielded_refused(req) -> bool:
+    """Print every non-shielded recipient to stderr; True if there is any."""
+    issues = shielded_only_issues(req)
+    for i in issues:
+        print(f"shielded-only: {i.code} {i.message}", file=sys.stderr)
+    return bool(issues)
+
+
+def _write_png(uri: str, target: str, ecc: str) -> None:
+    path = target or qr_filename(uri, "png")
+    Path(path).write_bytes(qr_png(uri, ecc))
+    print(f"QR saved to {path}", file=sys.stderr)
+
+
+def _cmd_qr(args) -> int:
+    try:
+        req = parse(args.uri, network=args.network, check_addresses=not args.no_address_check)
+        if args.shielded_only and _shielded_refused(req):
+            return 1
+    except Zip321Error as exc:
+        return _fail(exc)
+    wrote = False
+    if args.png is not None:
+        _write_png(args.uri, args.png, args.ecc)
+        wrote = True
+    if args.svg is not None:
+        path = args.svg or qr_filename(args.uri, "svg")
+        Path(path).write_text(qr_svg(args.uri, args.ecc), encoding="utf-8")
+        print(f"QR saved to {path}", file=sys.stderr)
+        wrote = True
+    if args.terminal or not wrote:
+        print(qr_terminal(args.uri, args.ecc))
+    return 0
+
+
 def _cmd_make(args) -> int:
     try:
         memo = None
@@ -57,16 +96,20 @@ def _cmd_make(args) -> int:
             message=args.message,
         )
         uri = build(p, network=args.network)
+        if args.shielded_only and _shielded_refused(parse(uri)):
+            return 1
     except Zip321Error as exc:
         return _fail(exc)
     print(uri)
     if args.terminal:
         print(qr_terminal(uri, args.ecc))
+    if args.png is not None:
+        _write_png(uri, args.png, args.ecc)
     svg = qr_svg(uri, args.ecc)
     if args.svg and args.svg != "-":
         Path(args.svg).write_text(svg, encoding="utf-8")
         print(f"QR saved to {args.svg}", file=sys.stderr)
-    elif not args.terminal or args.svg == "-":
+    elif not (args.terminal or args.png is not None) or args.svg == "-":
         sys.stdout.write(svg)
     if memo is not None:
         print("note: the memo is readable by anyone who sees this link or QR code.", file=sys.stderr)
@@ -81,9 +124,20 @@ def _cmd_parse(args) -> int:
             print(json.dumps({"ok": False, "error": exc.code, "param": exc.param, "detail": exc.detail}))
             return 1
         return _fail(exc)
+    issues = []
+    if args.shielded_only:
+        try:
+            issues = shielded_only_issues(req)
+        except Zip321Error as exc:
+            return _fail(exc)
     if args.json:
-        print(json.dumps(req.to_json(), ensure_ascii=False, indent=2))
-        return 0
+        out = req.to_json()
+        if args.shielded_only:
+            out["shielded_only"] = {"ok": not issues, "issues": [i.to_json() for i in issues]}
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 1 if issues else 0
+    for i in issues:
+        print(f"shielded-only: {i.code} {i.message}", file=sys.stderr)
     print(f"valid ZIP 321 request, {len(req.payments)} payment(s)")
     for p in req.payments:
         kind = f"{p.info.kind}/{p.info.network}" if p.info else "unchecked"
@@ -104,6 +158,9 @@ def _cmd_parse(args) -> int:
             print(f"    message: {p.message!r}")
         for k, v in p.other.items():
             print(f"    ignored: {k}={v!r}")
+    if issues:
+        print(f"shielded-only: {len(issues)} of {len(req.payments)} recipient(s) not fully shielded")
+        return 1
     return 0
 
 
@@ -188,15 +245,29 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--message", help="message shown to the payer")
     m.add_argument("--network", choices=["main", "test", "regtest"], help="reject addresses for other networks")
     m.add_argument("--svg", help="write the QR as SVG to this file ('-' = stdout, the default)")
+    m.add_argument("--png", nargs="?", const="", metavar="FILE", help=PNG_HELP)
     m.add_argument("--terminal", action="store_true", help="also draw the QR in the terminal")
     m.add_argument("--ecc", choices=list("LMQH"), default="M", help="QR error correction level")
+    m.add_argument("--shielded-only", action="store_true", help=SHIELDED_HELP)
     m.set_defaults(func=_cmd_make)
+
+    q = sub.add_parser("qr", help="validate a payment URI and write its QR code (PNG, SVG or terminal)")
+    q.add_argument("uri")
+    q.add_argument("--png", nargs="?", const="", metavar="FILE", help=PNG_HELP)
+    q.add_argument("--svg", nargs="?", const="", metavar="FILE", help="write the QR as SVG; without a file name: zcash-payment-<hash>.svg")
+    q.add_argument("--terminal", action="store_true", help="draw the QR in the terminal (the default when no file is written)")
+    q.add_argument("--ecc", choices=list("LMQH"), default="M", help="QR error correction level")
+    q.add_argument("--network", choices=["main", "test", "regtest"])
+    q.add_argument("--no-address-check", action="store_true", help="check URI syntax only")
+    q.add_argument("--shielded-only", action="store_true", help=SHIELDED_HELP)
+    q.set_defaults(func=_cmd_qr)
 
     p = sub.add_parser("parse", help="validate and explain a payment URI")
     p.add_argument("uri")
     p.add_argument("--network", choices=["main", "test", "regtest"])
     p.add_argument("--json", action="store_true")
     p.add_argument("--no-address-check", action="store_true", help="check URI syntax only")
+    p.add_argument("--shielded-only", action="store_true", help=SHIELDED_HELP + "; exit 1 if any")
     p.set_defaults(func=_cmd_parse)
 
     lt = sub.add_parser("lint", help="list every problem in a payment URI, with the ZIP 321 section (en/ru/kk)")
