@@ -38,24 +38,31 @@ Pass = valid vector accepted with the expected payment fields, or invalid vector
 rejected. Error codes are not compared (each parser names errors differently).
 A vector can have several tags, so the group rows overlap.
 
-| vector group | n | zip321-kit (Python) | zip321-kit web/zip321.js | zip321 crate 0.11.0 (Rust) | Unstoppable Wallet AddressUriParser | zcash-zip321 0.1.1 (npm) | @z-labs/zip321 0.1.1 (npm) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| all | 147 | **147/147** | **147/147** | 132/147 | 100/147 | 145/147 | 83/147 |
-| zip-321-example | 14 | **14/14** | **14/14** | 13/14 | 8/14 | **14/14** | 5/14 |
-| unstoppable-pr | 56 | **56/56** | **56/56** | 53/56 | 48/56 | **56/56** | 35/56 |
-| syntax | 11 | **11/11** | **11/11** | 7/11 | 3/11 | **11/11** | 5/11 |
-| text | 11 | **11/11** | **11/11** | 9/11 | 9/11 | **11/11** | 8/11 |
-| amount | 24 | **24/24** | **24/24** | 23/24 | **24/24** | 23/24 | 22/24 |
-| memo | 22 | **22/22** | **22/22** | **22/22** | 17/22 | **22/22** | 10/22 |
-| multi | 10 | **10/10** | **10/10** | 9/10 | 4/10 | **10/10** | 7/10 |
-| address | 27 | **27/27** | **27/27** | 24/27 | 12/27 | 26/27 | 11/27 |
-| unified | 11 | **11/11** | **11/11** | **11/11** | 4/11 | 10/11 | 4/11 |
-| asset | 7 | **7/7** | **7/7** | 6/7 | 6/7 | **7/7** | 2/7 |
-| abnf-case | 2 | **2/2** | **2/2** | 0/2 | 0/2 | **2/2** | 0/2 |
-| network-context | 2 | **2/2** | **2/2** | 1/2 | 1/2 | **2/2** | 1/2 |
-| zip316-rev2 | 3 | **3/3** | **3/3** | **3/3** | 1/3 | 2/3 | 1/3 |
-| *valid vectors accepted* | 45 | 45/45 | 45/45 | 37/45 | 34/45 | 43/45 | 42/45 |
-| *invalid vectors rejected* | 102 | 102/102 | 102/102 | 95/102 | 66/102 | 102/102 | 41/102 |
+| vector group | n | zip321-kit (Python) | zip321-kit web/zip321.js | zip321 crate 0.11.0 (Rust) | Unstoppable Wallet AddressUriParser (fork at `13327a9`, before the fix) | Unstoppable KZ fork at `56ff1d4a5` (after the fix) ¹ | zcash-zip321 0.1.1 (npm) | @z-labs/zip321 0.1.1 (npm) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| all | 147 | **147/147** | **147/147** | 132/147 | 100/147 | **127/147** | 145/147 | 83/147 |
+| zip-321-example | 14 | **14/14** | **14/14** | 13/14 | 8/14 | 12/14 | **14/14** | 5/14 |
+| unstoppable-pr | 56 | **56/56** | **56/56** | 53/56 | 48/56 | 54/56 | **56/56** | 35/56 |
+| syntax | 11 | **11/11** | **11/11** | 7/11 | 3/11 | **11/11** | **11/11** | 5/11 |
+| text | 11 | **11/11** | **11/11** | 9/11 | 9/11 | **11/11** | **11/11** | 8/11 |
+| amount | 24 | **24/24** | **24/24** | 23/24 | **24/24** | **24/24** | 23/24 | 22/24 |
+| memo | 22 | **22/22** | **22/22** | **22/22** | 17/22 | 19/22 | **22/22** | 10/22 |
+| multi | 10 | **10/10** | **10/10** | 9/10 | 4/10 | 7/10 | **10/10** | 7/10 |
+| address | 27 | **27/27** | **27/27** | 24/27 | 12/27 | 15/27 | 26/27 | 11/27 |
+| unified | 11 | **11/11** | **11/11** | **11/11** | 4/11 | 4/11 | 10/11 | 4/11 |
+| asset | 7 | **7/7** | **7/7** | 6/7 | 6/7 | 6/7 | **7/7** | 2/7 |
+| abnf-case | 2 | **2/2** | **2/2** | 0/2 | 0/2 | **2/2** | **2/2** | 0/2 |
+| network-context | 2 | **2/2** | **2/2** | 1/2 | 1/2 | 1/2 | **2/2** | 1/2 |
+| zip316-rev2 | 3 | **3/3** | **3/3** | **3/3** | 1/3 | 1/3 | 2/3 | 1/3 |
+| *valid vectors accepted* | 45 | 45/45 | 45/45 | 37/45 | 34/45 | 37/45 | 43/45 | 42/45 |
+| *invalid vectors rejected* | 102 | 102/102 | 102/102 | 95/102 | 66/102 | 90/102 | 102/102 | 41/102 |
+
+¹ Not run by this repository: the per-vector outcome of the fork comes from the fork's own JVM test
+(`Zip321ConformanceTest` on branch `kazakhstan-edition` at `56ff1d4a5` of
+[unstoppable-kazakhstan](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan)), which runs this same
+vector file (same SHA-256) through the wallet's `AddressUriParser` and names every vector that does not agree.
+Those names are copied to [`tools/conformance/fork/unstoppable-kz-56ff1d4a5.json`](../tools/conformance/fork/unstoppable-kz-56ff1d4a5.json);
+`tests/test_fork_conformance.py` derives this column and the MUST count below from them.
 
 Our own two parsers pass by construction (the vectors were written with them);
 they are in the table as the reference column, not as a result.
@@ -85,7 +92,8 @@ github.com/zcash/zips, read on 2026-12-19.
 
 | parser | passed | breaks the spec (MUST) | misses a SHOULD / refuses an allowed URI | our stricter reading |
 |---|---:|---:|---:|---:|
-| Unstoppable Wallet AddressUriParser | 100/147 | 17 | 20 | 10 |
+| Unstoppable Wallet AddressUriParser (fork at `13327a9`, before the fix) | 100/147 | 17 | 20 | 10 |
+| Unstoppable KZ fork at `56ff1d4a5` (after the fix) ¹ | 127/147 | **0** | 16 | 4 |
 | @z-labs/zip321 0.1.1 (npm) | 83/147 | 39 | 15 | 10 |
 | zcash-devtool inspect @8bb1378 | 132/147 | 3 | 3 | 9 |
 | zcash-zip321 0.1.1 (npm) | 145/147 | 0 | 0 | 2 |
@@ -143,6 +151,16 @@ label), `zcash-zip321` on none, Unstoppable Wallet's URI layer on 17 and
 `@z-labs/zip321` on 39. Of Unstoppable's 20 in the middle column, 12 are address
 and network checks the wallet does later in another layer.
 
+**17 → 0 in Unstoppable KZ.** The 17 MUST violations above were found by these
+vectors in the wallet's own parser; in our fork all 17 are now refused
+(`Zip321Parser`, commit `667bbfdfd`; the list with the test for each is the fork's
+[`docs/ZIP321_MUST.md`](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan/blob/kazakhstan-edition/docs/ZIP321_MUST.md)).
+At `56ff1d4a5` the fork agrees on 127 of 147 vectors; the other 20 break no MUST:
+8 are refused on purpose (4 multi-payment links, 2 `req-asset`, 2 memos that are
+not UTF-8 text), 11 are invalid only by their address, which the wallet checks
+later on the Send screen, and 1 is a memo to a draft ZIP 316 revision 2 `tutest`
+address.
+
 ## Mismatches, parser by parser
 
 ### `zip321` crate 0.11.0 (Rust): 132/147
@@ -171,7 +189,10 @@ Differences of interpretation or scope, not bugs:
 | `addr-sapling-uppercase` | accepted, address returned lowercase | the crate re-encodes the address; only the output form differs |
 | `zip-valid-assets-fixed`, `asset-ua-orchard` | `ParseError` on `req-asset` | the crate does not implement `req-asset`, so rejecting the `req-` parameter is the correct ZIP 321 behaviour for it |
 
-### Unstoppable Wallet `AddressUriParser`: 100/147
+### Unstoppable Wallet `AddressUriParser`: 100/147 (before the fix)
+
+Measured on the fork at `13327a9`, before `Zip321Parser`; for the fork after
+the fix (127/147, no MUST broken) see "17 → 0 in Unstoppable KZ" above.
 
 This is the generic parser the wallet uses for every scheme. Address
 validation happens later in the wallet (asynchronously, per blockchain), so the

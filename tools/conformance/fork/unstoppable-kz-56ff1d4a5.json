@@ -1,0 +1,25 @@
+{
+  "parser": "Unstoppable KZ fork, Zip321Parser",
+  "source": {
+    "repo": "https://github.com/waynescript1-ctrl/unstoppable-kazakhstan",
+    "branch": "kazakhstan-edition",
+    "commit": "56ff1d4a5",
+    "test": "walletkit/src/test/java/io/horizontalsystems/walletkit/core/utils/Zip321ConformanceTest.kt",
+    "docs": ["README.md (section 6, ZIP-321 conformance)", "docs/ZIP321_MUST.md"]
+  },
+  "how": "Not run by this repository. Copied from the fork's own JVM test, which runs these 147 vectors (the same file, sha256 below) through the wallet's AddressUriParser and lists every vector that does not agree; all other vectors agree.",
+  "vectors_sha256": "3429dff13b6cd51bdf67c5574a48215c2a3b52fd6d25fa4f89f65355093e7bc4",
+  "total": 147,
+  "refused_on_purpose": [
+    "zip-valid-two-recipients", "multi-sparse-indices", "multi-order-free", "multi-path-plus-indexed",
+    "zip-valid-assets-fixed", "asset-ua-orchard",
+    "memo-512", "memo-dash-underscore"
+  ],
+  "address_left_to_sdk": [
+    "addr-t1-checksum", "addr-zs-checksum", "addr-ua-checksum",
+    "addr-sapling-bech32m", "addr-btc", "addr-ua-transparent-only",
+    "addr-ua-p2pkh-and-p2sh", "addr-ua-descending", "addr-ua-wrong-padding",
+    "addr-ua-rev2-zu-transparent", "network-context-mismatch"
+  ],
+  "known_mismatches": ["addr-ua-rev2-tu-memo"]
+}
