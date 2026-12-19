@@ -713,12 +713,103 @@
     });
     return out;
   }
+  // --require-orchard (zip321/shielded.py require_orchard_issues): every recipient without an Orchard receiver (ZIP 316).
+  function receiversOf(info) {
+    if (info.kind === "unified") return info.receivers.slice();
+    return [info.kind === "tex" ? "p2pkh" : info.kind];
+  }
+  function requireOrchardIssues(req) {
+    const out = [];
+    req.payments.forEach((p, i) => {
+      const inf = p.info || decodeAddress(p.address);
+      if (!inf.hasOrchard) out.push({ payment: i + 1, paramindex: p.index, address: p.address, kind: inf.kind, transparent: receiversOf(inf), code: "NO_ORCHARD_RECEIVER" });
+    });
+    return out;
+  }
+
+  // Text safety warnings for memo, label and message (same rules as zip321/textsafety.py).
+  // Code point ranges, not \p{...}, so the result does not depend on the engine's Unicode version.
+  const LABEL_MAX = 64;
+  const inRanges = (cp, rs) => rs.some(([lo, hi]) => lo <= cp && cp <= hi);
+  const BIDI_R = [[0x202a, 0x202e], [0x2066, 0x2069]];
+  const INVISIBLE_R = [[0x0000, 0x0008], [0x000b, 0x000c], [0x000e, 0x001f], [0x007f, 0x009f], [0x00ad, 0x00ad], [0x034f, 0x034f],
+    [0x061c, 0x061c], [0x115f, 0x1160], [0x17b4, 0x17b5], [0x180b, 0x180f], [0x200b, 0x200f], [0x2060, 0x2064], [0x206a, 0x206f],
+    [0x3164, 0x3164], [0xfeff, 0xfeff], [0xffa0, 0xffa0], [0xfff9, 0xfffb], [0x1d173, 0x1d17a], [0xe0000, 0xe007f]];
+  const SCRIPTS = [
+    ["Latin", [[0x41, 0x5a], [0x61, 0x7a], [0xaa, 0xaa], [0xba, 0xba], [0xc0, 0xd6], [0xd8, 0xf6], [0xf8, 0x24f], [0x1e00, 0x1eff],
+      [0x2c60, 0x2c7f], [0xa720, 0xa7ff], [0xff21, 0xff3a], [0xff41, 0xff5a]]],
+    ["Cyrillic", [[0x400, 0x52f], [0x1c80, 0x1c8f], [0x2de0, 0x2dff], [0xa640, 0xa69f]]],
+    ["Greek", [[0x370, 0x373], [0x376, 0x377], [0x37b, 0x37d], [0x37f, 0x37f], [0x386, 0x386], [0x388, 0x3ff], [0x1f00, 0x1fff]]],
+  ];
+  const LINK_OR_BECH32 = /zcash:|(?<![0-9A-Za-z])[tuz][a-z]{0,16}1[02-9ac-hj-np-z]{38,}(?![0-9A-Za-z])/i;
+  const BASE58_T = /(?<![0-9A-Za-z])t[1-9A-HJ-NP-Za-km-z]{34}(?![0-9A-Za-z])/;
+  function embeddedAddress(text) {
+    const a = LINK_OR_BECH32.exec(text), b = BASE58_T.exec(text);
+    const m = a && (!b || a.index <= b.index) ? a : b;
+    if (!m) return null;
+    return m[0].length <= 24 ? m[0] : m[0].slice(0, 14) + "…" + m[0].slice(-6);
+  }
+  const emojiish = (cp) => cp !== undefined && ((cp >= 0x1f000 && cp <= 0x1faff) || (cp >= 0x2600 && cp <= 0x27bf) || (cp >= 0x2b00 && cp <= 0x2bff) || cp === 0xfe0f);
+  const joining = (cp) => cp !== undefined && cp >= 0x0600 && cp <= 0x0dff;
+  const uplus = (cp) => "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+  const scriptOf = (cp) => { for (const [n, rs] of SCRIPTS) if (inRanges(cp, rs)) return n; return null; };
+  function mixedScriptWord(chars) {
+    let word = [], scripts = [];
+    for (const ch of chars.concat([" "])) {
+      const cp = ch.codePointAt(0), s = scriptOf(cp);
+      if (s !== null || (word.length && cp >= 0x300 && cp <= 0x36f)) {
+        word.push(ch);
+        if (s !== null && !scripts.includes(s)) scripts.push(s);
+        continue;
+      }
+      if (scripts.length > 1) return word.join("") + " (" + scripts.join("+") + ")";
+      word = []; scripts = [];
+    }
+    return null;
+  }
+  function textWarnings(text) {
+    const chars = Array.from(text), cps = chars.map((c) => c.codePointAt(0));
+    const bidi = [], invisible = [];
+    cps.forEach((cp, i) => {
+      if (inRanges(cp, BIDI_R)) { if (!bidi.includes(uplus(cp))) bidi.push(uplus(cp)); return; }
+      if (!inRanges(cp, INVISIBLE_R)) return;
+      if (cp === 0x200d && emojiish(cps[i - 1]) && emojiish(cps[i + 1])) return;
+      if (cp === 0x200c && joining(cps[i - 1]) && joining(cps[i + 1])) return;
+      if (!invisible.includes(uplus(cp))) invisible.push(uplus(cp));
+    });
+    const out = [];
+    if (bidi.length) out.push(["TEXT_BIDI_CONTROL", bidi.slice(0, 5).join(", ")]);
+    if (invisible.length) out.push(["TEXT_INVISIBLE_CHAR", invisible.slice(0, 5).join(", ")]);
+    const mixed = mixedScriptWord(chars);
+    if (mixed) out.push(["TEXT_MIXED_SCRIPT", mixed]);
+    const found = embeddedAddress(text);
+    if (found) out.push(["TEXT_EMBEDDED_ADDRESS", found]);
+    return out;
+  }
+  function memoAsText(memo) {
+    if (memo === null) return null;
+    try { return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(memo); } catch (e) { return null; }
+  }
+  function textSafetyIssues(req) {
+    const out = [];
+    req.payments.forEach((p, i) => {
+      for (const [field, text] of [["memo", memoAsText(p.memo)], ["label", p.label], ["message", p.message]]) {
+        if (text === null) continue;
+        const param = field + (p.index === 0 ? "" : "." + p.index);
+        for (const [code, detail] of textWarnings(text)) out.push({ payment: i + 1, paramindex: p.index, field, param, code, detail });
+        const n = Array.from(text).length;
+        if (field === "label" && n > LABEL_MAX) out.push({ payment: i + 1, paramindex: p.index, field, param, code: "LABEL_TOO_LONG", detail: n + " > " + LABEL_MAX });
+      }
+    });
+    return out;
+  }
+
   // Download name for a QR image: zcash-payment-<first 8 hex of SHA-256(uri)>.<ext> (as zip321/qr.py qr_filename).
   function qrFileName(uri, ext) { return "zcash-payment-" + hex(sha256(utf8enc.encode(uri))).slice(0, 8) + "." + ext; }
 
   return {
     parse, validate, build, toJSON, decodeAddress, parseAmount, formatAmount, decodeMemo, encodeMemo,
-    transparentParts, shieldedOnlyIssues, qrFileName,
+    transparentParts, shieldedOnlyIssues, requireOrchardIssues, textWarnings, textSafetyIssues, qrFileName,
     Zip321Error,
     _internal: { sha256, blake2b, f4jumble, f4jumbleInv, bech32Decode, bech32Encode, base58checkDecode, base58checkEncode, b64urlEncode, b64urlDecode, encodeUnified, hex, fromHex },
   };

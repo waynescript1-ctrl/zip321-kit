@@ -19,6 +19,7 @@ from functools import lru_cache
 from importlib import resources
 
 from .errors import Zip321Error
+from .textsafety import text_safety_issues
 from .uri import PaymentRequest, parse
 
 LANGS = ("en", "ru", "kk")
@@ -89,9 +90,22 @@ WARNINGS: dict[str, dict[str, str]] = {
 
 
 @lru_cache(maxsize=1)
+def _messages_json() -> dict:
+    return json.loads(resources.files("zip321").joinpath("messages.json").read_text(encoding="utf-8"))
+
+
 def messages() -> dict[str, dict[str, str]]:
-    text = resources.files("zip321").joinpath("messages.json").read_text(encoding="utf-8")
-    return json.loads(text)["errors"]
+    return _messages_json()["errors"]
+
+
+def text_messages() -> dict[str, dict[str, str]]:
+    """Text safety warnings (zip321/textsafety.py), copied from web/i18n.js."""
+    return _messages_json()["text"]
+
+
+def warning_text(code: str, lang: str = "en") -> str:
+    tr = WARNINGS.get(code) or text_messages()[code]
+    return tr.get(lang) or tr["en"]
 
 
 def explain(code: str, lang: str = "en") -> str:
@@ -135,7 +149,7 @@ class Finding:
 class LintReport:
     uri: str
     errors: list[Finding] = field(default_factory=list)
-    warnings: list[tuple[str, str | None]] = field(default_factory=list)  # (code, param)
+    warnings: list[tuple[str, str | None, str | None]] = field(default_factory=list)  # (code, param, detail)
     request: PaymentRequest | None = None
     address_checks_off: bool = False
 
@@ -148,8 +162,8 @@ class LintReport:
             "ok": self.ok,
             "errors": [f.to_json(lang) for f in self.errors],
             "warnings": [
-                {"code": c, "param": p, "explanation": WARNINGS[c].get(lang, WARNINGS[c]["en"])}
-                for c, p in self.warnings
+                {"code": c, "param": p, "detail": d, "explanation": warning_text(c, lang)}
+                for c, p, d in self.warnings
             ],
             "payments": None if self.request is None else self.request.to_json()["payments"],
         }
@@ -223,14 +237,16 @@ def _warnings(report: LintReport, uri: str, network: str | None) -> None:
     for p in req.payments:
         suffix = "" if p.index == 0 else f".{p.index}"
         if p.memo is not None:
-            report.warnings.append(("MEMO_IS_PUBLIC", "memo" + suffix))
+            report.warnings.append(("MEMO_IS_PUBLIC", "memo" + suffix, None))
         for k in p.other:
-            report.warnings.append(("UNKNOWN_PARAM_IGNORED", k))
+            report.warnings.append(("UNKNOWN_PARAM_IGNORED", k, None))
+    for t in text_safety_issues(req):
+        report.warnings.append((t.code, t.param, t.detail))
     head, _ = _parts(uri)
     if len(req.payments) == 1 and head[6:] == "":
-        report.warnings.append(("ADDRESS_NOT_IN_PATH", "address"))
+        report.warnings.append(("ADDRESS_NOT_IN_PATH", "address", None))
     if network is None:
-        report.warnings.append(("NO_NETWORK_CHECK", None))
+        report.warnings.append(("NO_NETWORK_CHECK", None, None))
 
 
 _TITLE = {
@@ -263,7 +279,8 @@ def format_report(report: LintReport, lang: str = "en") -> str:
                 lines.append(f"   ({t[2]})")
         if report.address_checks_off:
             lines.append(f"({t[5]})")
-    for code, param in report.warnings:
+    for code, param, detail in report.warnings:
         where = f" ({param})" if param else ""
-        lines.append(f"{t[3]}{where}: {WARNINGS[code].get(lang, WARNINGS[code]['en'])}")
+        tail = f" [{detail}]" if detail else ""
+        lines.append(f"{t[3]}{where}: {warning_text(code, lang)}{tail}")
     return "\n".join(lines)

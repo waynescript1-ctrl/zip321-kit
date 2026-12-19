@@ -58,6 +58,10 @@
       shTransparent: "Shielded only: this is a transparent address. The amount and both addresses are public on the blockchain.",
       shUaTransparent: "Shielded only: this Unified Address also has a transparent receiver ({r}). A wallet without shielded support could pay it transparently (ZIP 316).",
       shCheckBad: "Not fully shielded",
+      requireOrchard: "Require Orchard",
+      shNoOrchard: "Require Orchard: this address has no Orchard receiver (ZIP 316).",
+      orCheckBad: "No Orchard receiver",
+      textWarnTitle: "Text warnings",
       openWallet: "Open in wallet",
       checkPh: "Paste a zcash: link here",
       examples: "Examples:",
@@ -151,6 +155,10 @@
       shTransparent: "Только защищённые: это прозрачный адрес. Сумма и оба адреса видны всем в блокчейне.",
       shUaTransparent: "Только защищённые: в этом Unified Address есть и прозрачный получатель ({r}). Кошелёк без поддержки защищённых адресов может заплатить на него открыто (ZIP 316).",
       shCheckBad: "Ссылка защищена не полностью",
+      requireOrchard: "Только с Orchard",
+      shNoOrchard: "Только с Orchard: у этого адреса нет получателя Orchard (ZIP 316).",
+      orCheckBad: "Нет получателя Orchard",
+      textWarnTitle: "Предупреждения о тексте",
       openWallet: "Открыть в кошельке",
       checkPh: "Вставьте ссылку zcash: сюда",
       examples: "Примеры:",
@@ -244,6 +252,10 @@
       shTransparent: "Тек қорғалған: бұл ашық мекенжай. Сома мен екі мекенжай блокчейнде бәріне көрінеді.",
       shUaTransparent: "Тек қорғалған: бұл Unified Address-те ашық алушы да бар ({r}). Қорғалған мекенжайларды қолдамайтын әмиян оған ашық төлей алады (ZIP 316).",
       shCheckBad: "Сілтеме толық қорғалмаған",
+      requireOrchard: "Тек Orchard-пен",
+      shNoOrchard: "Тек Orchard-пен: бұл мекенжайда Orchard алушысы жоқ (ZIP 316).",
+      orCheckBad: "Orchard алушысы жоқ",
+      textWarnTitle: "Мәтін туралы ескертулер",
       openWallet: "Әмиянда ашу",
       checkPh: "zcash: сілтемесін осында қойыңыз",
       examples: "Мысалдар:",
@@ -515,7 +527,36 @@
     },
   };
 
-  const api = { I18N, ERRORS, INVOICE };
+  // Text safety warnings for memo, label and message (zip321/textsafety.py, textSafetyIssues in web/zip321.js).
+  const TEXTWARN = {
+    TEXT_BIDI_CONTROL: {
+      en: "Contains a bidirectional control character that can reorder the text on screen, so it reads differently from what it is.",
+      ru: "Есть управляющий символ направления текста: он может переставить текст на экране, и читается не то, что написано.",
+      kk: "Мәтін бағытын басқаратын таңба бар: ол экрандағы мәтінді ауыстырып, жазылғаннан басқаша оқылуы мүмкін.",
+    },
+    TEXT_INVISIBLE_CHAR: {
+      en: "Contains an invisible or zero-width character: the text may hide something or only look like a familiar name.",
+      ru: "Есть невидимый символ или символ нулевой ширины: текст может что-то скрывать или лишь выглядеть как знакомое имя.",
+      kk: "Көрінбейтін немесе ені нөл таңба бар: мәтін бірдеңені жасыруы немесе таныс атқа ұқсап қана тұруы мүмкін.",
+    },
+    TEXT_MIXED_SCRIPT: {
+      en: "One word mixes alphabets (for example Latin and Cyrillic letters that look alike): a classic way to fake a familiar name.",
+      ru: "В одном слове смешаны алфавиты (например, похожие латинские и кириллические буквы): обычный способ подделать знакомое имя.",
+      kk: "Бір сөзде әліпбилер араласқан (мысалы, ұқсас латын және кирилл әріптері): таныс атауды қолдан жасаудың әдеттегі тәсілі.",
+    },
+    TEXT_EMBEDDED_ADDRESS: {
+      en: "The text contains a Zcash address or a zcash: link. Pay only the link's own recipient; an address inside the text is a common phishing trick.",
+      ru: "В тексте есть адрес Zcash или ссылка zcash:. Платите только получателю самой ссылки: адрес внутри текста — частый приём мошенников.",
+      kk: "Мәтінде Zcash мекенжайы немесе zcash: сілтемесі бар. Тек сілтеменің өз алушысына төлеңіз: мәтін ішіндегі мекенжай — алаяқтардың жиі тәсілі.",
+    },
+    LABEL_TOO_LONG: {
+      en: "The label is very long; on a small screen it can push the real recipient out of view.",
+      ru: "Метка очень длинная: на маленьком экране она может вытеснить настоящего получателя из виду.",
+      kk: "Белгі тым ұзын: кішкентай экранда ол нақты алушыны көрінбейтін етуі мүмкін.",
+    },
+  };
+
+  const api = { I18N, ERRORS, INVOICE, TEXTWARN };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Zip321I18N = api;
 })(typeof self !== "undefined" ? self : this);

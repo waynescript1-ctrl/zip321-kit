@@ -131,7 +131,7 @@
       if (!(e instanceof Z.Zip321Error)) throw e;
       const values = { error: e.code };
       if (e.param) values.param = e.param;
-      return { ok: false, findings: [F("LINK_INVALID", null, null, values)], rows: [] };
+      return { ok: false, findings: [F("LINK_INVALID", null, null, values)], rows: [], warnings: [] };
     }
     const pays = req.payments;
     const ids = pays.map((p) => addressIdentity(p.address));
@@ -192,7 +192,8 @@
       else if (money) findings.push(F("SAME_TOTAL_DIFFERENT_SPLIT", null, null, { total: amt(expTotal) }));
       else if (!differs) findings.unshift(F("ALL_MATCH", null, null, { n: String(lines.length), total: amt(expTotal) }));
     } else if (!differs) findings.unshift(F("ALL_MATCH", null, null, { n: String(lines.length), total: NONE }));
-    return { ok: findings.every((f) => f.ok), findings, rows };
+    // text safety warnings (zip321/textsafety.py): shown next to the result, they do not change ok
+    return { ok: findings.every((f) => f.ok), findings, rows, warnings: Z.textSafetyIssues(req) };
   }
 
   // ------------------------------------------------------------ messages

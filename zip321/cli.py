@@ -13,10 +13,12 @@ from .address import decode_address
 from .errors import Zip321Error
 from .lint import LANGS, format_report, lint
 from .qr import qr_filename, qr_png, qr_svg, qr_terminal
-from .shielded import shielded_only_issues
+from .shielded import require_orchard_issues, shielded_only_issues
+from .textsafety import text_safety_issues
 from .uri import Payment, build, parse, parse_amount
 
 SHIELDED_HELP = "refuse transparent recipients and Unified Addresses with a transparent receiver (ZIP 316)"
+ORCHARD_HELP = "refuse recipients without an Orchard receiver: transparent, TEX, Sapling, and Unified Addresses with no Orchard receiver (ZIP 316)"
 PNG_HELP = "write the QR as PNG (no Pillow needed); without a file name: zcash-payment-<hash>.png"
 
 
@@ -46,11 +48,21 @@ def _fail(exc: Zip321Error) -> int:
     return 1
 
 
-def _shielded_refused(req) -> bool:
-    """Print every non-shielded recipient to stderr; True if there is any."""
-    issues = shielded_only_issues(req)
-    for i in issues:
-        print(f"shielded-only: {i.code} {i.message}", file=sys.stderr)
+def _guard_issues(req, args) -> list[tuple[str, object]]:
+    """(flag name, issue) for --shielded-only and --require-orchard, in that order."""
+    out = []
+    if getattr(args, "shielded_only", False):
+        out += [("shielded-only", i) for i in shielded_only_issues(req)]
+    if getattr(args, "require_orchard", False):
+        out += [("require-orchard", i) for i in require_orchard_issues(req)]
+    return out
+
+
+def _guard_refused(req, args) -> bool:
+    """Print every recipient refused by --shielded-only / --require-orchard to stderr; True if there is any."""
+    issues = _guard_issues(req, args)
+    for flag, i in issues:
+        print(f"{flag}: {i.code} {i.message}", file=sys.stderr)
     return bool(issues)
 
 
@@ -63,7 +75,7 @@ def _write_png(uri: str, target: str, ecc: str) -> None:
 def _cmd_qr(args) -> int:
     try:
         req = parse(args.uri, network=args.network, check_addresses=not args.no_address_check)
-        if args.shielded_only and _shielded_refused(req):
+        if _guard_refused(req, args):
             return 1
     except Zip321Error as exc:
         return _fail(exc)
@@ -96,7 +108,7 @@ def _cmd_make(args) -> int:
             message=args.message,
         )
         uri = build(p, network=args.network)
-        if args.shielded_only and _shielded_refused(parse(uri)):
+        if _guard_refused(parse(uri), args):
             return 1
     except Zip321Error as exc:
         return _fail(exc)
@@ -124,20 +136,20 @@ def _cmd_parse(args) -> int:
             print(json.dumps({"ok": False, "error": exc.code, "param": exc.param, "detail": exc.detail}))
             return 1
         return _fail(exc)
-    issues = []
-    if args.shielded_only:
-        try:
-            issues = shielded_only_issues(req)
-        except Zip321Error as exc:
-            return _fail(exc)
+    try:
+        issues = _guard_issues(req, args)
+    except Zip321Error as exc:
+        return _fail(exc)
     if args.json:
         out = req.to_json()
-        if args.shielded_only:
-            out["shielded_only"] = {"ok": not issues, "issues": [i.to_json() for i in issues]}
+        for flag, on in (("shielded-only", args.shielded_only), ("require-orchard", args.require_orchard)):
+            if on:
+                mine = [i for f, i in issues if f == flag]
+                out[flag.replace("-", "_")] = {"ok": not mine, "issues": [i.to_json() for i in mine]}
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 1 if issues else 0
-    for i in issues:
-        print(f"shielded-only: {i.code} {i.message}", file=sys.stderr)
+    for flag, i in issues:
+        print(f"{flag}: {i.code} {i.message}", file=sys.stderr)
     print(f"valid ZIP 321 request, {len(req.payments)} payment(s)")
     for p in req.payments:
         kind = f"{p.info.kind}/{p.info.network}" if p.info else "unchecked"
@@ -158,8 +170,13 @@ def _cmd_parse(args) -> int:
             print(f"    message: {p.message!r}")
         for k, v in p.other.items():
             print(f"    ignored: {k}={v!r}")
+    for t in text_safety_issues(req):
+        print(f"warning ({t.param}): {t.code} [{t.detail}]", file=sys.stderr)
     if issues:
-        print(f"shielded-only: {len(issues)} of {len(req.payments)} recipient(s) not fully shielded")
+        for flag, what in (("shielded-only", "not fully shielded"), ("require-orchard", "without an Orchard receiver")):
+            n = len({i.payment for f, i in issues if f == flag})
+            if n:
+                print(f"{flag}: {n} of {len(req.payments)} recipient(s) {what}")
         return 1
     return 0
 
@@ -249,6 +266,7 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--terminal", action="store_true", help="also draw the QR in the terminal")
     m.add_argument("--ecc", choices=list("LMQH"), default="M", help="QR error correction level")
     m.add_argument("--shielded-only", action="store_true", help=SHIELDED_HELP)
+    m.add_argument("--require-orchard", action="store_true", help=ORCHARD_HELP)
     m.set_defaults(func=_cmd_make)
 
     q = sub.add_parser("qr", help="validate a payment URI and write its QR code (PNG, SVG or terminal)")
@@ -260,6 +278,7 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--network", choices=["main", "test", "regtest"])
     q.add_argument("--no-address-check", action="store_true", help="check URI syntax only")
     q.add_argument("--shielded-only", action="store_true", help=SHIELDED_HELP)
+    q.add_argument("--require-orchard", action="store_true", help=ORCHARD_HELP)
     q.set_defaults(func=_cmd_qr)
 
     p = sub.add_parser("parse", help="validate and explain a payment URI")
@@ -268,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--json", action="store_true")
     p.add_argument("--no-address-check", action="store_true", help="check URI syntax only")
     p.add_argument("--shielded-only", action="store_true", help=SHIELDED_HELP + "; exit 1 if any")
+    p.add_argument("--require-orchard", action="store_true", help=ORCHARD_HELP + "; exit 1 if any")
     p.set_defaults(func=_cmd_parse)
 
     lt = sub.add_parser("lint", help="list every problem in a payment URI, with the ZIP 321 section (en/ru/kk)")

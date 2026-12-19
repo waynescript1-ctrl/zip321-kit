@@ -228,5 +228,32 @@
    "ru": "Сама ссылка не является корректным запросом ZIP 321, сравнивать нечего: {reason}",
    "kk": "Сілтеменің өзі дұрыс ZIP 321 сұрауы емес, салыстыруға ештеңе жоқ: {reason}"
   }
+ },
+ "text": {
+  "TEXT_BIDI_CONTROL": {
+   "en": "Contains a bidirectional control character that can reorder the text on screen, so it reads differently from what it is.",
+   "ru": "Есть управляющий символ направления текста: он может переставить текст на экране, и читается не то, что написано.",
+   "kk": "Мәтін бағытын басқаратын таңба бар: ол экрандағы мәтінді ауыстырып, жазылғаннан басқаша оқылуы мүмкін."
+  },
+  "TEXT_INVISIBLE_CHAR": {
+   "en": "Contains an invisible or zero-width character: the text may hide something or only look like a familiar name.",
+   "ru": "Есть невидимый символ или символ нулевой ширины: текст может что-то скрывать или лишь выглядеть как знакомое имя.",
+   "kk": "Көрінбейтін немесе ені нөл таңба бар: мәтін бірдеңені жасыруы немесе таныс атқа ұқсап қана тұруы мүмкін."
+  },
+  "TEXT_MIXED_SCRIPT": {
+   "en": "One word mixes alphabets (for example Latin and Cyrillic letters that look alike): a classic way to fake a familiar name.",
+   "ru": "В одном слове смешаны алфавиты (например, похожие латинские и кириллические буквы): обычный способ подделать знакомое имя.",
+   "kk": "Бір сөзде әліпбилер араласқан (мысалы, ұқсас латын және кирилл әріптері): таныс атауды қолдан жасаудың әдеттегі тәсілі."
+  },
+  "TEXT_EMBEDDED_ADDRESS": {
+   "en": "The text contains a Zcash address or a zcash: link. Pay only the link's own recipient; an address inside the text is a common phishing trick.",
+   "ru": "В тексте есть адрес Zcash или ссылка zcash:. Платите только получателю самой ссылки: адрес внутри текста — частый приём мошенников.",
+   "kk": "Мәтінде Zcash мекенжайы немесе zcash: сілтемесі бар. Тек сілтеменің өз алушысына төлеңіз: мәтін ішіндегі мекенжай — алаяқтардың жиі тәсілі."
+  },
+  "LABEL_TOO_LONG": {
+   "en": "The label is very long; on a small screen it can push the real recipient out of view.",
+   "ru": "Метка очень длинная: на маленьком экране она может вытеснить настоящего получателя из виду.",
+   "kk": "Белгі тым ұзын: кішкентай экранда ол нақты алушыны көрінбейтін етуі мүмкін."
+  }
  }
 }

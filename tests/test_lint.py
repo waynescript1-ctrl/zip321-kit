@@ -82,8 +82,8 @@ def test_no_infinite_loop_on_many_errors():
 def test_warnings_on_valid_link():
     r = lint(f"zcash:?address={ZS}&memo=SGk&foo=bar")
     assert r.ok
-    assert [c for c, _ in r.warnings] == ["MEMO_IS_PUBLIC", "UNKNOWN_PARAM_IGNORED", "ADDRESS_NOT_IN_PATH", "NO_NETWORK_CHECK"]
-    assert [c for c, _ in lint(f"zcash:{ZS}?amount=1", network="main").warnings] == []
+    assert [c for c, _, _ in r.warnings] == ["MEMO_IS_PUBLIC", "UNKNOWN_PARAM_IGNORED", "ADDRESS_NOT_IN_PATH", "NO_NETWORK_CHECK"]
+    assert [c for c, _, _ in lint(f"zcash:{ZS}?amount=1", network="main").warnings] == []
 
 
 def test_explain_falls_back_to_english():

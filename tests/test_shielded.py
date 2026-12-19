@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from zip321 import decode_address, parse, shielded_only_issues, transparent_parts
+from zip321 import decode_address, parse, require_orchard_issues, shielded_only_issues, transparent_parts
 from zip321.cli import main
 
 DATA = Path(__file__).parent / "data"
@@ -90,3 +90,49 @@ def test_cli_make_and_qr_refuse_transparent(tmp_path, capsys):
     assert not png.exists() and "UA_TRANSPARENT_RECEIVER" in capsys.readouterr().err
     assert main(["qr", "--shielded-only", f"zcash:{UA_S_O}", "--png", str(png)]) == 0
     assert png.exists()
+
+
+# ------------------------------------------------------------------ --require-orchard
+
+UA_T_S = ua_with(("p2pkh", "sapling"))
+
+
+@pytest.mark.parametrize("addr, flagged", [
+    (T1, True), (TM, True), (TEX, True), (ZTS, True), (UA_T_S, True),
+    (UA_S_O, False), (UA_O, False), (UA_T_S_O, False),
+])
+def test_require_orchard_per_address(addr, flagged):
+    issues = require_orchard_issues(parse(f"zcash:{addr}"))
+    assert bool(issues) == flagged
+    if flagged:
+        assert issues[0].code == "NO_ORCHARD_RECEIVER" and "Orchard" in issues[0].message
+
+
+def test_every_ua_vector_without_orchard_is_flagged():
+    for row in UA_ROWS:
+        has_orchard = row[3] is not None  # orchard_raw_addr
+        assert bool(require_orchard_issues(parse(f"zcash:{row[6]}"))) == (not has_orchard), row[6]
+
+
+def test_require_orchard_points_at_the_right_payment():
+    zs_main = "zs1qqqqqqqqqqqqqqqqqqcguyvaw2vjk4sdyeg0lc970u659lvhqq7t0np6hlup5lusxle75c8v35z"  # ZIP 321 example
+    uri = f"zcash:?address={UA_O}&amount=1&address.1={zs_main}&amount.1=2&address.4={UA_T_S}&amount.4=3"
+    issues = require_orchard_issues(parse(uri))
+    assert [(i.payment, i.paramindex, i.kind, i.transparent) for i in issues] == [
+        (2, 1, "sapling", ("sapling",)), (3, 4, "unified", ("p2pkh", "sapling"))]
+
+
+def test_cli_require_orchard(tmp_path, capsys):
+    assert main(["parse", "--require-orchard", f"zcash:{ZTS}?amount=1"]) == 1
+    out, err = capsys.readouterr()
+    assert "NO_ORCHARD_RECEIVER" in err and "without an Orchard receiver" in out
+    assert main(["parse", "--require-orchard", f"zcash:{UA_T_S_O}?amount=1"]) == 0  # Orchard is there
+    assert main(["parse", "--require-orchard", "--shielded-only", f"zcash:{UA_T_S_O}?amount=1"]) == 1  # but so is p2pkh
+    capsys.readouterr()
+    assert main(["parse", "--json", "--require-orchard", f"zcash:{UA_T_S}"]) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["require_orchard"]["issues"][0]["transparent"] == ["p2pkh", "sapling"] and "shielded_only" not in data
+    assert main(["make", "--require-orchard", "--to", ZTS, "--amount", "1"]) == 1
+    assert capsys.readouterr().out == ""
+    png = tmp_path / "q.png"
+    assert main(["qr", "--require-orchard", f"zcash:{UA_S_O}", "--png", str(png)]) == 0 and png.exists()

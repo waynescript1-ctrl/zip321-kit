@@ -94,7 +94,7 @@ process.stdout.write(JSON.stringify(texts.map(t => { const qr = ctx.q.QrCode.enc
 
 
 def test_translations_complete():
-    script = "const {I18N, ERRORS} = require('./web/i18n.js'); process.stdout.write(JSON.stringify({I18N, ERRORS}))"
+    script = "const {I18N, ERRORS, TEXTWARN} = require('./web/i18n.js'); process.stdout.write(JSON.stringify({I18N, ERRORS, TEXTWARN}))"
     d = node(script, None)
     langs = ("en", "ru", "kk")
     assert set(d["I18N"]) == set(langs)
@@ -104,6 +104,11 @@ def test_translations_complete():
         assert len(d["I18N"][lang]["privacy"]) == len(d["I18N"]["en"]["privacy"])
     assert set(d["ERRORS"]) == set(CODES)
     for code, tr in d["ERRORS"].items():
+        assert all(tr.get(lang) for lang in langs), code
+    from zip321.textsafety import CODES as TEXT_CODES
+
+    assert set(d["TEXTWARN"]) == set(TEXT_CODES)
+    for code, tr in d["TEXTWARN"].items():
         assert all(tr.get(lang) for lang in langs), code
 
 
@@ -224,6 +229,27 @@ process.stdout.write(JSON.stringify(us.map(u => Z.shieldedOnlyIssues(Z.parse(u))
     assert sum(bool(x) for x in js) > 3 and sum(not x for x in js) > 3
 
 
+def test_js_require_orchard_equals_python():
+    from zip321 import require_orchard_issues
+
+    rows = json.loads((ROOT / "tests" / "data" / "unified_address.json").read_text())[2:]
+    addrs = [r[6] for r in rows] + ["t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC", "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+                                    "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+                                    "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez"]
+    uris = [f"zcash:{a}" for a in addrs]
+    uris.append("zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=1&address.3=" + rows[0][6] + "&amount.3=2")
+    script = r"""
+const Z = require('./web/zip321.js');
+const us = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(us.map(u => Z.requireOrchardIssues(Z.parse(u)))));
+"""
+    js = node(script, uris)
+    for uri, got in zip(uris, js):
+        py = [{k: i.to_json()[k] for k in ("payment", "paramindex", "address", "kind", "transparent", "code")} for i in require_orchard_issues(parse(uri))]
+        assert got == py, uri
+    assert sum(bool(x) for x in js) > 3 and sum(not x for x in js) > 3
+
+
 def test_js_keeps_a_leading_byte_order_mark_like_python():
     # TextDecoder drops a leading U+FEFF unless ignoreBOM is set; Python keeps it. Found by the text-safety cross-check.
     uri = "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?label=%EF%BB%BFShop&message=%EF%BB%BF"
@@ -231,3 +257,18 @@ def test_js_keeps_a_leading_byte_order_mark_like_python():
               "process.stdout.write(JSON.stringify(Z.toJSON(Z.parse(u))))", uri)
     p = parse(uri).payments[0]
     assert (js["payments"][0]["label"], js["payments"][0]["message"]) == (p.label, p.message) == ("\ufeffShop", "\ufeff")
+
+
+def test_js_invoice_text_warnings_equal_python():
+    from zip321.invoice import check_invoice
+
+    tm = "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU"
+    cases = [
+        {"uri": f"zcash:{tm}?amount=1&label=%E2%80%AEpohS&message=to%20t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC", "invoice": {"network": "test", "payments": [{"address": tm, "amount": "1"}]}},
+        {"uri": f"zcash:{tm}?amount=1", "invoice": {"network": "test", "payments": [{"address": tm, "amount": "1"}]}},
+        {"uri": "zcash:x", "invoice": {"network": "test", "payments": [{"address": tm, "amount": "1"}]}},
+    ]
+    js = node(RUN_INVOICE, cases)
+    for c, j in zip(cases, js):
+        assert j["warnings"] == [w.to_json() for w in check_invoice(c["uri"], c["invoice"]).warnings], c["uri"]
+    assert [w["code"] for w in js[0]["warnings"]] == ["TEXT_BIDI_CONTROL", "TEXT_EMBEDDED_ADDRESS"]

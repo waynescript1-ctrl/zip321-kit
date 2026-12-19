@@ -44,6 +44,8 @@ from .errors import Zip321Error
 from .f4jumble import f4jumble_inv
 from .lint import LANGS
 from .lint import explain as explain_error
+from .lint import warning_text
+from .textsafety import TextIssue, text_safety_issues
 from .uri import Payment, format_amount, parse, parse_amount
 
 NETWORKS = ("main", "test", "regtest")
@@ -241,6 +243,7 @@ class Row:
 class InvoiceReport:
     findings: list[Finding]
     rows: list[Row]
+    warnings: list[TextIssue] = field(default_factory=list)  # text safety (memo, label, message); do not change ok
 
     @property
     def ok(self) -> bool:
@@ -255,6 +258,7 @@ class InvoiceReport:
             "ok": self.ok,
             "findings": [f.to_json(lang) for f in self.findings],
             "rows": [r.to_json() for r in self.rows],
+            "warnings": [{**w.to_json(), "message": warning_text(w.code, lang)} for w in self.warnings],
         }
 
 
@@ -385,7 +389,7 @@ def check_invoice(uri: str, invoice) -> InvoiceReport:
             findings.insert(0, Finding("ALL_MATCH", values={"n": str(len(lines)), "total": _amt(exp_total)}))
     elif not differs:
         findings.insert(0, Finding("ALL_MATCH", values={"n": str(len(lines)), "total": NONE}))
-    return InvoiceReport(findings, rows)
+    return InvoiceReport(findings, rows, text_safety_issues(req))
 
 
 def format_report(report: InvoiceReport, lang: str = "en") -> str:
@@ -398,4 +402,7 @@ def format_report(report: InvoiceReport, lang: str = "en") -> str:
     for f in report.findings:
         mark = "  ✓ " if f.ok else ("    ↳ " if f.code in NOTE_CODES else "  ✗ ")
         out.append(mark + f.message(lang))
+    word = {"en": "payment", "ru": "платёж", "kk": "төлем"}.get(lang, "payment")
+    for w in report.warnings:
+        out.append(f"  ! {word} {w.payment}, {w.param}: {warning_text(w.code, lang)} [{w.detail}]")
     return "\n".join(out)

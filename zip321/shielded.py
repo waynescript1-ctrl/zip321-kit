@@ -10,6 +10,11 @@ wallet that only wants shielded payments can run this check on top of parse():
   transparent receiver is visible to anyone who decodes the address.
 
 A Unified Address whose receivers are all shielded (Sapling, Orchard) passes.
+
+The stricter ``require_orchard_issues`` (``--require-orchard``) also flags every
+recipient that has no Orchard receiver: transparent, TEX and Sapling addresses,
+and Unified Addresses without an Orchard receiver (ZIP 316). Orchard is the pool
+current wallets use by default; a Sapling-only recipient is shielded but older.
 """
 
 from __future__ import annotations
@@ -36,12 +41,15 @@ class ShieldedIssue:
     payment: int  # position in the request, from 1
     paramindex: int  # the ZIP 321 paramindex (0 = no suffix)
     address: str
-    kind: str  # p2pkh | p2sh | tex | unified
-    transparent: tuple[str, ...]
-    code: str  # TRANSPARENT_ADDRESS | UA_TRANSPARENT_RECEIVER
+    kind: str  # p2pkh | p2sh | tex | sapling | unified
+    transparent: tuple[str, ...]  # for NO_ORCHARD_RECEIVER: the receivers the address does have
+    code: str  # TRANSPARENT_ADDRESS | UA_TRANSPARENT_RECEIVER | NO_ORCHARD_RECEIVER
 
     @property
     def message(self) -> str:
+        if self.code == "NO_ORCHARD_RECEIVER":
+            what = "Unified Address" if self.kind == "unified" else f"{self.kind} address"
+            return f"payment {self.payment}: {what} has no Orchard receiver (ZIP 316)"
         if self.code == "TRANSPARENT_ADDRESS":
             return f"payment {self.payment}: {self.kind} address is transparent; amount and both addresses are public on-chain"
         return (
@@ -75,4 +83,21 @@ def shielded_only_issues(req: PaymentRequest) -> list[ShieldedIssue]:
         if parts:
             code = "UA_TRANSPARENT_RECEIVER" if info.kind == "unified" else "TRANSPARENT_ADDRESS"
             issues.append(ShieldedIssue(n, p.index, p.address, info.kind, tuple(parts), code))
+    return issues
+
+
+def receivers_of(info: AddressInfo) -> tuple[str, ...]:
+    """The receivers a payment to this address can go to."""
+    if info.kind == "unified":
+        return tuple(info.receivers)
+    return ("p2pkh",) if info.kind == "tex" else (info.kind,)
+
+
+def require_orchard_issues(req: PaymentRequest) -> list[ShieldedIssue]:
+    """Every recipient of a parsed request without an Orchard receiver (ZIP 316)."""
+    issues = []
+    for n, p in enumerate(req.payments, 1):
+        info = p.info or decode_address(p.address)
+        if not info.has_orchard:
+            issues.append(ShieldedIssue(n, p.index, p.address, info.kind, receivers_of(info), "NO_ORCHARD_RECEIVER"))
     return issues
