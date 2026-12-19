@@ -25,6 +25,13 @@ npm was searched for `zip321`, `zip-321`, `zcash uri`, `zcash payment`. Two
 packages parse `zcash:` URIs and were run. `zcash-zip321-alpha` (Rust bindings,
 alpha) and `zip321-uri` (empty placeholder) were not.
 
+Reference column: [zcash-devtool](https://github.com/zcash/zcash-devtool) at
+commit `8bb1378`, `zcash-devtool inspect "<uri>"`, re-run with
+`python tools/devtool_compare.py`. It scores **132/147 on exactly the same 15
+vectors** as the `zip321` crate column below (it uses the same crate version),
+so every verdict in that column is confirmed by a second program written by the
+Zcash developers. Details in [DEVTOOL.md](DEVTOOL.md).
+
 ## Results
 
 Pass = valid vector accepted with the expected payment fields, or invalid vector
@@ -80,6 +87,7 @@ github.com/zcash/zips, read on 2026-12-19.
 |---|---:|---:|---:|---:|
 | Unstoppable Wallet AddressUriParser | 100/147 | 17 | 20 | 10 |
 | @z-labs/zip321 0.1.1 (npm) | 83/147 | 39 | 15 | 10 |
+| zcash-devtool inspect @8bb1378 | 132/147 | 3 | 3 | 9 |
 | zcash-zip321 0.1.1 (npm) | 145/147 | 0 | 0 | 2 |
 | zip321 crate 0.11.0 (Rust) | 132/147 | 3 | 3 | 9 |
 | zip321-kit (Python) | 147/147 | 0 | 0 | 0 |
