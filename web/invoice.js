@@ -71,7 +71,7 @@
   // ------------------------------------------------------------ invoice
   function memoText(m) {
     if (m === null) return NONE;
-    try { return JSON.stringify(new TextDecoder("utf-8", { fatal: true }).decode(m)); } catch (e) { return "0x" + I.hex(m); }
+    try { return JSON.stringify(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(m)); } catch (e) { return "0x" + I.hex(m); }
   }
 
   function loadInvoice(data) {

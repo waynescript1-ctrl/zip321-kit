@@ -244,7 +244,7 @@
 
   function memoText(m) {
     if (!m.length) return "(0 " + t("bytes") + ")";
-    try { return new TextDecoder("utf-8", { fatal: true }).decode(m) + "  (" + m.length + " " + t("bytes") + ")"; }
+    try { return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(m) + "  (" + m.length + " " + t("bytes") + ")"; }
     catch (e) { return t("memoBinary") + ": " + Z._internal.hex(m) + "  (" + m.length + " " + t("bytes") + ")"; }
   }
 

@@ -524,7 +524,7 @@
     for (let i = 0; i < s.length; i++) {
       if (s[i] === "%") { bytes.push(parseInt(s.substr(i + 1, 2), 16)); i += 2; } else bytes.push(s.charCodeAt(i));
     }
-    try { return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes)); } catch (e) { throw E("INVALID_UTF8", "", param); }
+    try { return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(bytes)); } catch (e) { throw E("INVALID_UTF8", "", param); }
   }
   function pctEncode(text) {
     let out = "";

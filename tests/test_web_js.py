@@ -222,3 +222,12 @@ process.stdout.write(JSON.stringify(us.map(u => Z.shieldedOnlyIssues(Z.parse(u))
         py = [{k: i.to_json()[k] for k in ("payment", "paramindex", "address", "kind", "transparent", "code")} for i in shielded_only_issues(parse(uri))]
         assert got == py, uri
     assert sum(bool(x) for x in js) > 3 and sum(not x for x in js) > 3
+
+
+def test_js_keeps_a_leading_byte_order_mark_like_python():
+    # TextDecoder drops a leading U+FEFF unless ignoreBOM is set; Python keeps it. Found by the text-safety cross-check.
+    uri = "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?label=%EF%BB%BFShop&message=%EF%BB%BF"
+    js = node("const Z=require('./web/zip321.js');const u=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "process.stdout.write(JSON.stringify(Z.toJSON(Z.parse(u))))", uri)
+    p = parse(uri).payments[0]
+    assert (js["payments"][0]["label"], js["payments"][0]["message"]) == (p.label, p.message) == ("\ufeffShop", "\ufeff")
