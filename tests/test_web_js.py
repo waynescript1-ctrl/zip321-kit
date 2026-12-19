@@ -131,3 +131,50 @@ def test_page_end_to_end_headless():
                        capture_output=True, text=True, timeout=180)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "FAIL" not in r.stdout
+
+
+RUN_INVOICE = r"""
+const INV = require('./web/invoice.js');
+const { INVOICE, ERRORS } = require('./web/i18n.js');
+const vs = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const out = vs.map(v => {
+  const r = INV.checkInvoice(v.uri, v.invoice);
+  r.messages = {};
+  for (const lang of ['en', 'ru', 'kk']) r.messages[lang] = r.findings.map(f => INV.render(f, lang, INVOICE, ERRORS));
+  return r;
+});
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def test_js_invoice_check_equals_python():
+    from zip321.invoice import check_invoice
+
+    vectors = json.loads((ROOT / "zip321" / "vectors" / "invoice-vectors.json").read_text(encoding="utf-8"))["vectors"]
+    results = node(RUN_INVOICE, vectors)
+    for v, js in zip(vectors, results):
+        py = check_invoice(v["uri"], v["invoice"])
+        assert js["ok"] == py.ok, v["id"]
+        assert [{k: f[k] for k in ("code", "ok", "line", "payment", "values")} for f in js["findings"]] == [
+            {k: f.to_json()[k] for k in ("code", "ok", "line", "payment", "values")} for f in py.findings
+        ], v["id"]
+        assert js["rows"] == [r.to_json() for r in py.rows], v["id"]
+        for lang in ("en", "ru", "kk"):
+            assert js["messages"][lang] == [f.message(lang) for f in py.findings], (v["id"], lang)
+
+
+def test_js_invoice_refuses_the_same_bad_invoices():
+    bad = [
+        "not json",
+        {"payments": []},
+        [{"address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU", "amount": 1}],
+        [{"address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU", "amout": "1"}],
+        [{"address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU"}, {"address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"}],
+        [{"address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU", "memo_hex": "4 8"}],
+    ]
+    script = r"""
+const INV = require('./web/invoice.js');
+const xs = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(xs.map(x => { try { INV.loadInvoice(x); return 'accepted'; } catch (e) { return e instanceof INV.InvoiceError ? 'refused' : String(e); } })));
+"""
+    assert node(script, bad) == ["refused"] * len(bad)

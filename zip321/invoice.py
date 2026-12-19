@@ -32,6 +32,7 @@ receiver, and a wallet pays the receiver it prefers. Such pairs are reported as
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib import resources
@@ -174,10 +175,9 @@ def load_invoice(data) -> list[InvoiceLine]:
                 raise InvoiceError(f'{where}: "memo" must be text')
             memo = p["memo"].encode("utf-8")
         elif "memo_hex" in p:
-            try:
-                memo = bytes.fromhex(p["memo_hex"])
-            except (TypeError, ValueError):
-                raise InvoiceError(f'{where}: "memo_hex" is not hex') from None
+            if not isinstance(p["memo_hex"], str) or not re.fullmatch(r"(?:[0-9a-fA-F]{2})*", p["memo_hex"]):
+                raise InvoiceError(f'{where}: "memo_hex" is not hex')
+            memo = bytes.fromhex(p["memo_hex"])
         if memo is not None and len(memo) > 512:
             raise InvoiceError(f"{where}: the memo is longer than 512 bytes")
         label = p.get("label")

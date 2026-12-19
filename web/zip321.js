@@ -699,6 +699,6 @@
   return {
     parse, validate, build, toJSON, decodeAddress, parseAmount, formatAmount, decodeMemo, encodeMemo,
     Zip321Error,
-    _internal: { sha256, blake2b, f4jumble, f4jumbleInv, bech32Decode, bech32Encode, base58checkEncode, b64urlEncode, b64urlDecode, encodeUnified, hex, fromHex },
+    _internal: { sha256, blake2b, f4jumble, f4jumbleInv, bech32Decode, bech32Encode, base58checkDecode, base58checkEncode, b64urlEncode, b64urlDecode, encodeUnified, hex, fromHex },
   };
 });
