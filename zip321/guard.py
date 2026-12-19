@@ -53,7 +53,7 @@ from .encoding import base58check_decode, bech32_decode
 from .errors import Zip321Error
 from .f4jumble import f4jumble_inv
 from .textsafety import _BIDI, _INVISIBLE_RANGES, _in, memo_text, text_warnings
-from .uri import build, format_amount, parse, parse_amount
+from .uri import build, parse, parse_amount
 
 ALLOW, DENY = "ALLOW", "DENY"
 POOLS = ("orchard", "sapling", "transparent")
@@ -456,6 +456,13 @@ class Verdict:
         return "\n".join(lines)
 
 
+def _zec(zat: int) -> str:
+    """ZEC amount of any size (a sum of several payments can exceed the 21M cap of format_amount)."""
+    whole, frac = divmod(zat, 100_000_000)
+    frac_s = f"{frac:08d}".rstrip("0")
+    return f"{whole}.{frac_s}" if frac_s else str(whole)
+
+
 def _deny(code: str, detail: str = "") -> Verdict:
     return Verdict(DENY, [Finding(code, None, detail)])
 
@@ -566,7 +573,7 @@ class Guard:
             else:
                 cap = min(pol.max_per_payment, payee.max_per_payment if payee and payee.max_per_payment is not None else pol.max_per_payment)
                 if p.amount_zat > cap:
-                    deny.append(Finding("OVER_PAYMENT_LIMIT", n, f"{p.amount_zec} ZEC > {format_amount(cap)} ZEC"))
+                    deny.append(Finding("OVER_PAYMENT_LIMIT", n, f"{p.amount_zec} ZEC > {_zec(cap)} ZEC"))
             if payee:
                 if payee.name in per_payee:
                     deny.append(Finding("DUPLICATE_PAYEE", n, f"{payee.name!r} is also payment {per_payee[payee.name]}"))
@@ -578,10 +585,10 @@ class Guard:
 
         total = req.total_zat
         if pol.max_per_request is not None and total > pol.max_per_request:
-            deny.append(Finding("OVER_REQUEST_LIMIT", None, f"{format_amount(total)} ZEC > {format_amount(pol.max_per_request)} ZEC"))
+            deny.append(Finding("OVER_REQUEST_LIMIT", None, f"{_zec(total)} ZEC > {_zec(pol.max_per_request)} ZEC"))
         spent = sum(s["zat"] for s in state.spends)
         if spent + total > pol.max_per_day:
-            deny.append(Finding("OVER_DAILY_LIMIT", None, f"{format_amount(spent)} ZEC already in 24 h + {format_amount(total)} ZEC > {format_amount(pol.max_per_day)} ZEC"))
+            deny.append(Finding("OVER_DAILY_LIMIT", None, f"{_zec(spent)} ZEC already in 24 h + {_zec(total)} ZEC > {_zec(pol.max_per_day)} ZEC"))
         if pol.max_payments_per_day is not None and len(state.spends) + len(req.payments) > pol.max_payments_per_day:
             deny.append(Finding("VELOCITY", None, f"{len(state.spends)} payments in 24 h, limit {pol.max_payments_per_day}"))
 
