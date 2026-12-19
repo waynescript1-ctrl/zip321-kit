@@ -149,6 +149,7 @@ a payment link generator.
   - `web/` is a static page (generator with several recipients, live per-field validation, QR, validator,
     "Who sees what" note) on `web/zip321.js`, a line-by-line JavaScript port that passes the same vectors with the
     same error codes. Where the ZIP leaves room, both read it the same way: [docs/INTERPRETATION.md](docs/INTERPRETATION.md).
+  - A missing or extra zero gets its own finding: an invoice of 0.0012 ZEC and a link asking 0.012 ZEC is reported as `AMOUNT_DECIMAL_SHIFT` ("looks like a misplaced decimal point … 10× more") by `check-invoice` and on the page (**Try: missing zero**).
 
 ## 3. Zcash Integration
 - **How does your project use or contribute to Zcash?**
