@@ -5,7 +5,7 @@ links and QR codes (Python library and CLI, an offline web page in kk / ru / en)
 147 vectors that runs against any wallet's parser, in any language, with one command.
 
 **Live:** [zip321-kit.pages.dev](https://zip321-kit.pages.dev/) · the same page as one offline file:
-[`dist/zip321-kit.html`](dist/zip321-kit.html) · Python 3.11+, no dependencies.
+[`dist/zip321-kit.html`](dist/zip321-kit.html) · Python 3.11+, no dependencies (on Ubuntu the command is `python3`, or `python` in a venv, see Quickstart).
 
 ## One link shows why
 
@@ -58,12 +58,37 @@ parsers are in [`tools/conformance/`](tools/conformance/).
 
 ## Quickstart (under a minute)
 
+**Get it.** Python 3.11+, nothing to install: the virtual environment only makes `python` the same command everywhere.
+
+Ubuntu / Debian / macOS:
+```sh
+git clone https://github.com/waynescript1-ctrl/zip321-kit.git
+cd zip321-kit
+python3 -m venv .venv && . .venv/bin/activate   # "ensurepip is not available": sudo apt install python3-venv
+python -m zip321 conformance
+```
+
+Windows (PowerShell or cmd, one line at a time):
+```
+git clone https://github.com/waynescript1-ctrl/zip321-kit.git
+cd zip321-kit
+py -m venv .venv
+.venv\Scripts\activate
+python -m zip321 conformance
+```
+If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope Process Bypass` and activate again. All commands below assume the activated environment.
+
 1. **Make a link.** Open [zip321-kit.pages.dev](https://zip321-kit.pages.dev/) or `web/index.html` (double-click; works
    offline). In "Create a link", enter an address, an amount and a memo: the link and its QR code appear and are
    checked as you type (PNG / SVG download, "open in wallet"). In the terminal:
-   `python -m zip321 make --to <address> --amount 0.1 --memo "Order 42" --terminal`.
-2. **Check a link.** "Check a link" on the page, or `python -m zip321 lint "<link>" --lang en|ru|kk`: every problem, with
-   its ZIP 321 section.
+   `python -m zip321 make --to ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez --amount 0.1 --memo "Order 42" --terminal`
+   (a testnet example address; put yours in its place).
+2. **Check a link.** "Check a link" on the page, or in the terminal (`--lang ru` or `--lang kk` for Russian or Kazakh):
+   ```sh
+   python -m zip321 lint "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1,5&memo=SGk&req-x=1" --lang en
+   ```
+   Exit code 1 and every problem, each with its ZIP 321 section. The link from step 1 passes (exit code 0):
+   `python -m zip321 lint "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.1&memo=T3JkZXIgNDI" --lang en`.
 3. **Compare a link with the invoice** (a swapped QR that keeps the 1 ZEC total but adds a recipient):
    ```sh
    python -m zip321 check-invoice "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=0.9&label=Coffee%20shop&address.1=tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk&amount.1=0.1" --invoice docs/invoice-example.json
@@ -88,7 +113,7 @@ Feature by feature next to another ZIP 321 tool, with the test for each row: [do
 
 ## One file, offline, and the demo
 
-Download **`dist/zip321-kit.html`** (one file, about 160 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser:
+Download **`dist/zip321-kit.html`** (one file, 173 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser:
 the same three tabs as `web/index.html` (create a link, check a link, compare a link with an invoice), no network
 requests (`connect-src 'none'`), and a Content-Security-Policy that lists the SHA-256 hash of every inlined script.
 Rebuild it from `web/` with `python tools/build_single.py` (`--check` tells whether the committed copy is current; the
@@ -186,7 +211,9 @@ a payment link generator.
   (headless page test). Dependencies: none at runtime; `pytest` for the tests; the QR encoder is vendored.
 - Installation steps (or run from the checkout, nothing to install):
   ```sh
-  git clone https://github.com/waynescript1-ctrl/zip321-kit && cd zip321-kit
+  git clone https://github.com/waynescript1-ctrl/zip321-kit.git
+  cd zip321-kit
+  python3 -m venv .venv && . .venv/bin/activate    # Windows: py -m venv .venv, then .venv\Scripts\activate
   python -m pip install -e ".[test]"
   ```
   Or straight from GitHub (not on PyPI); this puts a `zip321` command on the PATH:
@@ -264,12 +291,12 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` ends with `N passed` and no failures: **629 passed, 0 skipped** at the commit that added this line
-    (2026-12-20, Python 3.13.5, Windows 11, Node 20.19, Chrome, Edge and OpenCV: every optional part present;
-    `pip install opencv-python` for the QR-decode test); the count grows as tests are added. The same day on
-    Python 3.11.9 and 3.12.10 (without OpenCV and Pillow): 626 passed, 3 skipped. Also reproduced earlier on
-    Ubuntu 24.04 (Python 3.12, Node 18, no browser). Without Node.js the JavaScript tests are skipped; without
-    a Chromium-based browser the page test; without OpenCV the two QR decode tests; without Pillow one PNG test.
+  - `pytest` collects **715 tests** and ends with no failures: 715 passed with every optional part present
+    (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow). On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 710 passed, 5 skipped. Without Node.js the JavaScript tests are
+    skipped; without a Chromium-based browser the two page tests; without OpenCV the two QR decode tests
+    (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
+    here differs from what a full run collects.
   - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
   - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
     default (the 2 skipped of the 147 vectors use the ZIP's placeholder addresses),
