@@ -126,9 +126,11 @@ BROWSERS = [p for p in (
 
 
 @pytest.mark.skipif(not BROWSERS, reason="no Chrome/Chromium/Edge found")
-def test_page_end_to_end_headless():
+@pytest.mark.parametrize("page", ["web/index.html", "dist/zip321-kit.html"])
+def test_page_end_to_end_headless(page):
+    env = dict(os.environ, ZIP321_PAGE=page)
     r = subprocess.run([NODE, "--experimental-websocket", str(ROOT / "tools" / "browser_check.js"), BROWSERS[0]],
-                       capture_output=True, text=True, timeout=180)
+                       capture_output=True, text=True, timeout=180, env=env)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "FAIL" not in r.stdout
 
