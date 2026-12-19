@@ -1,4 +1,9 @@
-# One real testnet payment from a link this kit built
+# Real testnet payments from links this kit built
+
+Two payments, both on Zcash testnet: the first paid by a desktop wallet with the link's fields passed
+unchanged, the second scanned as a QR code and paid in a mobile wallet app (on an Android emulator).
+
+## 1. Desktop wallet, memo checked byte for byte
 
 On 2026-12-19 a link made by `python -m zip321 make` was paid on Zcash testnet,
 and the memo arrived byte for byte in the receiving wallet.
@@ -14,7 +19,7 @@ and the memo arrived byte for byte in the receiving wallet.
 | Paying wallet | the dedicated testnet sealer wallet of our sister project mor (its viewing key is published in that repository) |
 | QR of the link | [`live/payment-qr.svg`](live/payment-qr.svg) |
 
-## What was run
+### What was run
 
 1. A receiving address: a new Orchard-only unified address of the receiving wallet
    (`getnewaddress "" orchard` on zecd 0.11.0-rc1).
@@ -49,10 +54,35 @@ To check it yourself, load `live/kitrecv.ufvk.txt` into a watch-only zecd wallet
 with the birthday from `live/kitrecv.birthday.txt` (`zecd init --ufvk=... --birthday=...`)
 and list its transactions.
 
+## 2. Scanned and paid in a mobile wallet (Unstoppable KZ, Android emulator)
+
+On 2026-12-19 the donation link of the fund in our sister project Ashyq Qor, built with this kit, was shown as a QR
+code, scanned by Unstoppable KZ (our Kazakhstan edition of Unstoppable Wallet) running on an Android emulator, and
+paid. The full path of that donation, from link to sealed report, is in
+[ashyq-qor `docs/PATH_LIVE.md`](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/PATH_LIVE.md).
+
+| | |
+|---|---|
+| Transaction id | [`37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`](https://testnet.zcashexplorer.app/transactions/37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019) |
+| Block height | **4763020** (Zcash testnet) |
+| Amount | 0.002 TAZ |
+| Memo | `AQ1\|auyl-mektep\|115X5DVS\|path live: one donation` |
+| Paying wallet | [Unstoppable KZ](https://github.com/waynescript1-ctrl/unstoppable-kazakhstan), Android emulator, QR scanned |
+| Record | [`live/path-live.json`](live/path-live.json): the `make` inputs, the link and the transaction |
+
+The link is rebuilt from the recorded inputs by `tests/test_live_links.py`, byte for byte:
+
+```
+$ python -m zip321 make --to utest1y28lfjqqce8f6uurmlheazhftwkplamz2vdmvt2evkpdymd5lzh4eaawn5zqv9l0d99smzgx4fm4nd07d73k5vkdvqmdjq9d6ycnl8jg --amount 0.002 --memo "AQ1|auyl-mektep|115X5DVS|path live: one donation" --label "Ashyq Qor auyl-mektep" --network test --svg qr.svg
+zcash:utest1y28lfjqqce8f6uurmlheazhftwkplamz2vdmvt2evkpdymd5lzh4eaawn5zqv9l0d99smzgx4fm4nd07d73k5vkdvqmdjq9d6ycnl8jg?amount=0.002&memo=QVExfGF1eWwtbWVrdGVwfDExNVg1RFZTfHBhdGggbGl2ZTogb25lIGRvbmF0aW9u&label=Ashyq%20Qor%20auyl-mektep
+```
+
+The fund saw the transaction with its viewing key, with this amount and this memo (ashyq-qor, step 4 of
+`PATH_LIVE.md`). That Unstoppable KZ sent it is recorded in that wallet's repository, not here.
+
 ## What this does not show
 
-- The link was not scanned or opened in a mobile wallet (Zashi, Zodl, Zingo,
-  Unstoppable). It shows that the address, amount and memo encoded by this kit
-  are the ones a real Zcash transaction carried, not how any particular wallet
-  app reads the link.
-- One payment, testnet only. Mainnet was not used.
+- Mobile wallets: one app, Unstoppable KZ, scanned and paid one of these links, on an Android emulator, not on
+  a physical phone. Zingo × ZNS (our Zingo build) opened the same link and showed its review screen, then was
+  cancelled and paid nothing (ashyq-qor `PATH_LIVE.md`, step 3). Zashi, YWallet and other wallet apps were not run.
+- Two payments, testnet only. Mainnet was not used.

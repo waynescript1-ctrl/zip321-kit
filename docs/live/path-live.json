@@ -1,0 +1,16 @@
+{
+  "what": "A donation link built with zip321-kit, scanned and paid in Unstoppable KZ on an Android emulator, Zcash testnet, 2026-12-19",
+  "source": "https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/PATH_LIVE.md (record: docs/runs/path-live.json, link.made_with = zip321-kit)",
+  "make": {
+    "to": "utest1y28lfjqqce8f6uurmlheazhftwkplamz2vdmvt2evkpdymd5lzh4eaawn5zqv9l0d99smzgx4fm4nd07d73k5vkdvqmdjq9d6ycnl8jg",
+    "amount": "0.002",
+    "memo": "AQ1|auyl-mektep|115X5DVS|path live: one donation",
+    "label": "Ashyq Qor auyl-mektep",
+    "network": "test"
+  },
+  "uri": "zcash:utest1y28lfjqqce8f6uurmlheazhftwkplamz2vdmvt2evkpdymd5lzh4eaawn5zqv9l0d99smzgx4fm4nd07d73k5vkdvqmdjq9d6ycnl8jg?amount=0.002&memo=QVExfGF1eWwtbWVrdGVwfDExNVg1RFZTfHBhdGggbGl2ZTogb25lIGRvbmF0aW9u&label=Ashyq%20Qor%20auyl-mektep",
+  "wallet": "Unstoppable Wallet, Kazakhstan edition (https://github.com/waynescript1-ctrl/unstoppable-kazakhstan), Android emulator, scanned the QR code",
+  "txid": "37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019",
+  "block": 4763020,
+  "amount_zat": 200000
+}
