@@ -29,3 +29,9 @@ jobs:
         run: python -m zip321 conformance -- python adapters/python_adapter.py
       - name: Conformance vectors, web page parser (Node)
         run: python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
+      - name: CLI translations match the web page (zip321/messages.json)
+        run: python tools/sync_messages.py --check
+      - name: lint explains a broken link and accepts a good one
+        run: |
+          ! python -m zip321 lint "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1,5&memo=SGk"
+          python -m zip321 lint --network main "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"
