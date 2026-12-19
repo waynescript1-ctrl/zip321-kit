@@ -209,7 +209,7 @@ developer resource (named as on the page, described in short). "Not done" means 
 | **Secret detection.** Detect sensitive Zcash keys in logs, repositories and support messages. | `python -m zip321 scan PATH\|-`: BIP 39 seed phrases (also one word per line, or inside a link's memo), Sapling spending keys, WIF and Sprout keys (checksums verified), `xprv`, Unified and Sapling viewing keys; exit 1, the secret is never printed ([`tests/test_scan.py`](tests/test_scan.py)). Run on this repository it finds the testnet viewing key published on purpose in `docs/live/` and the demo's poisoned invoice |
 | **Wallet recovery.** Test and improve backup and recovery workflows. | Not done |
 | **Localization.** Add Kazakh and Russian translations to existing wallets and SDK examples. | the page, every error and `lint` / `check-invoice` in kk / ru / en (`test_translations_complete`); developer examples in [Kazakh](docs/SDK_EXAMPLES.kk.md) and [Russian](docs/SDK_EXAMPLES.ru.md). Translation of a wallet is a separate entry (Unstoppable KZ), not counted here |
-| **Network upgrades.** Test wallet compatibility with protocol upgrades. | ZIP 316 revision 2 addresses (`zu`/`tu`, expiry) decoded, vectors tagged `zip316-rev2`, with how each parser handles them; ZIP 320 TEX. Not done: NU7 or Ironwood behaviour of a wallet |
+| **Network upgrades.** Test wallet compatibility with protocol upgrades. | ZIP 316 revision 2 addresses (`zu`/`tu`, expiry) decoded, vectors tagged `zip316-rev2`, with how each parser handles them; ZIP 320 TEX. NU6.3 (Ironwood): no new address or typecode, payments to Orchard receivers go into Ironwood (ZIP 326), so today's links stay valid; a future receiver typecode, and Sapling-only recipients under draft ZIP 219 (NU8), tested and written down ([NETWORK_UPGRADES.md](docs/NETWORK_UPGRADES.md), [`tests/test_network_upgrades.py`](tests/test_network_upgrades.py)). Not done: a wallet observed across an activation |
 
 **Developer resources**
 
@@ -393,10 +393,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **903 tests** and ends with no failures: 903 passed with every optional part present
+  - `pytest` collects **909 tests** and ends with no failures: 909 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 900 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 897 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 906 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 903 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
