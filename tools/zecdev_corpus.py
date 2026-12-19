@@ -86,7 +86,7 @@ def convert(corpus: Path) -> dict:
         "source_commit": commit,
         "license": "MIT, Copyright (c) 2026 ZecDev (see LICENSE in this folder)",
         "format": 1,
-        "tags": {"oracle-skip": "The corpus marks the Rust oracle as unable to judge this vector."},
+        "tags": {"oracle-skip": "The corpus says its Rust reference cannot decide this vector."},
         "count": len(vectors),
         "vectors": vectors,
     }

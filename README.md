@@ -24,8 +24,8 @@ python -m zip321 lint "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30" --
 
 ## What the vectors found in real parsers
 
-The same 147 vectors, run through each parser's own code ([docs/CONFORMANCE.md](docs/CONFORMANCE.md); every
-outcome is recorded in `tools/conformance/results/`):
+The same 147 vectors, run through each parser's own code ([docs/CONFORMANCE.md](docs/CONFORMANCE.md); the
+outcome of every vector is recorded under `tools/conformance/`):
 
 | parser | agrees with the vectors | ZIP 321 MUST rules broken |
 |---|---:|---:|
@@ -33,7 +33,7 @@ outcome is recorded in `tools/conformance/results/`):
 | `zip321` crate 0.11.0 (librustzcash), and zcash-devtool built on it | 132/147 | 3 |
 | `zcash-zip321` 0.1.1 (npm) | 145/147 | 0 |
 | `@z-labs/zip321` 0.1.1 (npm) | 83/147 | 39 |
-| a 40-line parser on `URLSearchParams`, the quick way ([`adapters/naive_adapter.mjs`](adapters/naive_adapter.mjs)) | 63/145 | reads `amount=1%30` as 10 ZEC |
+| a 20-line parser on `URLSearchParams`, the quick way ([`adapters/naive_adapter.mjs`](adapters/naive_adapter.mjs)) | 63/145 | reads `amount=1%30` as 10 ZEC |
 
 The other way round: on [ZecDev's shared corpus](https://github.com/zecdev/zcash-zip321-test-vectors), 51 vectors
 written by others for the Swift and Kotlin ZIP 321 libraries, zip321-kit agrees on 48/51, and the three differences
