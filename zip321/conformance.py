@@ -159,7 +159,7 @@ def builtin_adapter(v: dict) -> dict:
 def run(cmd: str | None, vectors: list[dict], *, jobs: int = 8, strict_codes: bool = False, timeout: float = 30.0) -> Report:
     def one(v: dict) -> Outcome:
         out = builtin_adapter(v) if cmd is None else run_command(cmd, v, timeout)
-        if out.get("_crash"):
+        if isinstance(out, dict) and out.get("_crash"):
             return Outcome(v, False, "adapter failed: " + out["_crash"])
         return compare(v, out, strict_codes)
 
