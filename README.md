@@ -206,6 +206,12 @@ a payment link generator.
 
   # shielded only: flag t-addresses, TEX and Unified Addresses with a transparent receiver (ZIP 316), exit 1
   python -m zip321 parse --shielded-only "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"
+  # require Orchard: also flag Sapling addresses and Unified Addresses without an Orchard receiver (make, qr, parse)
+  python -m zip321 parse --require-orchard "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1"
+
+  # text warnings (lint, parse, check-invoice, the page): bidi controls, zero-width characters, Latin+Cyrillic
+  # look-alikes in one word, an address or zcash: link inside the memo/label/message, a label over 64 characters
+  python -m zip321 lint --network main "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&label=Z%D1%81ash&message=send%20to%20t3Vz22vK5z2LcKEdg16Yv4FFneEL1zg9ojd"
 
   # check and explain a link (parse: the first error; lint: every problem)
   python -m zip321 parse "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&memo=SGk"   # MEMO_ON_TRANSPARENT
