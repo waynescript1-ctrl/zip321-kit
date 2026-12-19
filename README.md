@@ -211,9 +211,9 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `522 passed, 1 skipped` (Python 3.13.5, Windows 11, Node 20.19, with Chrome and
-    Edge present; the one skip is the OpenCV QR-decode test, `pip install opencv-python`
-    to run it). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
+  - `527 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and
+    OpenCV present, 2026-12-19; without OpenCV the QR-decode test is skipped,
+    `pip install opencv-python` to run it). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
     skipped there without a browser). Without Node.js the 7 JavaScript tests are skipped; without a
     Chromium-based browser the page test is skipped; without OpenCV the QR
     decode test is skipped.
