@@ -1,7 +1,7 @@
 """Find Zcash secrets and privacy leaks in logs, repositories and support messages.
 
 ``python -m zip321 scan PATH... | -`` reads files, directories (recursively; ``.git`` and binary
-files skipped) or stdin, and reports, never printing the secret itself:
+files skipped) or stdin (exit 2 if a path does not exist), and reports, never printing the secret itself:
 
 * **secret** (exit 1): a BIP 39 seed phrase (12 or more English words in a row, also across
   lines and punctuation), a Sapling extended or raw spending key (``secret-extended-key-*``,
@@ -205,6 +205,8 @@ def scan_text(text: str, source: str = "-", seed_words: int = SEED_WORDS) -> lis
 
 
 def _files(path: Path):
+    if not path.exists():
+        raise FileNotFoundError(str(path))
     if path.is_file():
         yield path
         return

@@ -235,7 +235,11 @@ def _cmd_scan(args) -> int:
     from .scan import exit_code, scan_paths, to_json
 
     stdin_text = sys.stdin.read() if "-" in args.paths else None
-    found = scan_paths(args.paths, stdin_text, args.seed_words)
+    try:
+        found = scan_paths(args.paths, stdin_text, args.seed_words)
+    except FileNotFoundError as exc:
+        print(f"error: no such file or directory: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(to_json(found))
     else:
@@ -392,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
         "scan",
         help="find seed phrases, spending and viewing keys, payment links and addresses in files or stdin",
         description="Exit codes: 0 nothing secret (exposures are listed), 1 a secret or viewing key "
-                    "(or, with --strict, anything). Secrets are never printed in full.",
+                    "(or, with --strict, anything), 2 a path does not exist. Secrets are never printed in full.",
     )
     sc.add_argument("paths", nargs="+", help="files, directories (recursive) or - for stdin")
     sc.add_argument("--seed-words", type=int, default=12, help="BIP 39 words in a row that count as a seed phrase (default 12)")

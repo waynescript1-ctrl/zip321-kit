@@ -119,6 +119,8 @@ def test_cli_scan_stdin_exit_codes_and_json():
     r = run_cli("scan", "-", "--json", stdin=f"paid {T_ADDR}\n")
     assert r.returncode == 0 and json.loads(r.stdout)[0]["kind"] == "p2pkh address (test)"
     assert run_cli("scan", "-", "--strict", stdin=f"paid {T_ADDR}\n").returncode == 1
+    r = run_cli("scan", "no-such-dir-xyz")
+    assert r.returncode == 2 and "no such file" in r.stderr
 
 
 def test_privacy_explains_transparent_shielded_and_tex():
