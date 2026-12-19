@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,address,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,address,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -231,6 +231,32 @@ def _cmd_mcp(args) -> int:
         return 2
 
 
+def _cmd_scan(args) -> int:
+    from .scan import exit_code, scan_paths, to_json
+
+    stdin_text = sys.stdin.read() if "-" in args.paths else None
+    found = scan_paths(args.paths, stdin_text, args.seed_words)
+    if args.json:
+        print(to_json(found))
+    else:
+        for f in found:
+            print(f.format())
+        secrets = sum(f.severity != "exposure" for f in found)
+        print(f"{secrets} secret(s) or viewing key(s), {len(found) - secrets} exposure(s)")
+    return exit_code(found, args.strict)
+
+
+def _cmd_privacy(args) -> int:
+    from .scan import explain_link
+
+    try:
+        lines = explain_link(args.uri)
+    except Zip321Error as exc:
+        return _fail(exc)
+    print("\n".join(lines))
+    return 0
+
+
 def _cmd_address(args) -> int:
     try:
         info = decode_address(args.address)
@@ -349,6 +375,22 @@ def main(argv: list[str] | None = None) -> int:
     mc.add_argument("--policy", required=True, help="policy JSON, fixed for the whole session")
     mc.add_argument("--state", help="state file (default: the policy's state_file, else memory)")
     mc.set_defaults(func=_cmd_mcp)
+
+    sc = sub.add_parser(
+        "scan",
+        help="find seed phrases, spending and viewing keys, payment links and addresses in files or stdin",
+        description="Exit codes: 0 nothing secret (exposures are listed), 1 a secret or viewing key "
+                    "(or, with --strict, anything). Secrets are never printed in full.",
+    )
+    sc.add_argument("paths", nargs="+", help="files, directories (recursive) or - for stdin")
+    sc.add_argument("--seed-words", type=int, default=12, help="BIP 39 words in a row that count as a seed phrase (default 12)")
+    sc.add_argument("--strict", action="store_true", help="exit 1 on any finding, also payment links and addresses")
+    sc.add_argument("--json", action="store_true")
+    sc.set_defaults(func=_cmd_scan)
+
+    pv = sub.add_parser("privacy", help="what a payment link reveals, to whoever sees it and on chain")
+    pv.add_argument("uri")
+    pv.set_defaults(func=_cmd_privacy)
 
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")
