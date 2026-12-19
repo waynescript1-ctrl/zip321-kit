@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zip321-kit"
+version = "0.1.0"
+description = "Strict ZIP 321 (Zcash payment request URI) parser, builder, QR generator and conformance test kit"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+zip321 = "zip321.cli:main"
+
+[tool.setuptools]
+packages = ["zip321", "zip321._vendor"]
+
+[tool.setuptools.package-data]
+zip321 = ["vectors/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

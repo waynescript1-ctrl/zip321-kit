@@ -1,0 +1,201 @@
+"""Command line: python -m zip321 {make,parse,address,conformance,adapter}."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from . import conformance
+from .address import decode_address
+from .errors import Zip321Error
+from .qr import qr_svg, qr_terminal
+from .uri import Payment, build, parse, parse_amount
+
+
+def adapter_output(uri: str, network: str | None = None, skip_address_check: bool = False) -> dict:
+    try:
+        req = parse(uri, network=network or None, check_addresses=not skip_address_check)
+    except Zip321Error as exc:
+        return {"ok": False, "error": exc.code, "param": exc.param, "detail": exc.detail}
+    out = req.to_json()
+    for p in out["payments"]:
+        p.pop("address_info", None)
+    return out
+
+
+def _cmd_adapter(args) -> int:
+    uri = sys.stdin.buffer.read().decode("utf-8").strip("\r\n")
+    out = adapter_output(uri, os.environ.get("ZIP321_NETWORK"), os.environ.get("ZIP321_SKIP_ADDRESS_CHECK") == "1")
+    print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
+def _fail(exc: Zip321Error) -> int:
+    print(f"error: {exc.code}" + (f" in '{exc.param}'" if exc.param else ""), file=sys.stderr)
+    print(f"  {exc.explanation}", file=sys.stderr)
+    if exc.detail:
+        print(f"  detail: {exc.detail}", file=sys.stderr)
+    return 1
+
+
+def _cmd_make(args) -> int:
+    try:
+        memo = None
+        if args.memo is not None:
+            memo = args.memo.encode("utf-8")
+        elif args.memo_hex is not None:
+            memo = bytes.fromhex(args.memo_hex)
+        p = Payment(
+            address=args.to,
+            amount_zat=None if args.amount is None else parse_amount(args.amount),
+            memo=memo,
+            label=args.label,
+            message=args.message,
+        )
+        uri = build(p, network=args.network)
+    except Zip321Error as exc:
+        return _fail(exc)
+    print(uri)
+    if args.terminal:
+        print(qr_terminal(uri, args.ecc))
+    svg = qr_svg(uri, args.ecc)
+    if args.svg and args.svg != "-":
+        Path(args.svg).write_text(svg, encoding="utf-8")
+        print(f"QR saved to {args.svg}", file=sys.stderr)
+    elif not args.terminal or args.svg == "-":
+        sys.stdout.write(svg)
+    if memo is not None:
+        print("note: the memo is readable by anyone who sees this link or QR code.", file=sys.stderr)
+    return 0
+
+
+def _cmd_parse(args) -> int:
+    try:
+        req = parse(args.uri, network=args.network, check_addresses=not args.no_address_check)
+    except Zip321Error as exc:
+        if args.json:
+            print(json.dumps({"ok": False, "error": exc.code, "param": exc.param, "detail": exc.detail}))
+            return 1
+        return _fail(exc)
+    if args.json:
+        print(json.dumps(req.to_json(), ensure_ascii=False, indent=2))
+        return 0
+    print(f"valid ZIP 321 request, {len(req.payments)} payment(s)")
+    for p in req.payments:
+        kind = f"{p.info.kind}/{p.info.network}" if p.info else "unchecked"
+        print(f"- payment {p.index}: {p.address} ({kind})")
+        if p.amount_zat is not None:
+            print(f"    amount : {p.amount_zec} ZEC ({p.amount_zat} zatoshi)")
+        if p.asset is not None:
+            print(f"    asset  : {p.asset.value} units of {p.asset.asset_id.hex()[:16]}...")
+        if p.memo is not None:
+            try:
+                shown = repr(p.memo.decode("utf-8"))
+            except UnicodeDecodeError:
+                shown = "0x" + p.memo.hex()
+            print(f"    memo   : {shown} ({len(p.memo)} bytes)")
+        if p.label is not None:
+            print(f"    label  : {p.label!r}")
+        if p.message is not None:
+            print(f"    message: {p.message!r}")
+        for k, v in p.other.items():
+            print(f"    ignored: {k}={v!r}")
+    return 0
+
+
+def _cmd_address(args) -> int:
+    try:
+        info = decode_address(args.address)
+    except Zip321Error as exc:
+        return _fail(exc)
+    print(json.dumps(info.to_json(), indent=2))
+    return 0
+
+
+def _cmd_conformance(args) -> int:
+    doc = conformance.load_vectors(args.vectors)
+    skip = [] if args.include_placeholders else list(conformance.DEFAULT_SKIP)
+    skip += args.skip_tag or []
+    vectors, skipped = conformance.select(doc["vectors"], skip, args.only_tag or (), args.id or ())
+    if args.list:
+        for v in vectors:
+            print(f"{v['id']:40} {'valid  ' if v['valid'] else 'INVALID'} {v['uri'][:90]}")
+        return 0
+    cmd = " ".join(args.command) if args.command else None
+    report = conformance.run(cmd, vectors, jobs=args.jobs, strict_codes=args.strict_codes)
+    report.skipped = skipped
+    if args.json:
+        print(json.dumps(report.to_json(), indent=2, ensure_ascii=False))
+    else:
+        for o in report.failed:
+            print(f"FAIL {o.vector['id']}: {o.reason}")
+            print(f"     uri: {o.vector['uri']}")
+            print(f"     why: {o.vector.get('why', '')}")
+        agree, rated = report.code_stats
+        target = cmd or "built-in zip321 parser"
+        print(f"\n{target}")
+        print(f"passed {report.passed}/{len(report.outcomes)}, failed {len(report.failed)}, skipped {len(skipped)}")
+        if rated:
+            print(f"error codes identical to the vectors: {agree}/{rated} (informational)")
+    return 0 if not report.failed else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+    ap = argparse.ArgumentParser(prog="python -m zip321", description="ZIP 321 payment request toolkit")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    m = sub.add_parser("make", help="build a payment URI and its QR code")
+    m.add_argument("--to", required=True, help="recipient Zcash address")
+    m.add_argument("--amount", help="amount in ZEC, e.g. 0.1")
+    g = m.add_mutually_exclusive_group()
+    g.add_argument("--memo", help="memo text (UTF-8, at most 512 bytes; shielded addresses only)")
+    g.add_argument("--memo-hex", help="memo as hex bytes")
+    m.add_argument("--label", help="name of the recipient")
+    m.add_argument("--message", help="message shown to the payer")
+    m.add_argument("--network", choices=["main", "test", "regtest"], help="reject addresses for other networks")
+    m.add_argument("--svg", help="write the QR as SVG to this file ('-' = stdout, the default)")
+    m.add_argument("--terminal", action="store_true", help="also draw the QR in the terminal")
+    m.add_argument("--ecc", choices=list("LMQH"), default="M", help="QR error correction level")
+    m.set_defaults(func=_cmd_make)
+
+    p = sub.add_parser("parse", help="validate and explain a payment URI")
+    p.add_argument("uri")
+    p.add_argument("--network", choices=["main", "test", "regtest"])
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--no-address-check", action="store_true", help="check URI syntax only")
+    p.set_defaults(func=_cmd_parse)
+
+    a = sub.add_parser("address", help="validate an address and show its kind and receivers")
+    a.add_argument("address")
+    a.set_defaults(func=_cmd_address)
+
+    c = sub.add_parser(
+        "conformance",
+        help="run the conformance vectors against a parser adapter",
+        description="Example: python -m zip321 conformance -- node adapters/node_adapter.js",
+    )
+    c.add_argument("command", nargs="*", help="adapter command (default: the built-in Python parser)")
+    c.add_argument("--vectors", help="vector file (default: bundled)")
+    c.add_argument("--include-placeholders", action="store_true", help="also run vectors with the ZIP's placeholder addresses")
+    c.add_argument("--skip-tag", action="append", help="skip vectors with this tag (repeatable)")
+    c.add_argument("--only-tag", action="append", help="run only vectors with this tag (repeatable)")
+    c.add_argument("--id", action="append", help="run only this vector id (repeatable)")
+    c.add_argument("--strict-codes", action="store_true", help="error codes must match exactly")
+    c.add_argument("--jobs", "-j", type=int, default=8)
+    c.add_argument("--json", action="store_true")
+    c.add_argument("--list", action="store_true", help="list the selected vectors and exit")
+    c.set_defaults(func=_cmd_conformance)
+
+    d = sub.add_parser("adapter", help="read a URI on stdin, print JSON (the conformance adapter protocol)")
+    d.set_defaults(func=_cmd_adapter)
+
+    args = ap.parse_args(argv)
+    return args.func(args)
