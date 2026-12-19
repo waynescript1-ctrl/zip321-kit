@@ -204,7 +204,10 @@
     b.addEventListener("click", () => { $("#check-input").value = uri; check(); });
     return b;
   }));
-  $("#check-input").addEventListener("input", check);
+  const DANGER = "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30";
+  const syncDanger = () => { $("#danger-note").hidden = $("#check-input").value.trim() !== DANGER; };
+  $("#danger").addEventListener("click", () => { $("#check-input").value = DANGER; check(); syncDanger(); });
+  $("#check-input").addEventListener("input", () => { check(); syncDanger(); });
 
   function memoText(m) {
     if (!m.length) return "(0 " + t("bytes") + ")";
