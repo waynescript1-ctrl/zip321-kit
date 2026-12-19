@@ -2,6 +2,7 @@
 
 from .address import AddressInfo, decode_address
 from .errors import CODES, EXPLAIN, Zip321Error
+from .invoice import InvoiceError, InvoiceReport, check_invoice, load_invoice
 from .uri import (
     Asset,
     Payment,
@@ -22,14 +23,18 @@ __all__ = [
     "Asset",
     "CODES",
     "EXPLAIN",
+    "InvoiceError",
+    "InvoiceReport",
     "Payment",
     "PaymentRequest",
     "Zip321Error",
     "build",
+    "check_invoice",
     "decode_address",
     "decode_memo",
     "encode_memo",
     "format_amount",
+    "load_invoice",
     "parse",
     "parse_amount",
     "validate",

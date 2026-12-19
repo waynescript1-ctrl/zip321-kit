@@ -151,5 +151,82 @@
    "ru": "Пользовательский актив можно отправить только на единый адрес с получателем Orchard.",
    "kk": "Арнайы активті тек Orchard алушысы бар бірыңғай мекенжайға жіберуге болады."
   }
+ },
+ "invoice": {
+  "ALL_MATCH": {
+   "en": "The link pays exactly what the invoice lists: {n} payment(s), {total} ZEC in total.",
+   "ru": "Ссылка платит ровно то, что указано в счёте: платежей — {n}, всего {total} ZEC.",
+   "kk": "Сілтеме шотта көрсетілгенді дәл төлейді: төлем саны — {n}, барлығы {total} ZEC."
+  },
+  "MATCH": {
+   "en": "Line {line}: {exp} ZEC to {addr} — matches.",
+   "ru": "Строка {line}: {exp} ZEC на {addr} — совпадает.",
+   "kk": "{line}-жол: {addr} мекенжайына {exp} ZEC — сәйкес."
+  },
+  "AMOUNT_DIFFERS": {
+   "en": "Line {line}: the invoice asks {exp} ZEC to {addr}, the link asks {got} ZEC.",
+   "ru": "Строка {line}: по счёту {exp} ZEC на {addr}, а ссылка просит {got} ZEC.",
+   "kk": "{line}-жол: шот бойынша {addr} мекенжайына {exp} ZEC, ал сілтеме {got} ZEC сұрайды."
+  },
+  "AMOUNT_MISSING": {
+   "en": "Line {line}: the invoice asks {exp} ZEC to {addr}, the link has no amount, so the payer would type it by hand.",
+   "ru": "Строка {line}: по счёту {exp} ZEC на {addr}, а в ссылке суммы нет — плательщик введёт её вручную.",
+   "kk": "{line}-жол: шот бойынша {addr} мекенжайына {exp} ZEC, ал сілтемеде сома жоқ — төлеуші оны қолмен енгізеді."
+  },
+  "ASSET_INSTEAD": {
+   "en": "Line {line}: the invoice asks {exp} ZEC to {addr}, the link asks for a custom asset instead of ZEC.",
+   "ru": "Строка {line}: по счёту {exp} ZEC на {addr}, а ссылка просит другой актив вместо ZEC.",
+   "kk": "{line}-жол: шот бойынша {addr} мекенжайына {exp} ZEC, ал сілтеме ZEC орнына басқа актив сұрайды."
+  },
+  "ADDRESS_DIFFERS": {
+   "en": "Line {line}: the invoice pays {exp_addr}, the link pays {got_addr} instead.",
+   "ru": "Строка {line}: по счёту платёж идёт на {exp_addr}, а ссылка платит на {got_addr}.",
+   "kk": "{line}-жол: шот бойынша төлем {exp_addr} мекенжайына, ал сілтеме {got_addr} мекенжайына төлейді."
+  },
+  "SHARES_RECEIVER": {
+   "en": "Line {line}: the two addresses share a {recv} receiver, but they are not the same address. Anyone can build a Unified Address around someone else's receiver and add their own; the wallet then pays the receiver it prefers (usually Orchard). Only a byte-for-byte equal address counts as the same.",
+   "ru": "Строка {line}: у двух адресов общий получатель {recv}, но это не один и тот же адрес. Любой может собрать единый адрес из чужого получателя и своего; кошелёк заплатит тому получателю, которого предпочитает (обычно Orchard). Одинаковым считается только адрес, совпадающий байт в байт.",
+   "kk": "{line}-жол: екі мекенжайдың ортақ {recv} алушысы бар, бірақ бұл бір мекенжай емес. Кез келген адам біреудің алушысына өзінікін қосып, бірыңғай мекенжай құра алады; әмиян өзі таңдаған алушыға (әдетте Orchard) төлейді. Байтпа-байт бірдей мекенжай ғана бірдей саналады."
+  },
+  "MEMO_DIFFERS": {
+   "en": "Line {line}: the memo to {addr} differs. Invoice: {exp}. Link: {got}.",
+   "ru": "Строка {line}: мемо для {addr} отличается. В счёте: {exp}. В ссылке: {got}.",
+   "kk": "{line}-жол: {addr} үшін мемо өзгеше. Шотта: {exp}. Сілтемеде: {got}."
+  },
+  "LABEL_DIFFERS": {
+   "en": "Line {line}: the recipient name (label) differs. Invoice: {exp}. Link: {got}.",
+   "ru": "Строка {line}: имя получателя (label) отличается. В счёте: {exp}. В ссылке: {got}.",
+   "kk": "{line}-жол: алушының аты (label) өзгеше. Шотта: {exp}. Сілтемеде: {got}."
+  },
+  "NETWORK_DIFFERS": {
+   "en": "The invoice is for {exp}, but the link pays {addr} on {got}.",
+   "ru": "Счёт выставлен в сети {exp}, а ссылка платит на {addr} в сети {got}.",
+   "kk": "Шот {exp} желісінде, ал сілтеме {got} желісіндегі {addr} мекенжайына төлейді."
+  },
+  "EXTRA_RECIPIENT": {
+   "en": "The link adds a recipient that is not on the invoice: {got} ZEC to {addr}.",
+   "ru": "Ссылка добавляет получателя, которого нет в счёте: {got} ZEC на {addr}.",
+   "kk": "Сілтеме шотта жоқ алушыны қосады: {addr} мекенжайына {got} ZEC."
+  },
+  "MISSING_RECIPIENT": {
+   "en": "Line {line}: the invoice asks {exp} ZEC to {addr}, the link does not pay this recipient at all.",
+   "ru": "Строка {line}: по счёту {exp} ZEC на {addr}, а ссылка этому получателю не платит вовсе.",
+   "kk": "{line}-жол: шот бойынша {addr} мекенжайына {exp} ZEC, ал сілтеме бұл алушыға мүлде төлемейді."
+  },
+  "SAME_TOTAL_DIFFERENT_SPLIT": {
+   "en": "The total is the same ({total} ZEC), but who gets what is different. A check of the total alone would let this link through.",
+   "ru": "Итог тот же ({total} ZEC), но кому сколько — другое. Проверка только итоговой суммы пропустила бы эту ссылку.",
+   "kk": "Жалпы сома бірдей ({total} ZEC), бірақ кімге қанша екені басқа. Тек жалпы соманы тексеру бұл сілтемені өткізіп жіберер еді."
+  },
+  "TOTAL_DIFFERS": {
+   "en": "The total differs: the invoice is {exp} ZEC, the link asks {got} ZEC.",
+   "ru": "Итог отличается: по счёту {exp} ZEC, ссылка просит {got} ZEC.",
+   "kk": "Жалпы сома өзгеше: шот бойынша {exp} ZEC, сілтеме {got} ZEC сұрайды."
+  },
+  "LINK_INVALID": {
+   "en": "The link itself is not a valid ZIP 321 request, so there is nothing to compare: {reason}",
+   "ru": "Сама ссылка не является корректным запросом ZIP 321, сравнивать нечего: {reason}",
+   "kk": "Сілтеменің өзі дұрыс ZIP 321 сұрауы емес, салыстыруға ештеңе жоқ: {reason}"
+  }
  }
 }

@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,parse,lint,address,conformance,adapter}."""
+"""Command line: python -m zip321 {make,parse,lint,check-invoice,address,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -116,6 +116,22 @@ def _cmd_lint(args) -> int:
     return 0 if report.ok else 1
 
 
+def _cmd_check_invoice(args) -> int:
+    from .invoice import InvoiceError, check_invoice, format_report
+
+    try:
+        text = sys.stdin.read() if args.invoice == "-" else Path(args.invoice).read_text(encoding="utf-8-sig")
+        report = check_invoice(args.uri, text)
+    except (InvoiceError, OSError) as exc:
+        print(f"invoice error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(report.to_json(args.lang), ensure_ascii=False, indent=2))
+    else:
+        print(format_report(report, args.lang))
+    return 0 if report.ok else 1
+
+
 def _cmd_address(args) -> int:
     try:
         info = decode_address(args.address)
@@ -189,6 +205,17 @@ def main(argv: list[str] | None = None) -> int:
     lt.add_argument("--network", choices=["main", "test", "regtest"])
     lt.add_argument("--json", action="store_true")
     lt.set_defaults(func=_cmd_lint)
+
+    ci = sub.add_parser(
+        "check-invoice",
+        help="compare a payment URI with a trusted invoice (JSON); exit 1 on any difference",
+        description="Exit codes: 0 the link matches the invoice, 1 it differs (or is invalid), 2 the invoice is unusable.",
+    )
+    ci.add_argument("uri")
+    ci.add_argument("--invoice", required=True, help="invoice JSON file ('-' = stdin); see zip321/invoice.py for the format")
+    ci.add_argument("--lang", choices=list(LANGS), default="en")
+    ci.add_argument("--json", action="store_true")
+    ci.set_defaults(func=_cmd_check_invoice)
 
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")
