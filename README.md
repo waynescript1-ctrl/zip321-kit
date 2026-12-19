@@ -130,6 +130,8 @@ requests (`connect-src 'none'`), and a Content-Security-Policy that lists the SH
 Rebuild it from `web/` with `python tools/build_single.py` (`--check` tells whether the committed copy is current; the
 tests run that check and the headless page test on both pages).
 
+**Browser extension "ZIP 321 check"** (Chrome, Manifest V3): marks every `zcash:` link on a web page OK / WARN / BAD with the reasons in kk / ru / en, checks a link from the context menu and compares it with an invoice; no network, no remote code. Load `dist/extension` unpacked: [docs/EXTENSION.md](docs/EXTENSION.md).
+
 - **Link to your video presentation:** will be added with the submission.
 - **Link to your application:** [zip321-kit.pages.dev](https://zip321-kit.pages.dev/), or offline: `web/index.html` or `dist/zip321-kit.html` (double-click).
 
@@ -307,11 +309,11 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **830 tests** and ends with no failures: 830 passed with every optional part present
+  - `pytest` collects **843 tests** and ends with no failures: 843 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 827 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 825 passed, 5 skipped. Without Node.js the JavaScript tests are
-    skipped; without a Chromium-based browser the two page tests; without OpenCV the two QR decode tests
+    (no OpenCV or Pillow): 840 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 837 passed, 6 skipped. Without Node.js the JavaScript tests are
+    skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
   - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
