@@ -15,6 +15,7 @@ our parser and the other parsers from [CONFORMANCE.md](CONFORMANCE.md).
 | mutated vectors: no crash; an accepted mutant has a canonical form; `lint` agrees with `parse` (same verdict, same first error) | 1-3 random insertions, deletions or replacements in any of the 147 vector URIs |
 | every accepted vector has exactly one canonical form | the valid vectors |
 | Python and `web/zip321.js` agree: same verdict, same error code, same offending parameter, same payments | 1 500 mutated vector URIs, sent to Node in one batch |
+| Python and `web/zip321.js` agree on verdicts, payments, text warnings and both privacy guards | 10 000 links, seed 321 (next section) |
 
 In CI each property runs 150 examples (about 5 s in total). For a long run:
 
@@ -47,6 +48,44 @@ Long run after the fixes (`ZIP321_FUZZ_EXAMPLES=20000`, Python 3.13.5, Windows 1
 all 7 properties pass; 20 000 examples each for the five generated properties
 (the valid-vector property ran out of distinct inputs earlier) and 20 000 mutated
 links through Python and JavaScript, in 7 minutes. No further findings.
+
+## Python against JavaScript, 10 000 links (`tools/fuzz_js_python.py`)
+
+The page runs `web/zip321.js`, the command line runs the Python package; a
+payer must get the same answer from both. This run sends 10 000 mutated links
+through each and compares everything they return: verdict, error code,
+offending parameter, payments, text safety warnings (memo, label, message),
+`--shielded-only` and `--require-orchard` issues. 65 % of the links are 1-3
+random edits of the vector URIs; 35 % take a valid vector and add a label,
+message or memo with percent-encoded text: bidi controls, zero-width
+characters, a Cyrillic "с", a byte order mark, an address, invalid UTF-8.
+
+```sh
+python tools/fuzz_js_python.py                  # seed 321, 10 000 links
+python tools/fuzz_js_python.py -n 50000 --seed 7 --json report.json
+```
+
+Result on 2026-12-20 (seed 321, Python 3.13.5, Node.js v20.19.5, Windows 11):
+
+| links | distinct | accepted | rejected | crashes | disagreements |
+|---:|---:|---:|---:|---:|---:|
+| 10 000 | 9 577 | 1 326 | 8 674 | 0 | 0 |
+
+Among the accepted links, 959 carry at least one text warning
+(`TEXT_INVISIBLE_CHAR` 569, `TEXT_EMBEDDED_ADDRESS` 319, `TEXT_BIDI_CONTROL`
+249, `TEXT_MIXED_SCRIPT` 205, `LABEL_TOO_LONG` 57); `--shielded-only` flags 669
+and `--require-orchard` 1 232. The rejected links cover 29 of the 30 error
+codes. Python takes 0.5 s and Node 0.7 s, so `tests/test_fuzz.py` runs the
+full 10 000 on every test run (`ZIP321_FUZZ_LINKS` sets another count).
+
+**Finding, fixed:** the two disagreed on a label or message that starts with
+U+FEFF (`message=%EF%BB%BF...`). `TextDecoder` removes a leading byte order mark
+unless `ignoreBOM` is set, so JavaScript returned `"Shop"` where Python
+returned `"\ufeffShop"`, and the page hid an invisible character from the
+payer. Found by the text safety cross-check while this fuzzer was written;
+with the old decoder the 10 000-link run reports 43 disagreements, all of this
+kind. `web/zip321.js`, `web/invoice.js` and `web/app.js` now keep the mark;
+regression test `test_js_keeps_a_leading_byte_order_mark_like_python`.
 
 ## Differential runs against other parsers (`tools/fuzz_differential.py`)
 

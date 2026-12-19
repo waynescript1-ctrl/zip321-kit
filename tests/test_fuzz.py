@@ -221,3 +221,18 @@ process.stdout.write(JSON.stringify(us.map(u => {
             got = {"ok": j["ok"], "payments": [{k: v for k, v in pay.items() if k != "address_info"} for pay in j["payments"]]}
             assert got == want, uri
     assert accepted > 20  # some mutations must still be valid links
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js not installed")
+def test_ten_thousand_links_python_and_javascript_agree():
+    """tools/fuzz_js_python.py: seed 321, 10 000 links (about 2 s); ZIP321_FUZZ_LINKS sets another count."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    from fuzz_js_python import run
+
+    rep = run(int(os.environ.get("ZIP321_FUZZ_LINKS", "10000")), 321, NODE)
+    assert rep["crashes"] == [] and rep["disagreements"] == []
+    assert rep["accepted"] > rep["links"] // 20  # enough accepted links to compare payments and warnings
+    assert set(rep["text_warnings"]) == {"TEXT_BIDI_CONTROL", "TEXT_INVISIBLE_CHAR", "TEXT_MIXED_SCRIPT", "TEXT_EMBEDDED_ADDRESS", "LABEL_TOO_LONG"}
+    assert rep["require_orchard_flagged"] > 0 and rep["shielded_only_flagged"] > 0
