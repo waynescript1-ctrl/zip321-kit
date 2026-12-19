@@ -171,8 +171,9 @@ a payment link generator.
   Python API:
   ```python
   from zip321 import Payment, build, parse, Zip321Error
-  uri = build(Payment("zs1...", amount_zat=10_000_000, memo="Order 42"))
-  req = parse(uri, network="main")          # raises Zip321Error(code, detail, param)
+  uri = build(Payment("ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+                   amount_zat=10_000_000, memo="Order 42"))
+  req = parse(uri, network="test")          # raises Zip321Error(code, detail, param)
   ```
   **Testing your own wallet parser.** Write an adapter that reads one URI from
   stdin and prints one JSON line: `{"ok": false, "error": "ANY"}` or
@@ -191,8 +192,10 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `523 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome and Edge
-    present). Without Node.js the 7 JavaScript tests are skipped; without a
+  - `522 passed, 1 skipped` (Python 3.13.5, Windows 11, Node 20.19, with Chrome and
+    Edge present; the one skip is the OpenCV QR-decode test, `pip install opencv-python`
+    to run it). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
+    skipped there without a browser). Without Node.js the 7 JavaScript tests are skipped; without a
     Chromium-based browser the page test is skipped; without OpenCV the QR
     decode test is skipped.
   - What the tests cover: Bech32/Bech32m (BIP 173/350 strings), Base58Check,
