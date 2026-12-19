@@ -37,7 +37,7 @@ a payment link generator.
 | A payment link generator | `web/index.html` (offline page, kk/ru/en: links, QR, SVG) and `python -m zip321 make` |
 | It works | `python -m pytest -q` (see §6), 147 conformance vectors, CI on every push (`.github/workflows/tests.yml`) |
 | Real use of Zcash | ZIP 321, 316, 320, 173, 227 implemented from the specs and checked against the official zcash-test-vectors; an error in ZIP 321's own example, fix proposed upstream (open): [zcash/zips#1604](https://github.com/zcash/zips/pull/1604) |
-| A tool other developers can use | the vector suite and adapter protocol (`python -m zip321 conformance -- <adapter>`); [docs/CONFORMANCE.md](docs/CONFORMANCE.md): the vectors run against the `zip321` Rust crate, Unstoppable Wallet's parser and two npm packages, with every mismatch |
+| A tool other developers can use | the vector suite and adapter protocol (`python -m zip321 conformance -- <adapter>`); [docs/CONFORMANCE.md](docs/CONFORMANCE.md): the vectors run against the `zip321` Rust crate, Unstoppable Wallet's parser and two npm packages, with every mismatch sorted into "breaks a MUST of ZIP 321", "misses a SHOULD" and "our stricter reading" |
 | Errors people can understand | `python -m zip321 lint <uri> --lang en\|ru\|kk`: every problem in a link, with the ZIP 321 section and the rule it breaks; the same texts on the web page |
 | Privacy and security | offline, `connect-src 'none'`, nothing stored; memo visibility explained; strict parsing (`req-`, memos, amounts) and property-based fuzzing: [docs/FUZZING.md](docs/FUZZING.md) |
 | Code and documentation | this README, `docs/`, tests for every module, honest limits in §7 |
