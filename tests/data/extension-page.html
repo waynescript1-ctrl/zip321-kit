@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZIP 321 check: test page</title>
+</head>
+<body>
+<!-- Test page for tools/extension_check.js. data-expect is the badge the extension must show, data-code a finding it must explain. Mainnet addresses made with zip321.address encoders. -->
+<h1>Shop</h1>
+<ul>
+  <li><a id="good" data-expect="ok" data-code="" href="zcash:zs19q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z9ger5sj22fdxy6nj02pg4yqp0h83?amount=1.5&label=Coffee%20shop">Pay 1.5 ZEC</a></li>
+  <li><a id="good-t" data-expect="ok" data-code="" href="zcash:t1Hxw6JqWMnhDK5jRCieg5bFHM2qt7UtQvu?amount=0.25">Donate 0.25 ZEC</a></li>
+  <li><a id="pct-amount" data-expect="bad" data-code="PERCENT_NOT_ALLOWED" href="zcash:zs19q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z9ger5sj22fdxy6nj02pg4yqp0h83?amount=1%2E5">Pay 1.5 ZEC</a></li>
+  <li><a id="shift" data-expect="bad" data-code="AMOUNT_TEXT_SHIFT" href="zcash:zs19q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z9ger5sj22fdxy6nj02pg4yqp0h83?amount=15">Pay 1.5 ZEC</a></li>
+  <li><a id="mixed" data-expect="warn" data-code="TEXT_MIXED_SCRIPT" href="zcash:zs19q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z9ger5sj22fdxy6nj02pg4yqp0h83?amount=1&label=C%D0%BEffee%20shop">Coffee shop</a></li>
+  <li><a id="invisible" data-expect="warn" data-code="TEXT_INVISIBLE_CHAR" href="zcash:zs19q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z9ger5sj22fdxy6nj02pg4yqp0h83?amount=1&label=Coffee%E2%80%8Bshop">Coffee shop</a></li>
+  <li><a id="memo-addr" data-expect="warn" data-code="TEXT_EMBEDDED_ADDRESS" href="zcash:zs19q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z9ger5sj22fdxy6nj02pg4yqp0h83?amount=1&memo=UmVmdW5kPyBTZW5kIHRvIHQxSHh3NkpxV01uaERLNWpSQ2llZzViRkhNMnF0N1V0UXZ1IGluc3RlYWQ">Pay with memo</a></li>
+  <li><a id="testnet" data-expect="bad" data-code="NETWORK_MISMATCH" href="zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1">Pay 1 ZEC</a></li>
+  <li><a id="multi" data-expect="warn" data-code="MULTIPLE_RECIPIENTS" href="zcash:?address=zs19q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z9ger5sj22fdxy6nj02pg4yqp0h83&amount=1&address.1=t1Hxw6JqWMnhDK5jRCieg5bFHM2qt7UtQvu&amount.1=2">Pay the order</a></li>
+  <li><a id="checksum" data-expect="bad" data-code="INVALID_ADDRESS" href="zcash:t1Hxw6JqWMnhDK5jRCieg5bFHM2qt7UtQvv?amount=1">Pay 1 ZEC</a></li>
+  <li><a id="web" href="https://example.invalid/pay">Not a zcash link</a></li>
+</ul>
+</body>
+</html>

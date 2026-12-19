@@ -391,11 +391,11 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **887 tests** and ends with no failures: 887 passed with every optional part present
+  - `pytest` collects **900 tests** and ends with no failures: 900 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 884 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 882 passed, 5 skipped. Without Node.js the JavaScript tests are
-    skipped; without a Chromium-based browser the two page tests; without OpenCV the two QR decode tests
+    (no OpenCV or Pillow): 897 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 894 passed, 6 skipped. Without Node.js the JavaScript tests are
+    skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
   - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
