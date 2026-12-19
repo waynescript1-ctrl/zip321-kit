@@ -29,3 +29,12 @@ def test_workflow_is_valid_yaml_with_push_trigger_and_python_matrix():
     runs = [s.get("run", "") for s in job["steps"]]
     assert any("pip install -e \".[test]\"" in r for r in runs)
     assert any(r.strip() == "python -m pytest -q" for r in runs)
+
+
+def test_workflow_runs_on_linux_and_macos():
+    yaml = pytest.importorskip("yaml")
+    job = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["test"]
+    matrix = job["strategy"]["matrix"]
+    oses = set(matrix["os"]) | {i["os"] for i in matrix.get("include", [])}
+    assert {"ubuntu-latest", "macos-latest"} <= oses
+    assert job["runs-on"] == "${{ matrix.os }}"
