@@ -1,0 +1,411 @@
+{
+ "name": "zip321-kit invoice comparison vectors",
+ "format": 1,
+ "about": "uri: the payment link; invoice: the trusted invoice; expect: finding codes in order (python -m zip321 check-invoice --json lists them the same way).",
+ "vectors": [
+  {
+   "id": "match-single",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "ALL_MATCH",
+    "MATCH"
+   ],
+   "ok": true,
+   "why": "One payment, same address and amount."
+  },
+  {
+   "id": "match-multi-reordered",
+   "uri": "zcash:?address.1=tmASEZrd5JevqDoq4S6zxoetJ76ovMJLvme&amount.1=0.25&address.2=utest1nj700jw4dzv4ahjwh3cqf8d3zxu9ktyp6dz5lltl6ynnlwwjdqrscey5vu06n9x95mgurhthxlm8ju983zk09cpquc6gs7zmez56rqkcvs6jmalt98srfjsr8gzjvchu4967ufp7q26t9q2aj4ennu9346gz5caela5vrat8dq4wflp4&amount.2=1.5",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "utest1nj700jw4dzv4ahjwh3cqf8d3zxu9ktyp6dz5lltl6ynnlwwjdqrscey5vu06n9x95mgurhthxlm8ju983zk09cpquc6gs7zmez56rqkcvs6jmalt98srfjsr8gzjvchu4967ufp7q26t9q2aj4ennu9346gz5caela5vrat8dq4wflp4",
+      "amount": "1.5"
+     },
+     {
+      "address": "tmASEZrd5JevqDoq4S6zxoetJ76ovMJLvme",
+      "amount": "0.25"
+     }
+    ]
+   },
+   "expect": [
+    "ALL_MATCH",
+    "MATCH",
+    "MATCH"
+   ],
+   "ok": true,
+   "why": "The link lists the recipients in another order; order does not matter."
+  },
+  {
+   "id": "match-uppercase-qr",
+   "uri": "zcash:ZTESTSAPLING10YY2EX5DCQKCLHC7Z7YRNJQ2Z6FEYJAD56PTWLFGMY77DMAQQRL9GYHPRDX59QGMSNYFSKA2KEZ?amount=0.5",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount": "0.5"
+     }
+    ]
+   },
+   "expect": [
+    "ALL_MATCH",
+    "MATCH"
+   ],
+   "ok": true,
+   "why": "QR codes use the upper-case form of a Bech32 address; it decodes to the same bytes, so it is the same address."
+  },
+  {
+   "id": "match-memo-label",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.1&memo=T3JkZXIgNDI&label=Coffee%20%26%20cake",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount": "0.1",
+      "memo": "Order 42",
+      "label": "Coffee & cake"
+     }
+    ]
+   },
+   "expect": [
+    "ALL_MATCH",
+    "MATCH"
+   ],
+   "ok": true,
+   "why": "Memo compared as bytes after base64url decoding, label after percent-decoding."
+  },
+  {
+   "id": "extra-recipient-same-total",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=0.9&address.1=tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk&amount.1=0.1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_DIFFERS",
+    "EXTRA_RECIPIENT",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "A swapped QR keeps the 1 ZEC total but sends 0.1 ZEC to a recipient who is not on the invoice."
+  },
+  {
+   "id": "amount-moved-between-recipients",
+   "uri": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=2&address.1=tmASEZrd5JevqDoq4S6zxoetJ76ovMJLvme&amount.1=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     },
+     {
+      "address": "tmASEZrd5JevqDoq4S6zxoetJ76ovMJLvme",
+      "amount": "2"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_DIFFERS",
+    "AMOUNT_DIFFERS",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "Same recipients, same total, but 1 ZEC moved from one recipient to the other."
+  },
+  {
+   "id": "address-swapped-same-amount",
+   "uri": "zcash:tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk?amount=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "ADDRESS_DIFFERS",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "The classic swap: same amount, another address."
+  },
+  {
+   "id": "missing-recipient",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     },
+     {
+      "address": "tmASEZrd5JevqDoq4S6zxoetJ76ovMJLvme",
+      "amount": "0.2"
+     }
+    ]
+   },
+   "expect": [
+    "MATCH",
+    "MISSING_RECIPIENT",
+    "TOTAL_DIFFERS"
+   ],
+   "ok": false,
+   "why": "The link drops one invoice line."
+  },
+  {
+   "id": "amount-differs",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=10",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_DIFFERS",
+    "TOTAL_DIFFERS"
+   ],
+   "ok": false,
+   "why": "Same address, ten times the amount."
+  },
+  {
+   "id": "amount-missing-in-link",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_MISSING"
+   ],
+   "ok": false,
+   "why": "The link has no amount, so the payer would type it; no total can be compared."
+  },
+  {
+   "id": "memo-differs",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.1&memo=T3JkZXIgNDM",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount": "0.1",
+      "memo": "Order 42"
+     }
+    ]
+   },
+   "expect": [
+    "MEMO_DIFFERS"
+   ],
+   "ok": false,
+   "why": "Money goes to the right place, but the order reference is wrong."
+  },
+  {
+   "id": "memo-missing-in-link",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount": "0.1",
+      "memo": "Order 42"
+     }
+    ]
+   },
+   "expect": [
+    "MEMO_DIFFERS"
+   ],
+   "ok": false,
+   "why": "The invoice asks for a memo, the link has none."
+  },
+  {
+   "id": "label-differs",
+   "uri": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.1&label=Coffee%20shop%20(new%20address)",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount": "0.1",
+      "label": "Coffee shop"
+     }
+    ]
+   },
+   "expect": [
+    "LABEL_DIFFERS"
+   ],
+   "ok": false,
+   "why": "The label is what the payer sees; a different label is reported."
+  },
+  {
+   "id": "percent-trap-amount",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "LINK_INVALID"
+   ],
+   "ok": false,
+   "why": "amount=1%30 reads as 1 to a person and as 10 to a parser that decodes % first; the strict parser refuses the link."
+  },
+  {
+   "id": "duplicate-amount",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1&amount=10",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "LINK_INVALID"
+   ],
+   "ok": false,
+   "why": "Two amounts for one payment: which one would the wallet use? The link is refused."
+  },
+  {
+   "id": "network-differs",
+   "uri": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "NETWORK_DIFFERS",
+    "ADDRESS_DIFFERS",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "The invoice is on testnet, the link pays a mainnet address."
+  },
+  {
+   "id": "ua-vs-own-sapling-receiver",
+   "uri": "zcash:ztestsapling1rgjwzrdrvl7t769r7mmfgfr803mqv7j3mfnd0xc8vd0czrzmrwsakzr6ep0a6zhrsmk32te3myu?amount=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "utest1nj700jw4dzv4ahjwh3cqf8d3zxu9ktyp6dz5lltl6ynnlwwjdqrscey5vu06n9x95mgurhthxlm8ju983zk09cpquc6gs7zmez56rqkcvs6jmalt98srfjsr8gzjvchu4967ufp7q26t9q2aj4ennu9346gz5caela5vrat8dq4wflp4",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "ADDRESS_DIFFERS",
+    "SHARES_RECEIVER",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "The link pays the Sapling receiver taken out of the invoiced Unified Address. Probably the same person, but not the address on the invoice, so it is reported."
+  },
+  {
+   "id": "ua-with-attacker-orchard",
+   "uri": "zcash:utest16qthv653jvfv6m2jdr83976pdyy2k4ff9d50wktx0s8lhg55ymrx6fwsgmja58adfcvqsy2492kzp996raxf72sqkk5v4sv3w2n4ql0kj7greyfkuyvz6ar7dk6mzxfn7ru57jg5wv3zuqhckcmrwculyhmgexsm4j8ptyy4cvjxmkd4?amount=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "utest1nj700jw4dzv4ahjwh3cqf8d3zxu9ktyp6dz5lltl6ynnlwwjdqrscey5vu06n9x95mgurhthxlm8ju983zk09cpquc6gs7zmez56rqkcvs6jmalt98srfjsr8gzjvchu4967ufp7q26t9q2aj4ennu9346gz5caela5vrat8dq4wflp4",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "ADDRESS_DIFFERS",
+    "SHARES_RECEIVER",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "A Unified Address built from the merchant's Sapling receiver and an attacker's Orchard receiver. A wallet that prefers Orchard pays the attacker; treating 'shares a receiver' as 'same address' would let it through."
+  },
+  {
+   "id": "tex-vs-transparent",
+   "uri": "zcash:textest1x56u6905yzdx32fdrhx4n62f6mr9dlye77rhed?amount=1",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "ADDRESS_DIFFERS",
+    "SHARES_RECEIVER",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "The TEX form of the same key hash: same key, but a TEX address must be paid from transparent funds only (ZIP 320)."
+  },
+  {
+   "id": "invoice-twice-link-merged",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=2",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     },
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "1"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_DIFFERS",
+    "MISSING_RECIPIENT",
+    "SAME_TOTAL_DIFFERENT_SPLIT"
+   ],
+   "ok": false,
+   "why": "Two invoice lines to one address, the link merges them into one payment."
+  }
+ ]
+}
