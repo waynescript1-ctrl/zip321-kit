@@ -68,5 +68,7 @@ shows the transaction exactly as LIVE_PAYMENT.md records it:
     Memo: Memo::Text("zip321-kit live test 2026-12-19: this link was built by python -m zip321 make")
 ```
 
+The same transaction on a block explorer: [`9f76e7ed…3817`](https://testnet.cipherscan.app/tx/9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817).
+
 Same address as the `zip321 make --to` link, same 0.001 amount, same block,
 same 77-byte memo.

@@ -23,3 +23,19 @@ def test_the_paid_link_asks_for_what_the_transaction_carried():
     assert p.amount_zat == REC["amount_zat"] == 200000
     assert p.memo.decode() == REC["make"]["memo"]
     assert len(REC["txid"]) == 64 and REC["block"] == 4763020
+
+
+def test_every_txid_in_the_docs_links_to_a_block_explorer():
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    full = {"37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019",
+            "9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817"}
+    for name in ("README.md", "docs/LIVE_PAYMENT.md", "docs/DEVTOOL.md"):
+        text = (root / name).read_text(encoding="utf-8")
+        for short in re.findall(r"`([0-9a-f]{8})…([0-9a-f]{4})`", text):
+            txid = next(t for t in full if t.startswith(short[0]) and t.endswith(short[1]))
+            assert f"`{short[0]}…{short[1]}`](https://testnet.cipherscan.app/tx/{txid})" in text, (name, short)
+        for txid in full:
+            if txid in text:
+                assert f"https://testnet.cipherscan.app/tx/{txid}" in text, (name, txid)

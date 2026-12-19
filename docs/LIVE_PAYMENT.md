@@ -10,7 +10,7 @@ and the memo arrived byte for byte in the receiving wallet.
 
 | | |
 |---|---|
-| Transaction id | `9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817` |
+| Transaction id | [`9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817`](https://testnet.cipherscan.app/tx/9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817) |
 | Block height | **4762687** (Zcash testnet) |
 | Amount | 0.001 TAZ |
 | Pool | `ironwood` on both sides (payments to Orchard receivers land there on today's testnet) |
@@ -63,7 +63,7 @@ paid. The full path of that donation, from link to sealed report, is in
 
 | | |
 |---|---|
-| Transaction id | [`37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`](https://testnet.zcashexplorer.app/transactions/37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019) |
+| Transaction id | [`37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019`](https://testnet.cipherscan.app/tx/37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019) |
 | Block height | **4763020** (Zcash testnet) |
 | Amount | 0.002 TAZ |
 | Memo | `AQ1\|auyl-mektep\|115X5DVS\|path live: one donation` |
