@@ -19,7 +19,7 @@
   const NETWORKS = ["main", "test", "regtest"];
   const NETWORK_NAMES = { main: "mainnet", test: "testnet", regtest: "regtest" };
   const OK_CODES = ["ALL_MATCH", "MATCH"];
-  const NOTE_CODES = ["SHARES_RECEIVER"];
+  const NOTE_CODES = ["SHARES_RECEIVER", "AMOUNT_DECIMAL_SHIFT"];
   const MONEY_CODES = ["ADDRESS_DIFFERS", "AMOUNT_DIFFERS", "AMOUNT_MISSING", "ASSET_INSTEAD", "MISSING_RECIPIENT", "EXTRA_RECIPIENT", "NETWORK_DIFFERS"];
   const TC_NAMES = { 0: "p2pkh", 1: "p2sh", 2: "sapling", 3: "orchard" };
   const NONE = "—";
@@ -119,6 +119,17 @@
   }
 
   // ------------------------------------------------------------ comparison
+  // [factor, "more"|"less"] when `got` is `expected` with the decimal point moved (0.012 for 0.0012), else null
+  function decimalShift(expected, got) {
+    if (expected <= 0n || got <= 0n || expected === got) return null;
+    const big = expected > got ? expected : got, small = expected > got ? got : expected;
+    if (big % small !== 0n) return null;
+    let q = big / small;
+    const factor = q;
+    while (q % 10n === 0n) q /= 10n;
+    if (q !== 1n) return null;
+    return [factor, got > expected ? "more" : "less"];
+  }
   const amt = (z) => (z === null ? NONE : Z.formatAmount(z));
   const eqBytes = (a, b) => (a === null || b === null ? a === b : a.length === b.length && a.every((x, i) => x === b[i]));
   function F(code, line, payment, values) { return { code, ok: OK_CODES.includes(code), line: line === undefined ? null : line, payment: payment === undefined ? null : payment, values: values || {} }; }
@@ -169,7 +180,11 @@
         const v = { addr: ln.address, exp: amt(ln.amountZat) };
         if (p.asset !== null) findings.push(F("ASSET_INSTEAD", ln.line, pos, v));
         else if (p.amountZat === null) findings.push(F("AMOUNT_MISSING", ln.line, pos, v));
-        else findings.push(F("AMOUNT_DIFFERS", ln.line, pos, Object.assign(v, { got: amt(p.amountZat) })));
+        else {
+          findings.push(F("AMOUNT_DIFFERS", ln.line, pos, Object.assign({}, v, { got: amt(p.amountZat) })));
+          const shift = decimalShift(ln.amountZat, p.amountZat);
+          if (shift) findings.push(F("AMOUNT_DECIMAL_SHIFT", ln.line, pos, { exp: v.exp, got: amt(p.amountZat), factor: shift[0].toString(), dir: shift[1] }));
+        }
       }
       if (ln.memoGiven && !eqBytes(p.memo, ln.memo)) findings.push(F("MEMO_DIFFERS", ln.line, pos, { addr: ln.address, exp: memoText(ln.memo), got: memoText(p.memo) }));
       if (ln.label !== null && p.label !== ln.label) findings.push(F("LABEL_DIFFERS", ln.line, pos, { exp: JSON.stringify(ln.label), got: p.label === null ? NONE : JSON.stringify(p.label) }));
@@ -200,7 +215,7 @@
   const short = (a) => (a.length <= 22 ? a : a.slice(0, 12) + "…" + a.slice(-6));
   /** Fill a message template. `messages` is Zip321I18N.INVOICE, `errors` is Zip321I18N.ERRORS. */
   function render(f, lang, messages, errors) {
-    const tr = messages[f.code];
+    const tr = f.code === "AMOUNT_DECIMAL_SHIFT" && f.values.dir === "less" ? messages[f.code + "_LESS"] : messages[f.code];
     let text = tr[lang] || tr.en;
     const vals = Object.assign({}, f.values);
     if (f.line !== null) vals.line = String(f.line);
@@ -211,5 +226,5 @@
     return text;
   }
 
-  return { checkInvoice, loadInvoice, render, addressIdentity, sharedReceivers, InvoiceError, NOTE_CODES };
+  return { checkInvoice, loadInvoice, render, decimalShift, addressIdentity, sharedReceivers, InvoiceError, NOTE_CODES };
 });

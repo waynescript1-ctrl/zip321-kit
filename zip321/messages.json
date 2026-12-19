@@ -168,6 +168,16 @@
    "ru": "Строка {line}: по счёту {exp} ZEC на {addr}, а ссылка просит {got} ZEC.",
    "kk": "{line}-жол: шот бойынша {addr} мекенжайына {exp} ZEC, ал сілтеме {got} ZEC сұрайды."
   },
+  "AMOUNT_DECIMAL_SHIFT": {
+   "en": "Line {line}: looks like a misplaced decimal point: {got} ZEC instead of {exp} ZEC, {factor}× more. Count the zeros before paying.",
+   "ru": "Строка {line}: похоже, запятая не на месте: {got} ZEC вместо {exp} ZEC — в {factor} раз больше. Пересчитайте нули перед оплатой.",
+   "kk": "{line}-жол: үтір орнында емес сияқты: {exp} ZEC орнына {got} ZEC — {factor} есе көп. Төлемес бұрын нөлдерді санаңыз."
+  },
+  "AMOUNT_DECIMAL_SHIFT_LESS": {
+   "en": "Line {line}: looks like a misplaced decimal point: {got} ZEC instead of {exp} ZEC, {factor}× less. Count the zeros before paying.",
+   "ru": "Строка {line}: похоже, запятая не на месте: {got} ZEC вместо {exp} ZEC — в {factor} раз меньше. Пересчитайте нули перед оплатой.",
+   "kk": "{line}-жол: үтір орнында емес сияқты: {exp} ZEC орнына {got} ZEC — {factor} есе аз. Төлемес бұрын нөлдерді санаңыз."
+  },
   "AMOUNT_MISSING": {
    "en": "Line {line}: the invoice asks {exp} ZEC to {addr}, the link has no amount, so the payer would type it by hand.",
    "ru": "Строка {line}: по счёту {exp} ZEC на {addr}, а в ссылке суммы нет — плательщик введёт её вручную.",

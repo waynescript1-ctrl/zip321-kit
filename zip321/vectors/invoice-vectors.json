@@ -187,10 +187,70 @@
    },
    "expect": [
     "AMOUNT_DIFFERS",
+    "AMOUNT_DECIMAL_SHIFT",
     "TOTAL_DIFFERS"
    ],
    "ok": false,
    "why": "Same address, ten times the amount."
+  },
+  {
+   "id": "missing-zero",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.012",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "0.0012"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_DIFFERS",
+    "AMOUNT_DECIMAL_SHIFT",
+    "TOTAL_DIFFERS"
+   ],
+   "ok": false,
+   "why": "A zero dropped after the decimal point: 0.012 instead of 0.0012 asks ten times more. Reported as a misplaced decimal point."
+  },
+  {
+   "id": "extra-zero",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.00012",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "0.12"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_DIFFERS",
+    "AMOUNT_DECIMAL_SHIFT",
+    "TOTAL_DIFFERS"
+   ],
+   "ok": false,
+   "why": "Extra zeros after the decimal point: 0.00012 instead of 0.12 asks a thousand times less."
+  },
+  {
+   "id": "amount-differs-not-a-shift",
+   "uri": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.0024",
+   "invoice": {
+    "network": "test",
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount": "0.0012"
+     }
+    ]
+   },
+   "expect": [
+    "AMOUNT_DIFFERS",
+    "TOTAL_DIFFERS"
+   ],
+   "ok": false,
+   "why": "Twice the amount is a plain difference, not a misplaced decimal point."
   },
   {
    "id": "amount-missing-in-link",

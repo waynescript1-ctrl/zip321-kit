@@ -51,7 +51,8 @@ from .uri import Payment, format_amount, parse, parse_amount
 NETWORKS = ("main", "test", "regtest")
 NETWORK_NAMES = {"main": "mainnet", "test": "testnet", "regtest": "regtest"}
 OK_CODES = frozenset({"ALL_MATCH", "MATCH"})
-NOTE_CODES = frozenset({"SHARES_RECEIVER"})
+# notes explain the finding right before them; they never appear alone
+NOTE_CODES = frozenset({"SHARES_RECEIVER", "AMOUNT_DECIMAL_SHIFT"})
 # differences in who is paid how much (as opposed to memo or label)
 MONEY_CODES = frozenset(
     {"ADDRESS_DIFFERS", "AMOUNT_DIFFERS", "AMOUNT_MISSING", "ASSET_INSTEAD", "MISSING_RECIPIENT", "EXTRA_RECIPIENT", "NETWORK_DIFFERS"}
@@ -273,7 +274,8 @@ def invoice_messages() -> dict[str, dict[str, str]]:
 
 
 def render(code: str, values: dict[str, str], lang: str = "en") -> str:
-    tr = invoice_messages()[code]
+    msgs = invoice_messages()
+    tr = msgs[code + "_LESS"] if code == "AMOUNT_DECIMAL_SHIFT" and values.get("dir") == "less" else msgs[code]
     text = tr.get(lang) or tr["en"]
     vals = dict(values)
     for k in ("addr", "exp_addr", "got_addr"):
@@ -293,6 +295,26 @@ def render(code: str, values: dict[str, str], lang: str = "en") -> str:
 
 def _amt(zat: int | None) -> str:
     return NONE if zat is None else format_amount(zat)
+
+
+def decimal_shift(expected: int, got: int) -> tuple[int, str] | None:
+    """(factor, "more"|"less") when ``got`` is ``expected`` with the decimal point moved, e.g. 0.012 for 0.0012.
+
+    The factor is a power of ten of at least 10. Equal or zero amounts and any
+    other ratio give ``None``.
+    """
+    if expected <= 0 or got <= 0 or expected == got:
+        return None
+    big, small = max(expected, got), min(expected, got)
+    if big % small:
+        return None
+    q = big // small
+    factor = q
+    while q % 10 == 0:
+        q //= 10
+    if q != 1:
+        return None
+    return factor, ("more" if got > expected else "less")
 
 
 def check_invoice(uri: str, invoice) -> InvoiceReport:
@@ -361,6 +383,11 @@ def check_invoice(uri: str, invoice) -> InvoiceReport:
                 findings.append(Finding("AMOUNT_MISSING", ln.line, pos, v))
             else:
                 findings.append(Finding("AMOUNT_DIFFERS", ln.line, pos, {**v, "got": _amt(p.amount_zat)}))
+                shift = decimal_shift(ln.amount_zat, p.amount_zat)
+                if shift:
+                    findings.append(
+                        Finding("AMOUNT_DECIMAL_SHIFT", ln.line, pos, {"exp": v["exp"], "got": _amt(p.amount_zat), "factor": str(shift[0]), "dir": shift[1]})
+                    )
         if ln.memo_given and p.memo != ln.memo:
             findings.append(Finding("MEMO_DIFFERS", ln.line, pos, {"addr": ln.address, "exp": _memo_text(ln.memo), "got": _memo_text(p.memo)}))
         if ln.label is not None and p.label != ln.label:
