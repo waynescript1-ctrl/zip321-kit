@@ -13,7 +13,8 @@ const page = "file:///" + path.resolve(__dirname, "..", "web", "index.html").rep
 const port = 9300 + Math.floor(Math.random() * 500);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "zip321-browser-"));
 const proc = spawn(exe, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1200,1500", "about:blank"], { stdio: "ignore" });
+  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1200,1500",
+  ...(process.env.CI ? ["--no-sandbox"] : []), "about:blank"], { stdio: "ignore" });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws, id = 0;

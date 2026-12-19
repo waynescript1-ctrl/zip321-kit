@@ -1,0 +1,133 @@
+"""Cross-checks between the Python library and the JavaScript used by the web page (needs Node.js)."""
+
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from zip321 import CODES, Payment, build, parse
+from zip321.conformance import load_vectors
+from zip321.qr import qr_matrix
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+NODE = shutil.which("node")
+pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js not installed")
+
+
+def node(script: str, payload) -> object:
+    r = subprocess.run([NODE, "-e", script], input=json.dumps(payload).encode(), capture_output=True, cwd=ROOT, timeout=300)
+    assert r.returncode == 0, r.stderr.decode()
+    return json.loads(r.stdout)
+
+
+RUN_VECTORS = r"""
+const Z = require('./web/zip321.js');
+const vs = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const out = vs.map(v => {
+  const ph = (v.tags || []).includes('placeholder-address');
+  try { return Z.toJSON(Z.parse(v.uri, { network: v.network || null, checkAddresses: !ph })); }
+  catch (e) { if (!(e instanceof Z.Zip321Error)) throw e; return { ok: false, error: e.code, param: e.param }; }
+});
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def test_js_parser_passes_every_vector_with_same_codes():
+    from zip321.conformance import compare
+
+    vectors = load_vectors()["vectors"]
+    results = node(RUN_VECTORS, vectors)
+    failures = [(v["id"], r) for v, r in zip(vectors, results) if not compare(v, r, strict_codes=True).passed]
+    assert not failures
+
+
+def test_js_and_python_agree_on_error_params():
+    from zip321.cli import adapter_output
+    from zip321.conformance import vector_env
+
+    vectors = [v for v in load_vectors()["vectors"] if not v["valid"]]
+    results = node(RUN_VECTORS, vectors)
+    for v, r in zip(vectors, results):
+        env = vector_env(v)
+        py = adapter_output(v["uri"], env.get("ZIP321_NETWORK"), env.get("ZIP321_SKIP_ADDRESS_CHECK") == "1")
+        assert (r["error"], r["param"]) == (py["error"], py["param"]), v["id"]
+
+
+def test_js_builder_matches_python_builder():
+    rng = random.Random(7)
+    addrs = ["ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez"]
+    cases = []
+    for _ in range(60):
+        n = rng.randint(1, 3)
+        ps = []
+        for _ in range(n):
+            text = "".join(rng.choice("ab Z9&=?#%+é😀/") for _ in range(rng.randint(0, 12)))
+            ps.append({"address": addrs[0], "amountZat": str(rng.randint(0, 21 * 10**14)), "memo": text, "label": text[::-1], "message": text})
+        cases.append(ps)
+    js = node("const Z=require('./web/zip321.js');const c=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "process.stdout.write(JSON.stringify(c.map(ps=>Z.build(ps))))", cases)
+    for ps, uri in zip(cases, js):
+        py = build([Payment(p["address"], int(p["amountZat"]), p["memo"], p["label"], p["message"]) for p in ps])
+        assert uri == py
+        assert len(parse(uri).payments) == len(ps)
+
+
+def test_js_qr_matrix_equals_python():
+    texts = ["zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1",
+             "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.1&memo=" + "QQ" * 200,
+             "zcash:?address=x&label=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82"]
+    script = r"""
+const vm = require('vm'); const fs = require('fs');
+const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync('web/qrcodegen.js', 'utf8') + ';this.q=qrcodegen;', ctx);
+const texts = JSON.parse(fs.readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(texts.map(t => { const qr = ctx.q.QrCode.encodeText(t, ctx.q.QrCode.Ecc.MEDIUM);
+  const m = []; for (let y = 0; y < qr.size; y++) { const r = []; for (let x = 0; x < qr.size; x++) r.push(qr.getModule(x, y)); m.push(r); } return m; })));
+"""
+    for text, m in zip(texts, node(script, texts)):
+        assert m == qr_matrix(text, "M")
+
+
+def test_translations_complete():
+    script = "const {I18N, ERRORS} = require('./web/i18n.js'); process.stdout.write(JSON.stringify({I18N, ERRORS}))"
+    d = node(script, None)
+    langs = ("en", "ru", "kk")
+    assert set(d["I18N"]) == set(langs)
+    keys = set(d["I18N"]["en"])
+    for lang in langs:
+        assert set(d["I18N"][lang]) == keys, lang
+        assert len(d["I18N"][lang]["privacy"]) == len(d["I18N"]["en"]["privacy"])
+    assert set(d["ERRORS"]) == set(CODES)
+    for code, tr in d["ERRORS"].items():
+        assert all(tr.get(lang) for lang in langs), code
+
+
+def test_page_has_no_external_resources():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "http://" not in html.replace("http://www.w3.org", "") and "https://" not in html
+    assert "connect-src 'none'" in html
+    for f in ("app.js", "zip321.js", "i18n.js"):
+        src = (WEB / f).read_text(encoding="utf-8")
+        assert "fetch(" not in src and "XMLHttpRequest" not in src and "localStorage" not in src
+        assert ".innerHTML" not in src
+
+
+BROWSERS = [p for p in (
+    os.environ.get("ZIP321_BROWSER"),
+    shutil.which("google-chrome"), shutil.which("chromium"), shutil.which("chromium-browser"),
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+) if p and Path(p).exists()]
+
+
+@pytest.mark.skipif(not BROWSERS, reason="no Chrome/Chromium/Edge found")
+def test_page_end_to_end_headless():
+    r = subprocess.run([NODE, "--experimental-websocket", str(ROOT / "tools" / "browser_check.js"), BROWSERS[0]],
+                       capture_output=True, text=True, timeout=180)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "FAIL" not in r.stdout
