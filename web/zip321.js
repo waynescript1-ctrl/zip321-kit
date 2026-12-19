@@ -696,8 +696,29 @@
     };
   }
 
+  // Shielded-only guard (same rules as zip321/shielded.py): transparent and TEX
+  // recipients, and Unified Addresses with a P2PKH or P2SH receiver (ZIP 316).
+  function transparentParts(info) {
+    if (info.kind === "p2pkh" || info.kind === "p2sh" || info.kind === "tex") return [info.kind];
+    if (info.kind === "unified") return info.receivers.filter((r) => r === "p2pkh" || r === "p2sh");
+    return [];
+  }
+  function shieldedOnlyIssues(req) {
+    const out = [];
+    req.payments.forEach((p, i) => {
+      const inf = p.info || decodeAddress(p.address);
+      const parts = transparentParts(inf);
+      if (parts.length) out.push({ payment: i + 1, paramindex: p.index, address: p.address, kind: inf.kind, transparent: parts,
+        code: inf.kind === "unified" ? "UA_TRANSPARENT_RECEIVER" : "TRANSPARENT_ADDRESS" });
+    });
+    return out;
+  }
+  // Download name for a QR image: zcash-payment-<first 8 hex of SHA-256(uri)>.<ext> (as zip321/qr.py qr_filename).
+  function qrFileName(uri, ext) { return "zcash-payment-" + hex(sha256(utf8enc.encode(uri))).slice(0, 8) + "." + ext; }
+
   return {
     parse, validate, build, toJSON, decodeAddress, parseAmount, formatAmount, decodeMemo, encodeMemo,
+    transparentParts, shieldedOnlyIssues, qrFileName,
     Zip321Error,
     _internal: { sha256, blake2b, f4jumble, f4jumbleInv, bech32Decode, bech32Encode, base58checkDecode, base58checkEncode, b64urlEncode, b64urlDecode, encodeUnified, hex, fromHex },
   };

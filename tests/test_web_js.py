@@ -192,3 +192,33 @@ def test_page_invoice_examples_are_the_vectors():
         assert f'uri: "{v["uri"]}"' in app, vid
         for p in v["invoice"]["payments"]:
             assert re.search(r'address: "%s", amount: "%s"' % (p["address"], re.escape(p["amount"])), app), vid
+
+
+def test_js_qr_file_name_equals_python():
+    from zip321.qr import qr_filename
+
+    uris = ["zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1", "zcash:?address=x&label=Caf%C3%A9", "zcash:é😀"]
+    js = node("const Z=require('./web/zip321.js');const u=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "process.stdout.write(JSON.stringify(u.flatMap(x=>[Z.qrFileName(x,'png'),Z.qrFileName(x,'svg')])))", uris)
+    assert js == [qr_filename(u, ext) for u in uris for ext in ("png", "svg")]
+
+
+def test_js_shielded_only_equals_python():
+    from zip321 import shielded_only_issues
+
+    rows = json.loads((ROOT / "tests" / "data" / "unified_address.json").read_text())[2:]
+    addrs = [r[6] for r in rows] + ["t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC", "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+                                    "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+                                    "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez"]
+    uris = [f"zcash:{a}" for a in addrs]
+    uris.append("zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=1&address.3=" + rows[0][6] + "&amount.3=2")
+    script = r"""
+const Z = require('./web/zip321.js');
+const us = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(us.map(u => Z.shieldedOnlyIssues(Z.parse(u)))));
+"""
+    js = node(script, uris)
+    for uri, got in zip(uris, js):
+        py = [{k: i.to_json()[k] for k in ("payment", "paramindex", "address", "kind", "transparent", "code")} for i in shielded_only_issues(parse(uri))]
+        assert got == py, uri
+    assert sum(bool(x) for x in js) > 3 and sum(not x for x in js) > 3
