@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "ZIP 321 check",
+  "version": "0.0.0",
+  "description": "Marks zcash: payment links on a page OK / WARN / BAD and explains why, in English, Russian and Kazakh. Works offline.",
+  "minimum_chrome_version": "120",
+  "permissions": ["activeTab", "contextMenus", "scripting", "storage"],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "ZIP 321 check", "default_popup": "popup.html" }
+}

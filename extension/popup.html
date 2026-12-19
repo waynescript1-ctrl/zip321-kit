@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ZIP 321 check</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1 data-t="title">ZIP 321 check</h1>
+    <button id="scan" type="button" data-t="scan">Mark links on this page</button>
+    <p id="scan-out" class="muted small" role="status"></p>
+  </header>
+  <main>
+    <label for="link" data-t="linkLabel">Payment link</label>
+    <textarea id="link" rows="3" spellcheck="false" placeholder="zcash:…"></textarea>
+    <details id="inv-box">
+      <summary data-t="invoiceLabel">Invoice (JSON)</summary>
+      <textarea id="invoice" rows="4" spellcheck="false" placeholder='{"network": "main", "payments": [{"address": "…", "amount": "1.5"}]}'></textarea>
+    </details>
+    <button id="check" type="button" class="primary" data-t="check">Check</button>
+    <section id="out" aria-live="polite"></section>
+  </main>
+  <footer>
+    <label class="row"><input type="checkbox" id="auto"> <span data-t="auto">Mark links on every page automatically</span></label>
+    <div class="row">
+      <label for="network" data-t="network">Network</label>
+      <select id="network">
+        <option value="main" data-t="netMain">Mainnet</option>
+        <option value="test" data-t="netTest">Testnet</option>
+        <option value="any" data-t="netAny">Any</option>
+      </select>
+      <label for="lang" data-t="language">Language</label>
+      <select id="lang">
+        <option value="auto" data-t="langAuto">Browser</option>
+        <option value="kk">Қазақша</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <p class="muted small" data-t="privacy">Nothing leaves this browser.</p>
+  </footer>
+  <!--SCRIPTS-->
+</body>
+</html>
