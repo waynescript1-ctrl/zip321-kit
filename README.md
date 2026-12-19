@@ -56,6 +56,17 @@ Start from [`adapters/naive_adapter.mjs`](adapters/naive_adapter.mjs) (replace `
 parser) or [`adapters/python_adapter.py`](adapters/python_adapter.py). Real adapters for Rust, Kotlin and npm
 parsers are in [`tools/conformance/`](tools/conformance/).
 
+## For AI agents
+
+An agent that pays reads untrusted invoices and pages. `python -m zip321 guard "<zcash: link>" --policy policy.json`
+answers **ALLOW** or **DENY** with reasons, failing closed: payees allowlisted by receiver, lookalike addresses,
+de-shielding, hidden extra recipients, limits per payment and per day, seed phrases or keys in the memo, replays.
+`python -m zip321 mcp --policy policy.json` offers the same as an MCP tool, `check_payment_request`, for Claude Code or
+Claude Desktop (standard library only, no API key). `python tools/guard_demo.py` runs a poisoned café invoice through
+it: lookalike address, hidden second recipient, seed phrase in the memo and de-shielding are denied, the honest link
+(the one paid on testnet in [LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §1) is allowed. It checks the request, not the
+transaction the wallet builds: no PCZT read-back. Rules, wiring and limits: [docs/GUARD.md](docs/GUARD.md).
+
 ## Quickstart (under a minute)
 
 **Get it.** Python 3.11+, nothing to install: the virtual environment only makes `python` the same command everywhere.
@@ -174,6 +185,7 @@ a payment link generator.
   - `web/` is a static page (generator with several recipients, live per-field validation, QR, validator,
     "Who sees what" note) on `web/zip321.js`, a line-by-line JavaScript port that passes the same vectors with the
     same error codes. Where the ZIP leaves room, both read it the same way: [docs/INTERPRETATION.md](docs/INTERPRETATION.md).
+  - `zip321/guard.py`: ALLOW/DENY a link under an owner's policy before an agent pays it, also as an MCP server (`python -m zip321 mcp`); [docs/GUARD.md](docs/GUARD.md).
   - A missing or extra zero gets its own finding: an invoice of 0.0012 ZEC and a link asking 0.012 ZEC is reported as `AMOUNT_DECIMAL_SHIFT` ("looks like a misplaced decimal point … 10× more") by `check-invoice` and on the page (**Try: missing zero**).
 
 ## 3. Zcash Integration
@@ -253,6 +265,10 @@ a payment link generator.
   #   addresses are equal only byte for byte: a Unified Address is NOT equal to its own receivers
   #   or to another UA that shares one (anyone can wrap your receiver with their own Orchard receiver)
 
+  # ALLOW / DENY a link under an owner's policy (exit 0 / 1; 2 = unusable policy), and the same as an MCP server
+  python -m zip321 guard "zcash:tmASZQ1xLny5Q3zpmFLz7xFcgXoWYe6epcB?amount=0.001" --policy docs/guard/cafe-policy.json
+  python -m zip321 mcp --policy docs/guard/cafe-policy.json
+
   # inspect an address (kind, network, UA receivers)
   python -m zip321 address u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf
 
@@ -291,10 +307,10 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **715 tests** and ends with no failures: 715 passed with every optional part present
+  - `pytest` collects **830 tests** and ends with no failures: 830 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 712 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 710 passed, 5 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 827 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 825 passed, 5 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

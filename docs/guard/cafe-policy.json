@@ -1,0 +1,22 @@
+{
+  "comment": "Demo policy: one payee, the testnet address paid in docs/LIVE_PAYMENT.md section 1 (tx 9f76e7ed...3817).",
+  "network": "test",
+  "payees": [
+    {
+      "name": "Cafe (testnet receiver)",
+      "address": "utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa",
+      "max_per_payment": "0.005"
+    }
+  ],
+  "limits": {
+    "max_per_payment": "0.01",
+    "max_per_day": "0.02",
+    "max_recipients": 1,
+    "max_payments_per_day": 10
+  },
+  "allowed_pools": [
+    "orchard",
+    "sapling"
+  ],
+  "replay_window_hours": 24
+}

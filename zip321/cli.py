@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,address,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,address,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -206,6 +206,31 @@ def _cmd_check_invoice(args) -> int:
     return 0 if report.ok else 1
 
 
+def _cmd_guard(args) -> int:
+    from .guard import Guard, Policy, PolicyError, _deny
+
+    try:
+        policy = Policy.load(args.policy)
+    except PolicyError as exc:
+        verdict, code = _deny("POLICY_ERROR", str(exc)), 2
+    else:
+        verdict = Guard(policy, args.state).check(args.uri, record=not args.dry_run)
+        code = 0 if verdict.allowed else 1
+    print(json.dumps(verdict.to_json(), ensure_ascii=False, indent=2) if args.json else verdict.format())
+    return code
+
+
+def _cmd_mcp(args) -> int:
+    from . import mcp
+    from .guard import PolicyError
+
+    try:
+        return mcp.main(args.policy, args.state)
+    except PolicyError as exc:
+        print(f"policy error: {exc}", file=sys.stderr)
+        return 2
+
+
 def _cmd_address(args) -> int:
     try:
         info = decode_address(args.address)
@@ -307,6 +332,23 @@ def main(argv: list[str] | None = None) -> int:
     ci.add_argument("--lang", choices=list(LANGS), default="en")
     ci.add_argument("--json", action="store_true")
     ci.set_defaults(func=_cmd_check_invoice)
+
+    gd = sub.add_parser(
+        "guard",
+        help="ALLOW or DENY a payment URI under an owner's policy (for agents and automated payers)",
+        description="Exit codes: 0 ALLOW, 1 DENY, 2 the policy is unusable (also DENY). See docs/GUARD.md.",
+    )
+    gd.add_argument("uri")
+    gd.add_argument("--policy", required=True, help="policy JSON (see docs/GUARD.md)")
+    gd.add_argument("--state", help="state file for daily limits and replay (default: the policy's state_file, else memory)")
+    gd.add_argument("--dry-run", action="store_true", help="do not record an allowed payment")
+    gd.add_argument("--json", action="store_true")
+    gd.set_defaults(func=_cmd_guard)
+
+    mc = sub.add_parser("mcp", help="run the guard as an MCP server on stdio (tool: check_payment_request)")
+    mc.add_argument("--policy", required=True, help="policy JSON, fixed for the whole session")
+    mc.add_argument("--state", help="state file (default: the policy's state_file, else memory)")
+    mc.set_defaults(func=_cmd_mcp)
 
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")
