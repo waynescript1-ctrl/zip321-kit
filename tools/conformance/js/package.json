@@ -1,0 +1,10 @@
+{
+  "name": "zip321-kit-conformance-js",
+  "private": true,
+  "description": "Third-party JavaScript ZIP 321 parsers, run against the zip321-kit vectors. Not installed in CI; see docs/CONFORMANCE.md.",
+  "type": "module",
+  "dependencies": {
+    "zcash-zip321": "0.1.1",
+    "@z-labs/zip321": "0.1.1"
+  }
+}

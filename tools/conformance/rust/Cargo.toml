@@ -1,0 +1,13 @@
+[package]
+name = "zip321-conformance-adapter"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Throwaway adapter: runs the zip321-kit vectors through the `zip321` crate
+# (librustzcash). Not built in CI; see docs/CONFORMANCE.md.
+[dependencies]
+zip321 = "*"
+serde_json = "1"
+
+[workspace]
