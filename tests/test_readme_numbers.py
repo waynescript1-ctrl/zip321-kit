@@ -1,7 +1,10 @@
 """The vector counts written in README.md are the counts of zip321/vectors/zip321-vectors.json."""
 
 import json
+import re
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -21,3 +24,44 @@ def test_vector_counts_in_readme():
     assert f"`{total}/{total}` with `--include-placeholders`" in README
     assert f"tag `unstoppable-pr`, {pr} vectors" in README
     assert f"({total} vectors against the built-in parser, {placeholders} of them" in README
+
+
+def test_single_file_size_in_readme():
+    size = (ROOT / "dist" / "zip321-kit.html").stat().st_size
+    assert f"`dist/zip321-kit.html`** (one file, {round(size / 1024)} KiB;" in README
+
+
+def _quickstart():
+    return README.split("## Quickstart", 1)[1].split("\n## ", 1)[0]
+
+
+def test_quickstart_copies_as_written():
+    q = _quickstart()
+    assert "git clone https://github.com/waynescript1-ctrl/zip321-kit.git" in q
+    assert "python3 -m venv .venv && . .venv/bin/activate" in q
+    assert "py -m venv .venv" in q and ".venv\\Scripts\\activate" in q
+    commands = re.findall(r"python -m zip321 [^`\n]+", q)
+    assert len(commands) >= 5
+    for cmd in commands:
+        assert "<" not in cmd and "|" not in cmd.split('"')[-1], cmd
+
+
+def test_pytest_count_in_readme(request):
+    """The README states how many tests a full run collects; checked only when this run is the full suite."""
+    opt = request.config.option
+    files = {p.name for p in (ROOT / "tests").glob("test_*.py")}
+    ran = {Path(str(item.fspath)).name for item in request.session.items}
+    if (ran != files or getattr(opt, "keyword", "") or getattr(opt, "markexpr", "")
+            or getattr(opt, "lf", False) or getattr(opt, "deselect", None)):
+        pytest.skip("not a full run: the count is checked on `python -m pytest -q`")
+    total = len(request.session.items)
+    assert f"`pytest` collects **{total} tests**" in README
+    assert f"{total} passed with every optional part present" in README
+    assert f"{total - 5} passed, 5 skipped" in README
+
+
+def test_comparison_states_the_same_count():
+    m = re.search(r"`pytest` collects \*\*(\d+) tests\*\*", README)
+    assert m
+    comparison = (ROOT / "docs" / "COMPARISON.md").read_text(encoding="utf-8")
+    assert f"`python -m pytest -q`: {m.group(1)} tests, all passed" in comparison
