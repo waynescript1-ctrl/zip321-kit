@@ -230,6 +230,9 @@ bad("index-negative", f"zcash:?address.-1={ZS}", "INVALID_PARAM_NAME", "Index mu
 # ---------------------------------------------------------------- label / message text
 ok("label-utf8", f"zcash:{ZS}?label=Caf%C3%A9&message=%D0%A1%D0%BF%D0%B0%D1%81%D0%B8%D0%B1%D0%BE",
    [P(0, ZS, label="Café", message="Спасибо")], "Percent-encoded UTF-8.", ("text",))
+ok("label-encoded-amp-equals", f"zcash:{ZS}?amount=1&label=Tom%26Jerry%3D1&message=a%3Fb%23c%25",
+   [P(0, ZS, "100000000", label="Tom&Jerry=1", message="a?b#c%")],
+   "Encoded '&', '=', '?', '#', '%' inside text must not split the query or end the URI.", ("text", *PR))
 ok("label-plus-literal", f"zcash:{ZS}?label=A+B", [P(0, ZS, label="A+B")], "'+' is a literal plus, not a space.", ("text",))
 ok("label-empty", f"zcash:{ZS}?label=", [P(0, ZS, label="")], "Empty label is allowed by the grammar.", ("text",))
 ok("label-allowed-delims", f"zcash:{ZS}?message=a!$'()*,;:@b", [P(0, ZS, message="a!$'()*,;:@b")], "qchar delimiters.", ("text",))

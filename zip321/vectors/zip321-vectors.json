@@ -10,7 +10,7 @@
   "network-context": "Needs ZIP321_NETWORK support in the adapter.",
   "erratum": "Disagrees with a label in the ZIP text; see 'why'."
  },
- "count": 146,
+ "count": 147,
  "vectors": [
   {
    "id": "zip-valid-sapling-memo",
@@ -1237,6 +1237,26 @@
    "why": "Percent-encoded UTF-8.",
    "tags": [
     "text"
+   ]
+  },
+  {
+   "id": "label-encoded-amp-equals",
+   "uri": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&label=Tom%26Jerry%3D1&message=a%3Fb%23c%25",
+   "valid": true,
+   "payments": [
+    {
+     "index": 0,
+     "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+     "amount_zat": "100000000",
+     "memo_hex": null,
+     "label": "Tom&Jerry=1",
+     "message": "a?b#c%"
+    }
+   ],
+   "why": "Encoded '&', '=', '?', '#', '%' inside text must not split the query or end the URI.",
+   "tags": [
+    "text",
+    "unstoppable-pr"
    ]
   },
   {
