@@ -58,6 +58,7 @@ def test_pytest_count_in_readme(request):
     assert f"`pytest` collects **{total} tests**" in README
     assert f"{total} passed with every optional part present" in README
     assert f"{total - 5} passed, 5 skipped" in README
+    assert f"{total - 3} passed, 3 skipped" in README
 
 
 def test_comparison_states_the_same_count():

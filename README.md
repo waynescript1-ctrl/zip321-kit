@@ -292,7 +292,8 @@ a payment link generator.
   ```
 - Expected results:
   - `pytest` collects **715 tests** and ends with no failures: 715 passed with every optional part present
-    (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow). On a fresh Ubuntu 24.04 (Python 3.12,
+    (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
+    (no OpenCV or Pillow): 712 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
     Node 18, no browser, OpenCV or Pillow): 710 passed, 5 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
