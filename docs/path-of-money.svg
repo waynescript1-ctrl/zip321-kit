@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+<title>Path of one donation</title>
+<desc>Five steps of one donation to a public fund: the payment link is checked (zip321-kit), paid from a wallet in tenge terms (Unstoppable KZ, separate submission), the recipient name is verified (Zingo x ZNS, separate submission), the fund books, votes, audit and paid AI report (Ashyq Qor), and the documents are sealed with a proof (Mor).</desc>
+<rect width="900" height="360" fill="#ffffff"/>
+<text x="450" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#1a1a1a">The path of one donation</text>
+<text x="450" y="60" text-anchor="middle" font-size="13" fill="#555">Each step proves one thing; the donor stays private.</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect x="15" y="90" width="160" height="220" rx="10" fill="#f6f4ee" stroke="#b98a1d" stroke-width="1.5"/>
+<text x="95" y="120" text-anchor="middle" font-size="12" fill="#8a6612" font-weight="700">STEP 1</text>
+<text x="95" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">zip321-kit</text>
+<text x="95" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Payment link checked</text>
+<text x="95" y="218" text-anchor="middle" font-size="10.5" fill="#333">Amount, memo and label</text>
+<text x="95" y="236" text-anchor="middle" font-size="10.5" fill="#333">mean what the sender</text>
+<text x="95" y="254" text-anchor="middle" font-size="10.5" fill="#333">intended; bad links refused.</text>
+<line x1="176" y1="200" x2="189" y2="200" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="190" y="90" width="160" height="220" rx="10" fill="#f6f4ee" stroke="#b98a1d" stroke-width="1.5"/>
+<text x="270" y="120" text-anchor="middle" font-size="12" fill="#8a6612" font-weight="700">STEP 2</text>
+<text x="270" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Unstoppable KZ</text>
+<text x="270" y="162" text-anchor="middle" font-size="10.5" fill="#777">(separate submission)</text>
+<text x="270" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Paid from a wallet</text>
+<text x="270" y="218" text-anchor="middle" font-size="10.5" fill="#333">Price shown in tenge;</text>
+<text x="270" y="236" text-anchor="middle" font-size="10.5" fill="#333">the shop sees "paid"</text>
+<text x="270" y="254" text-anchor="middle" font-size="10.5" fill="#333">only after a block.</text>
+<line x1="351" y1="200" x2="364" y2="200" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="365" y="90" width="160" height="220" rx="10" fill="#f6f4ee" stroke="#b98a1d" stroke-width="1.5"/>
+<text x="445" y="120" text-anchor="middle" font-size="12" fill="#8a6612" font-weight="700">STEP 3</text>
+<text x="445" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Zingo × ZNS</text>
+<text x="445" y="162" text-anchor="middle" font-size="10.5" fill="#777">(separate submission)</text>
+<text x="445" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Recipient name verified</text>
+<text x="445" y="218" text-anchor="middle" font-size="10.5" fill="#333">The name resolves to an</text>
+<text x="445" y="236" text-anchor="middle" font-size="10.5" fill="#333">address; a changed address</text>
+<text x="445" y="254" text-anchor="middle" font-size="10.5" fill="#333">is flagged before paying.</text>
+<line x1="526" y1="200" x2="539" y2="200" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="540" y="90" width="160" height="220" rx="10" fill="#f6f4ee" stroke="#b98a1d" stroke-width="1.5"/>
+<text x="620" y="120" text-anchor="middle" font-size="12" fill="#8a6612" font-weight="700">STEP 4</text>
+<text x="620" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Ashyq Qor</text>
+<text x="620" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Fund books and audit</text>
+<text x="620" y="218" text-anchor="middle" font-size="10.5" fill="#333">Votes, payouts, audit and a</text>
+<text x="620" y="236" text-anchor="middle" font-size="10.5" fill="#333">paid AI report; totals can</text>
+<text x="620" y="254" text-anchor="middle" font-size="10.5" fill="#333">be recomputed from a key.</text>
+<line x1="701" y1="200" x2="714" y2="200" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="715" y="90" width="160" height="220" rx="10" fill="#f6f4ee" stroke="#b98a1d" stroke-width="1.5"/>
+<text x="795" y="120" text-anchor="middle" font-size="12" fill="#8a6612" font-weight="700">STEP 5</text>
+<text x="795" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Mör</text>
+<text x="795" y="190" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Documents sealed</text>
+<text x="795" y="218" text-anchor="middle" font-size="10.5" fill="#333">A report or receipt is shown</text>
+<text x="795" y="236" text-anchor="middle" font-size="10.5" fill="#333">to be in a sealed batch,</text>
+<text x="795" y="254" text-anchor="middle" font-size="10.5" fill="#333">at a given block.</text>
+<text x="450" y="340" text-anchor="middle" font-size="11.5" fill="#555">Steps 2 and 3 are separate submissions; this page shows where they sit in the same path.</text>
+</svg>
