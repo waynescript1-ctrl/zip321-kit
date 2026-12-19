@@ -60,10 +60,11 @@ RULES: dict[str, tuple[str, str]] = {
                                "does not say so in words"),
     "other-ignored": ("should", "grammar `otherparam = paramname [ paramindex ] [ \"=\" *qchar ]`, and unknown "
                                 "parameters \"SHOULD be ignored\": refused although allowed"),
-    "empty-param": ("should", "grammar `zcashparam = [ ... ]` (every alternative optional), so `&&` parses: refused "
-                              "although allowed"),
+    "empty-param": ("should", "grammar `zcashparam = [ ... ]` (every alternative optional), so `&&` and a bare `?` "
+                              "parse: refused although allowed"),
     "multi": ("should", "\"Implementations SHOULD construct a single transaction that pays all of the specified "
-                        "instances of `zcashaddress`.\" Refused on purpose (the wallet pays one recipient)"),
+                        "instances of `zcashaddress`.\" Refused on purpose by single-payment wallets; org.zecdev:zip321 refuses "
+                        "sparse indices (`TooManyPayments`) and returns payments in link order, not index order"),
     "memo-empty": ("should", "grammar `memoparam = \"memo\" [ paramindex ] \"=\" *base64url` allows an empty value "
                              "(an empty memo); read as no memo"),
     "memo-binary": ("should", "grammar `memoparam = \"memo\" [ paramindex ] \"=\" *base64url`, \"Contents for the "
@@ -85,7 +86,8 @@ RULES: dict[str, tuple[str, str]] = {
     "erratum": ("reading", "our erratum to the ZIP's own example (zips#1604, open): the published value is 99 "
                            "characters, not 100"),
     "no-req-asset": ("reading", "the parser does not implement `req-asset`; rejecting it is what the `req-` MUST asks"),
-    "output-form": ("reading", "accepted; the parser returns the address lower-cased, only the output differs"),
+    "output-form": ("reading", "an all-uppercase address (ZIP 173 allows it, for QR alphanumeric mode): the crate "
+                            "accepts it and returns it lower-cased; org.zecdev:zip321 refuses it"),
     "not-zcash": ("reading", "a generic multi-scheme parser accepts `bitcoin:` by design; out of scope"),
 }
 
@@ -137,7 +139,7 @@ VECTOR_RULE: dict[str, str] = {
     "network-context-mismatch": "network",
     "asset-version-1": "asset-decode", "asset-short": "asset-decode",
     "unknown-optional-valueless": "other-ignored",
-    "empty-params-between": "empty-param",
+    "empty-params-between": "empty-param", "empty-query": "empty-param",
     "zip-valid-two-recipients": "multi", "multi-sparse-indices": "multi", "multi-order-free": "multi",
     "multi-path-plus-indexed": "multi",
     "memo-512": "memo-binary", "memo-dash-underscore": "memo-binary",

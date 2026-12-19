@@ -1,0 +1,2503 @@
+{
+ "parser": "zip321 crate 0.9.0 (Rust, Android SDK backend)",
+ "passed": 130,
+ "total": 147,
+ "outcomes": [
+  {
+   "id": "zip-valid-sapling-memo",
+   "valid": true,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": "5468697320697320612073696d706c65206d656d6f2e",
+      "message": "Thank you for your purchase"
+     }
+    ]
+   }
+  },
+  {
+   "id": "zip-valid-two-recipients",
+   "valid": true,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount_zat": "12345600000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     },
+     {
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "78900000",
+      "index": 1,
+      "label": null,
+      "memo_hex": "54686973206973206120756e69636f6465206d656d6f20e29ca8f09fa684f09f8f86f09f8e89",
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "zip-valid-assets-as-published",
+   "valid": false,
+   "tags": [
+    "zip-321-example",
+    "placeholder-address",
+    "erratum"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address=utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_&address.1=utest1qplk9cnv5u2r0z8a3g7yyjv4x3v5h4d0nx3uq36zj2u4p6h9ty4g8r9xk2q0d2n7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4u3aq&req-asset.1=AJAIAwAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-valid-assets-fixed",
+   "valid": true,
+   "tags": [
+    "zip-321-example",
+    "placeholder-address"
+   ],
+   "passed": false,
+   "reason": "rejected (PARSE_ERROR), expected valid",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address=utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_&address.1=utest1qplk9cnv5u2r0z8a3g7yyjv4x3v5h4d0nx3uq36zj2u4p6h9ty4g8r9xk2q0d2n7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4u3aq&req-asset.1=AJDQAwAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-missing-address-0",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "RecipientMissing(0)",
+    "error": "MISSING_ADDRESS",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-missing-address-1",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "RecipientMissing(1)",
+    "error": "MISSING_ADDRESS",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-index-zero",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.0=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.0=2\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-duplicate-amount",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "DuplicateParameter(Amount(Zatoshis(234500000)), 0)",
+    "error": "DUPLICATE_PARAM",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-duplicate-amount-1",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "DuplicateParameter(Amount(Zatoshis(234500000)), 1)",
+    "error": "DUPLICATE_PARAM",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-pct-in-amount",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=1%30\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-pct-in-name",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"%61mount=1\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-pct-in-address",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:%74mEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-authority",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash://tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "zip-invalid-asset-sapling",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-asset=not@valid!chars\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-valid-50.00",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "5000000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-50",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "5000000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-050",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "5000000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-0.5",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "50000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-00.500",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "50000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-0",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": false,
+   "reason": "rejected (INVALID_AMOUNT), expected valid",
+   "output": {
+    "detail": "ZeroValuedTransparentOutput(0)",
+    "error": "INVALID_AMOUNT",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-valid-0.00000001",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "1",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-21000000",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "2100000000000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-21000000.00000000",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "2100000000000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-0000000000000000000001",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-50,000.00",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=50,000.00\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-50,00",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=50,00\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-50.",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=50.\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-.5",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=.5\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-0.123456789",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=0.123456789\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-empty",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid--1",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=-1\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-+1",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=+1\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-1e3",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=1e3\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-1.2.3",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=1.2.3\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-21000000.00000001",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=21000000.00000001\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-99999999999",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=99999999999\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-0x10",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=0x10\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-invalid-１",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=１\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-unpadded-2",
+   "valid": true,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": "4869",
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "memo-empty",
+   "valid": true,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": "",
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "memo-512",
+   "valid": true,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": "f661616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "memo-dash-underscore",
+   "valid": true,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": "fbffbf",
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "memo-513",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"memo=YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-padded",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"=\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-padded-2",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"==\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-plus",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"memo=a+b_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-slash",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"memo=a/b_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-bad-length",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"memo=SGkhA\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-noncanonical",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"memo=SGl\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-pct",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"memo=SG%6B\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-t1",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(0)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-t3",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(0)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-tm",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(0)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-t2",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(0)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-tex",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(0)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-textest",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(0)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-transparent-index-2",
+   "valid": false,
+   "tags": [
+    "memo",
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(2)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-empty-to-transparent",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "TransparentMemo(0)",
+    "error": "MEMO_ON_TRANSPARENT",
+    "ok": false
+   }
+  },
+  {
+   "id": "memo-to-ua",
+   "valid": true,
+   "tags": [
+    "memo",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx",
+      "amount_zat": "10000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": "4869",
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "req-unknown",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-futurefeature=1\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "req-unknown-valueless",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-x\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "req-unknown-indexed",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-x.1=y\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "unknown-optional",
+   "valid": true,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unknown-optional-valueless",
+   "valid": true,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": false,
+   "reason": "rejected (PARSE_ERROR), expected valid",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&flag\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "unknown-optional-needs-address",
+   "valid": false,
+   "tags": [],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "RecipientMissing(3)",
+    "error": "MISSING_ADDRESS",
+    "ok": false
+   }
+  },
+  {
+   "id": "unknown-duplicate",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "DuplicateParameter(Other(\"foo\", \"2\"), 0)",
+    "error": "DUPLICATE_PARAM",
+    "ok": false
+   }
+  },
+  {
+   "id": "dup-path-and-param",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "DuplicateParameter(Addr(ZcashAddress { net: Main, kind: Sapling([216, 239, 130, 147, 210, 109, 232, 50, 231, 25, 63, 41, 107, 161, 146, 45, 144, 241, 34, 198, 19, 91, 194, 49, 238, 189, 145, 239, 219, 3, 177, 168, 96, 103, 113, 205, 79, 214, 72, 5, 116, 212, 62]) }), 0)",
+    "error": "DUPLICATE_PARAM",
+    "ok": false
+   }
+  },
+  {
+   "id": "dup-memo",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "DuplicateParameter(Memo(MemoBytes(48:69:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00)), 0)",
+    "error": "DUPLICATE_PARAM",
+    "ok": false
+   }
+  },
+  {
+   "id": "dup-label",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "DuplicateParameter(Label(\"b\"), 0)",
+    "error": "DUPLICATE_PARAM",
+    "ok": false
+   }
+  },
+  {
+   "id": "dup-address-1",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "DuplicateParameter(Addr(ZcashAddress { net: Main, kind: P2pkh([130, 134, 191, 121, 8, 102, 128, 83, 151, 227, 169, 71, 100, 11, 119, 164, 63, 11, 67, 165]) }), 1)",
+    "error": "DUPLICATE_PARAM",
+    "ok": false
+   }
+  },
+  {
+   "id": "valueless-address",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "valueless-amount",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "valueless-memo",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"memo\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "valueless-label",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"label\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "valueless-message",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"message\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "valueless-amount.1",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount.1&address.1=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "empty-address-param",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address=&amount=1\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "empty-address-1",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.1=&amount.1=1\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "empty-request",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (EMPTY_REQUEST)",
+   "output": {
+    "ok": true,
+    "payments": []
+   }
+  },
+  {
+   "id": "no-payments",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (NO_PAYMENTS)",
+   "output": {
+    "ok": true,
+    "payments": []
+   }
+  },
+  {
+   "id": "no-payments-amps",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&&\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "amount-only",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "RecipientMissing(0)",
+    "error": "MISSING_ADDRESS",
+    "ok": false
+   }
+  },
+  {
+   "id": "unknown-only",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "RecipientMissing(0)",
+    "error": "MISSING_ADDRESS",
+    "ok": false
+   }
+  },
+  {
+   "id": "multi-sparse-indices",
+   "valid": true,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "index": 5,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     },
+     {
+      "address": "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx",
+      "amount_zat": "200000000",
+      "index": 9999,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "multi-order-free",
+   "valid": true,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     },
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "50000000",
+      "index": 2,
+      "label": null,
+      "memo_hex": "4869",
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "multi-path-plus-indexed",
+   "valid": true,
+   "tags": [
+    "multi"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     },
+     {
+      "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+      "amount_zat": "200000000",
+      "index": 1,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "index-five-digits",
+   "valid": false,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.10000=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "index-leading-zero",
+   "valid": false,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.01=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "index-empty",
+   "valid": false,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "index-nonnumeric",
+   "valid": false,
+   "tags": [
+    "multi"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.a=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "index-negative",
+   "valid": false,
+   "tags": [
+    "multi"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.-1=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "label-utf8",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": "Café",
+      "memo_hex": null,
+      "message": "Спасибо"
+     }
+    ]
+   }
+  },
+  {
+   "id": "label-encoded-amp-equals",
+   "valid": true,
+   "tags": [
+    "text",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": "Tom&Jerry=1",
+      "memo_hex": null,
+      "message": "a?b#c%"
+     }
+    ]
+   }
+  },
+  {
+   "id": "label-plus-literal",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": "A+B",
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "label-empty",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": "",
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "label-allowed-delims",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": "a!$'()*,;:@b"
+     }
+    ]
+   }
+  },
+  {
+   "id": "label-bad-escape",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (INVALID_PERCENT_ENCODING)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": "%ZZ",
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "label-truncated-escape",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (INVALID_PERCENT_ENCODING)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": "ab%4",
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "label-bad-utf8",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"label=%FF\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "label-equals",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"=b\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "label-space",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\" b\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "label-slash",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"/b\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "fragment",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"#x\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "name-starts-digit",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"1abc=2\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "name-underscore",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"a_b=2\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "empty-params-between",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": false,
+   "reason": "rejected (PARSE_ERROR), expected valid",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&&message=hi\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "empty-query",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "address-only",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "not-zcash",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"bitcoin:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1\\\", code: Tag }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "path-bad-char",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn-x?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "scheme-uppercase",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": false,
+   "reason": "rejected (PARSE_ERROR), expected valid",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"ZCASH:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1\\\", code: Tag }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "key-uppercase",
+   "valid": true,
+   "tags": [
+    "syntax",
+    "abnf-case"
+   ],
+   "passed": false,
+   "reason": "payment 0: amount_zat = None, expected '100000000'",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "key-case-duplicate",
+   "valid": false,
+   "tags": [
+    "syntax",
+    "abnf-case"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (DUPLICATE_PARAM)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-t1",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-t3",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-t2",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t2HpymCLeySYD1DUvPSEruhRKwK5o7G1PT7",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-zs",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-tex",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-textest",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-main",
+   "valid": true,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-test",
+   "valid": true,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-sapling-uppercase",
+   "valid": true,
+   "tags": [
+    "address",
+    "uppercase"
+   ],
+   "passed": false,
+   "reason": "rejected (PARSE_ERROR), expected valid",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-sapling-mixedcase",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:ZS1MRHC9Y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-t1-checksum",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby2yC?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-zs-checksum",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydqwn?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-checksum",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8qsx?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-sapling-bech32m",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rurca6t3?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-sprout",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (SPROUT_NOT_ALLOWED)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "zc8E7R3StiJq1T1UaCdygazuEVBe9xddGdYBLMe8WNgnBTVRGiGwY9MEeVKqhWNtmbPmwi4S1uJtPobqCq4azuLJrKCFjcj",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "addr-garbage",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:hello?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-btc",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-transparent-only",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:u1uptfvk09nqmf26h3vtved67enyxqezeknsa43cvafpmyfk5gkmszm36m8jpd2nvzu3u?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-p2pkh-and-p2sh",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:u1seencrsknk7cr82rkjnz4zzjp7ztmamshe0z8rlnegfcn0lvh3ht8lsel77m8xday9esv3g3snky454k0rfaygdqd6kxvlmtr7relgv99qdwzw6v3ftq658j9le9nemgxmz83cjv8u38c4k3ar06vpqkc4pcnkpka7p94tt644q8pk?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-descending",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:u1zhf39wrmycxjwltsc8cjfldan5cnyn4t3774tc4495pjlhg0m4qxyac6pns0yk3h0hhx43va7tzpp5rg4wvrk4qq5qql3n2cdfre8run0ujs9rrl0s990f2rfgaxnlvag530v7dl7j3ckxr5e2rxlg7l03vu3h850zexc2jefuuljaad?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-wrong-padding",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:utest1n3w2ujuvhz3hr8smtzzukhn7xnvnzjn59pet9hk5hgz7uk3psc3dshphg339a6ua2ec0nej0tqlk7z3h9dtcmam6nwftfurgkjnjv79gqjv4a49d6k6h6tgu4gz8d65dakqurqwkyjs95jh2jtp4dg0jxenacuzl9p54kzhj3qjsj88e?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-rev2-tu-transparent",
+   "valid": true,
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2"
+   ],
+   "passed": false,
+   "reason": "rejected (PARSE_ERROR), expected valid",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:tutest1l49sl4f7ef80rnupvlhesuyvkhhv8glctjrfz27afzsv4033x7qwllqv25dxxy3z8aq?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-rev2-tu-memo",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2",
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:tutest1l49sl4f7ef80rnupvlhesuyvkhhv8glctjrfz27afzsv4033x7qwllqv25dxxy3z8aq?memo=SGk\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-ua-rev2-zu-transparent",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:zutest1lncdh5kfkjwvk9n6k2vr93atl7qreg525w2rzceqypss29rn9u7awyuyy88ncgegmkxedvaf28lxr6yz0satp5p9a63rkz6wqqvrz34uwy0ahfqu6aez4f395unxgmmweppfsq9gn5w?amount=1\\\", code: MapOpt }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "addr-mixed-networks",
+   "valid": false,
+   "tags": [
+    "address",
+    "multi"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (MIXED_NETWORKS)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     },
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount_zat": "100000000",
+      "index": 1,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "network-context-mismatch",
+   "valid": false,
+   "tags": [
+    "address",
+    "network-context"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (NETWORK_MISMATCH)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "network-context-match",
+   "valid": true,
+   "tags": [
+    "address",
+    "network-context"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount_zat": "100000000",
+      "index": 0,
+      "label": null,
+      "memo_hex": null,
+      "message": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "asset-ua-orchard",
+   "valid": true,
+   "tags": [
+    "asset"
+   ],
+   "passed": false,
+   "reason": "rejected (PARSE_ERROR), expected valid",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "asset-ua-no-orchard",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "asset-sapling",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "asset-with-amount",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "asset-version-1",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"req-asset=AQUAAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "asset-short",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"req-asset=AAUAAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e4\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  },
+  {
+   "id": "asset-valueless",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "detail": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"req-asset\\\", code: Eof }\")",
+    "error": "PARSE_ERROR",
+    "ok": false
+   }
+  }
+ ]
+}

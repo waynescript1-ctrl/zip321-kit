@@ -40,7 +40,9 @@ outcome of every vector is recorded under `tools/conformance/`):
 | parser | agrees with the vectors | ZIP 321 MUST rules broken |
 |---|---:|---:|
 | Unstoppable Wallet `AddressUriParser`, before → after our fix (fork: Unstoppable KZ) | 100 → **127**/147 | 17 → **0** |
-| `zip321` crate 0.11.0 (librustzcash), and zcash-devtool built on it | 132/147 | 3 |
+| `zip321` crate 0.11.0 (librustzcash), and zcash-devtool built on it; Zingo parses links with this version | 132/147 | 3 |
+| `zip321` crate 0.9.0, the build the Kotlin and Swift wallet SDKs pin in their `Cargo.lock` | 130/147 | 4, also accepts a Sprout address |
+| `org.zecdev:zip321` 1.0.2, the parser Zodl Android calls (run without the app's address validator) | 115/147 | 11, reads `amount=1e3` as 1000 ZEC |
 | `zcash-zip321` 0.1.1 (npm) | 145/147 | 0 |
 | `@z-labs/zip321` 0.1.1 (npm) | 83/147 | 39 |
 | create-zcash-app's SDK `@zcash-app/sdk` 0.1.0-alpha.12 (npm), `parsePaymentRequest` | 36/147 | 76, reads `amount=1%30` as 10 ZEC ([F11](docs/FINDINGS.md)) |
@@ -196,7 +198,7 @@ developer resource (named as on the page, described in short). "Not done" means 
 
 | the page says | in this repository |
 |---|---|
-| **Wallet compatibility.** Build a test suite comparing payment and address support across wallets. | 147 ZIP 321 vectors run through the code of six outside parsers: the `zip321` crate (librustzcash) and zcash-devtool on it, Unstoppable Wallet's parser, create-zcash-app's SDK, two npm packages ([table above](#what-the-vectors-found-in-real-parsers), [CONFORMANCE.md](docs/CONFORMANCE.md)); addresses: official zcash-test-vectors and cryppit's TEX vectors (33/33). Not run: Zashi/Zodl, YWallet, Zingo, the Swift and Kotlin SDKs |
+| **Wallet compatibility.** Build a test suite comparing payment and address support across wallets. | 147 ZIP 321 vectors run through the code of seven outside parsers: the `zip321` crate (librustzcash, the version Zingo uses) and zcash-devtool on it, the crate build the Kotlin and Swift SDKs pin (0.9.0), Zodl Android's library `org.zecdev:zip321`, Unstoppable Wallet's parser, create-zcash-app's SDK, two npm packages ([table above](#what-the-vectors-found-in-real-parsers), [CONFORMANCE.md](docs/CONFORMANCE.md), [`tests/test_wallet_sdk_runs.py`](tests/test_wallet_sdk_runs.py)); addresses: official zcash-test-vectors and cryppit's TEX vectors (33/33). Not run: Zodl iOS (no Swift toolchain here), YWallet; the SDKs through their own JNI / C entry points |
 | **Wallet connection.** Create reusable examples and tests for existing WalletConnect integrations. | `python -m zip321 walletconnect <link>` turns a payment link into the Zcash Wallet Adapter's `zcash_transfer` request after the strict check, and refuses what one transfer cannot carry; [`tests/test_walletconnect.py`](tests/test_walletconnect.py) restates the adapter's documented checks and lists links they alone would forward (bad checksum, over 21 million ZEC, memo to a t-address, testnet address). Not done: a live WalletConnect session with a wallet |
 | **Local development.** Create Docker-based Zcash development environments and integration tests. | Not done: no Docker environment. The integration evidence is the two testnet payments below |
 | **Payment request compatibility.** Test ZIP 321 implementations across wallets. | the whole kit: vectors, `zip321 conformance -- <adapter>` for a parser in any language, findings with fixes ([FINDINGS.md](docs/FINDINGS.md): Unstoppable Wallet [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), 17 MUST violations → 0 in our fork; [zcash/zips#1604](https://github.com/zcash/zips/pull/1604)) |
@@ -221,7 +223,7 @@ developer resource (named as on the page, described in short). "Not done" means 
 | **Zero-indexer** | Not used: the kit makes no network requests and needs no indexer |
 | **Create-zcash-app** (alpha scaffolding, shielded-payment tests) | its SDK's ZIP 321 parser run through the vectors: 36/147, reads `amount=1%30` as 10 ZEC ([FINDINGS F11](docs/FINDINGS.md)) |
 | **Nodes and Light-wallet Services** (Zebra, lightwalletd, Zaino) | Not used: offline tool |
-| **Zcash Wallet Libraries** (librustzcash, Swift, Kotlin) | librustzcash's `zip321` crate 0.11.0 run (132/147, 3 MUST) and zcash-devtool on it; Swift and Kotlin SDKs not run (ZecDev's corpus for their ZIP 321 libraries run the other way: 48/51) |
+| **Zcash Wallet Libraries** (librustzcash, Swift, Kotlin) | librustzcash's `zip321` crate 0.11.0 run (132/147, 3 MUST) and zcash-devtool on it; the crate builds the Kotlin and Swift SDKs pin (0.9.0, 0.9.0-rc.1) run: 130/147 each, also accept a Sprout address; the SDKs' own entry points not run (ZecDev's corpus for their ZIP 321 libraries run the other way: 48/51) |
 | **ZIP-321** (specification) | implemented from the text; every rule quoted in [CONFORMANCE.md](docs/CONFORMANCE.md#mismatches-by-what-zip-321-says); an error in its own example, fix proposed ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open) |
 | **Nym × Zcash Integration Guide** | Not used: nothing to route, the kit sends nothing over the network |
 | **Zcash Testnet** | two payments of links built here, txids above |
@@ -391,10 +393,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **900 tests** and ends with no failures: 900 passed with every optional part present
+  - `pytest` collects **903 tests** and ends with no failures: 903 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 897 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 894 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 900 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 897 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
