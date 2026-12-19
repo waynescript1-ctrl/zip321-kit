@@ -78,7 +78,8 @@ that creates and checks payment links and explains every error in plain words.
   not canonical unpadded base64url. Decoded, it would also not be the 250 000
   units the text describes. The kit keeps the published URI as an invalid vector
   (`zip-valid-assets-as-published`, tag `erratum`) and adds a corrected one
-  (`zip-valid-assets-fixed`). The ZIP's asset examples also use placeholder
+  (`zip-valid-assets-fixed`). The fix is proposed upstream:
+  [zcash/zips#1604](https://github.com/zcash/zips/pull/1604) (open). The ZIP's asset examples also use placeholder
   Unified Addresses with invalid checksums; those two vectors are skipped by
   default and run with address checks off via `--include-placeholders`.
 - **Which Zcash tools, libraries or protocols does it use?**
