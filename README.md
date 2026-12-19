@@ -23,6 +23,7 @@ a payment link generator.
 | Errors people can understand | `python -m zip321 lint <uri> --lang en\|ru\|kk`: every problem in a link, with the ZIP 321 section and the rule it breaks; the same texts on the web page |
 | Privacy and security | offline, `connect-src 'none'`, nothing stored; memo visibility explained; strict parsing (`req-`, memos, amounts) and property-based fuzzing: [docs/FUZZING.md](docs/FUZZING.md) |
 | Code and documentation | this README, `docs/`, tests for every module, honest limits in §7 |
+| Found and fixed in the ecosystem | [docs/FINDINGS.md](docs/FINDINGS.md): a ledger of what the vectors found in other parsers and in this kit, each with a reproduction. Example: Unstoppable Wallet read `amount=1%30` as 10 ZEC; fix proposed upstream, open: [horizontalsystems/unstoppable-wallet-android#10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080) |
 
 ## 1. Team
 - Name: Begzat (GitHub: `waynescript1-ctrl`)
