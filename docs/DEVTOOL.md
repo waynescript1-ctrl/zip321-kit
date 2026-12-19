@@ -50,3 +50,23 @@ memo (first byte 0xF5, 0xF6 with data, 0xF7 to 0xFE) only as its first byte,
 that first byte (both match) and leaves the rest out of the comparison. Every
 other memo, address, amount, label and message that devtool printed matched
 the vectors.
+
+## The live payment, seen by devtool
+
+The testnet payment in [LIVE_PAYMENT.md](LIVE_PAYMENT.md) was paid from the
+wallet whose viewing key is published in the Mör repository
+(`mor/proof/sealer.ufvk.txt`). A devtool view-only wallet made from that key
+(`wallet init-fvk`, `sync`, `enhance`, `list-tx`; no seed, no spending key)
+shows the transaction exactly as LIVE_PAYMENT.md records it:
+
+```
+9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817
+     Mined: 4762687 (2026-12-19 14:30:28.0 +00:00:00)
+  Output 0 (Ironwood)
+    Value:   0.00100000 TAZ
+    To: utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa
+    Memo: Memo::Text("zip321-kit live test 2026-12-19: this link was built by python -m zip321 make")
+```
+
+Same address as the `zip321 make --to` link, same 0.001 amount, same block,
+same 77-byte memo.
