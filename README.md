@@ -266,7 +266,7 @@ a payment link generator.
   - `pytest` ends with `N passed` and no failures: **629 passed, 0 skipped** at the commit that added this line
     (2026-12-20, Python 3.13.5, Windows 11, Node 20.19, Chrome, Edge and OpenCV: every optional part present;
     `pip install opencv-python` for the QR-decode test); the count grows as tests are added. The same day on
-    Python 3.11.9 and 3.12.10 (without OpenCV and Pillow): 682 passed, 3 skipped. Also reproduced earlier on
+    Python 3.11.9 and 3.12.10 (without OpenCV and Pillow): 626 passed, 3 skipped. Also reproduced earlier on
     Ubuntu 24.04 (Python 3.12, Node 18, no browser). Without Node.js the JavaScript tests are skipped; without
     a Chromium-based browser the page test; without OpenCV the two QR decode tests; without Pillow one PNG test.
   - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
