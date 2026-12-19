@@ -257,18 +257,18 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` ends with `N passed` and no failures: **622 passed, 0 skipped** at the commit that added this line
-    (2026-12-20, Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and OpenCV, every optional part
-    present; `pip install opencv-python` for the QR-decode test); the count grows as tests are added. Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
-    skipped there without a browser). Without Node.js the 13 JavaScript tests are skipped; without a
-    Chromium-based browser the page test is skipped; without OpenCV the two QR
-    decode tests are skipped, without Pillow one PNG test is skipped.
+  - `pytest` ends with `N passed` and no failures: **629 passed, 0 skipped** at the commit that added this line
+    (2026-12-20, Python 3.13.5, Windows 11, Node 20.19, Chrome, Edge and OpenCV: every optional part present;
+    `pip install opencv-python` for the QR-decode test); the count grows as tests are added. The same day on
+    Python 3.11.9 and 3.12.10 (without OpenCV and Pillow): 626 passed, 3 skipped. Also reproduced earlier on
+    Ubuntu 24.04 (Python 3.12, Node 18, no browser). Without Node.js the JavaScript tests are skipped; without
+    a Chromium-based browser the page test; without OpenCV the two QR decode tests; without Pillow one PNG test.
   - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
   - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
     default (the 2 skipped of the 147 vectors use the ZIP's placeholder addresses),
     `147/147` with `--include-placeholders`, the same for the Node adapter.
-  - `.github/workflows/tests.yml` runs the same on Python 3.11, 3.12 and 3.13 with
-    Node 20 and Chrome. Locally only Python 3.13 was run.
+  - `.github/workflows/tests.yml` runs the same on Python 3.11, 3.12 and 3.13 with Node 20 and Chrome
+    (`tests/test_ci.py` checks the matrix).
 
 ## 7. Project Limitations
 - Incomplete features:

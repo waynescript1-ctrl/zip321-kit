@@ -25,7 +25,7 @@ def test_workflow_is_valid_yaml_with_push_trigger_and_python_matrix():
     on = d.get("on", d.get(True))  # YAML 1.1 reads the key `on` as true
     assert "push" in on
     job = d["jobs"]["test"]
-    assert {"3.12", "3.13"} <= set(job["strategy"]["matrix"]["python"])
+    assert {"3.11", "3.12", "3.13"} <= set(job["strategy"]["matrix"]["python"])
     runs = [s.get("run", "") for s in job["steps"]]
     assert any("pip install -e \".[test]\"" in r for r in runs)
     assert any(r.strip() == "python -m pytest -q" for r in runs)
