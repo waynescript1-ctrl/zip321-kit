@@ -21,7 +21,13 @@ that creates and checks payment links and explains every error in plain words.
    ```sh
    python -m zip321 lint "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30" --lang en
    ```
-3. **Run the conformance table** (147 vectors against the built-in parser; point it at your own wallet's parser with an adapter, see section 5):
+3. **Compare a link with the invoice** (a swapped QR that keeps the 1 ZEC total but adds a recipient):
+   ```sh
+   python -m zip321 check-invoice "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=0.9&label=Coffee%20shop&address.1=tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk&amount.1=0.1" --invoice docs/invoice-example.json
+   ```
+   Exit code 1 and three lines: the amount differs, an extra recipient, same total with a different split. The page has the
+   same check in its third tab, with one-click examples.
+4. **Run the conformance table** (147 vectors against the built-in parser; point it at your own wallet's parser with an adapter, see section 5):
    ```sh
    python -m zip321 conformance
    ```
@@ -34,10 +40,18 @@ that creates and checks payment links and explains every error in plain words.
 
 Pitfalls we ran into, each with a vector: [docs/GOTCHAS.md](docs/GOTCHAS.md).
 
+## One file, offline
+
+Download **`dist/zip321-kit.html`** (one file, about 155 KiB) and open it in any browser. All scripts and styles are
+inside it, it makes no network requests (`connect-src 'none'`), and its Content-Security-Policy lists the SHA-256 hash
+of every inlined script, so no other code can run in it. It has the same three tabs as `web/index.html`: create a link,
+check a link, compare a link with an invoice. To rebuild it from `web/`: `python tools/build_single.py`
+(`--check` tells whether the committed copy is current; the tests run that check and the headless page test on both pages).
+
 ## Demo
 
 - **Link to your video presentation:** will be added with the submission.
-- **Link to your application:** the offline page `web/index.html`; there is no hosted copy. To open it, double-click the file (or open it in any browser): links, QR codes and error explanations (kk / ru / en) work without a network connection.
+- **Link to your application:** the offline page `web/index.html`, or the same page as one file, `dist/zip321-kit.html`; there is no hosted copy. To open it, double-click the file (or open it in any browser): links, QR codes and error explanations (kk / ru / en) work without a network connection.
 
 **Try it in 60 seconds** (Python 3, no dependencies):
 
@@ -201,6 +215,14 @@ a payment link generator.
   #   3 проблем(ы) найдено
   #   1. INVALID_AMOUNT in 'amount'  [ZIP 321, ZEC Transfer Amount] ...
 
+  # compare a link with a trusted invoice: exit 0 = matches, 1 = differs or invalid link, 2 = unusable invoice
+  python -m zip321 check-invoice "<zcash: link>" --invoice invoice.json --lang kk   # --json for machines
+  #   invoice.json: {"network": "test", "payments": [{"address": "...", "amount": "1.5",
+  #                  "memo": "Order 42", "label": "Coffee shop"}]}
+  #   amounts are strings (JSON numbers are not exact); memo and label are compared only when given;
+  #   addresses are equal only byte for byte: a Unified Address is NOT equal to its own receivers
+  #   or to another UA that shares one (anyone can wrap your receiver with their own Orchard receiver)
+
   # inspect an address (kind, network, UA receivers)
   python -m zip321 address u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf
 
@@ -216,6 +238,10 @@ a payment link generator.
   uri = build(Payment("ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
                    amount_zat=10_000_000, memo="Order 42"))
   req = parse(uri, network="test")          # raises Zip321Error(code, detail, param)
+
+  from zip321 import check_invoice
+  report = check_invoice(uri, {"network": "test", "payments": [{"address": "...", "amount": "0.1"}]})
+  report.ok, report.codes, report.to_json("ru")   # findings with kk/ru/en messages, side-by-side rows
   ```
   **Testing your own wallet parser.** Write an adapter that reads one URI from
   stdin and prints one JSON line: `{"ok": false, "error": "ANY"}` or
@@ -234,10 +260,10 @@ a payment link generator.
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `529 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and
+  - `579 passed` (Python 3.13.5, Windows 11, Node 20.19, with Chrome, Edge and
     OpenCV present, 2026-12-19; without OpenCV the QR-decode test is skipped,
     `pip install opencv-python` to run it). Also reproduced on Ubuntu 24.04 (Python 3.12, Node 18; the page test is
-    skipped there without a browser). Without Node.js the 7 JavaScript tests are skipped; without a
+    skipped there without a browser). Without Node.js the 11 JavaScript tests are skipped; without a
     Chromium-based browser the page test is skipped; without OpenCV the QR
     decode test is skipped.
   - What the tests cover: Bech32/Bech32m (BIP 173/350 strings), Base58Check,
@@ -251,7 +277,11 @@ a payment link generator.
     end-to-end headless browser run of `web/index.html` from disk, `lint`
     (every vector's first finding equals the parser's error, multi-problem
     links, the ZIP section of every code, translations identical to the web
-    page), property-based tests with hypothesis (round trip, canonical output,
+    page), link-vs-invoice comparison (20 hand-written vectors in
+    `zip321/vectors/invoice-vectors.json`, refused invoices, CLI exit codes, the
+    JavaScript port giving identical findings, rows and kk/ru/en messages, the
+    page's third tab and the single-file build `dist/zip321-kit.html` driven
+    headless), property-based tests with hypothesis (round trip, canonical output,
     no crashes, 1 500 mutated links through Python and JavaScript; see
     [docs/FUZZING.md](docs/FUZZING.md)) and a check that CI runs these commands.
     Without `hypothesis` the property tests are skipped.
@@ -273,6 +303,8 @@ a payment link generator.
   - The web page builds links for ZEC amounts; `req-asset` links can be checked
     there but not generated (the Python API can build them).
   - No wallet integration beyond the "open in wallet" `zcash:` link.
+  - `check-invoice` trusts the invoice it is given: it does not check who issued it (no signature). Its value is
+    that the invoice comes through a second channel the attacker who swapped the QR does not also control.
 - Known issues:
   - Case-insensitive parameter names follow the ABNF; some wallets treat names
     as case-sensitive. Those vectors are tagged `abnf-case` and can be skipped

@@ -1,5 +1,6 @@
 """docs/GOTCHAS.md names vector ids; they must exist. Plus the live testnet link (Orchard-only address)."""
 
+import json
 import re
 from pathlib import Path
 
@@ -13,12 +14,22 @@ LIVE_LINK = (
 )
 
 
+INVOICE_IDS = {v["id"] for v in json.loads((ROOT / "zip321" / "vectors" / "invoice-vectors.json").read_text(encoding="utf-8"))["vectors"]}
+
+
 def test_gotcha_vector_ids_exist():
-    ids = {v["id"] for v in conformance.load_vectors()["vectors"]}
+    ids = {v["id"] for v in conformance.load_vectors()["vectors"]} | INVOICE_IDS
     text = (ROOT / "docs" / "GOTCHAS.md").read_text(encoding="utf-8")
     named = set(re.findall(r"`((?:zip|memo|addr|amount|network)-[A-Za-z0-9,.\-_]+)`", text))
     assert named, "no vector ids found in GOTCHAS.md"
     assert named <= ids, sorted(named - ids)
+
+
+def test_gotcha_swapped_qr_row_names_invoice_vectors():
+    text = (ROOT / "docs" / "GOTCHAS.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| Swapped QR"))
+    named = set(re.findall(r"`([a-z0-9-]+)`", row)) & INVOICE_IDS
+    assert {"extra-recipient-same-total", "amount-moved-between-recipients", "ua-with-attacker-orchard"} <= named
 
 
 def test_orchard_only_live_link_carries_memo():
