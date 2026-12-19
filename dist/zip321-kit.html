@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zWMKz2wIJ3HcHKaVPOS8EwOjNP88hmeJ238OvvonTdc=' 'sha256-eKVyA1rjzEKczOjSpUxZPpNWqOwfpaKNfg2nRpF7EFU=' 'sha256-WhzoX0EH4aUAjvrComtLyA2GUwaxdbGpheQ5OCuy2wE=' 'sha256-jY9P9uZauu9VIxs4OE45BxPQ88+ronWXcYpS4a216kA=' 'sha256-bXWgO45dj4jCEv4ISQK+qSyv7LYTKaEwTXlBkyhBuL8='; style-src 'sha256-ACM3duWiiVQYJp7RUceslbEAOeU395rglubhKNdVdGE='; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zWMKz2wIJ3HcHKaVPOS8EwOjNP88hmeJ238OvvonTdc=' 'sha256-eKVyA1rjzEKczOjSpUxZPpNWqOwfpaKNfg2nRpF7EFU=' 'sha256-sNSFkwSBp/DhSavbDTvLUo0MjdvGfBOpLxJ0ZjUebsI=' 'sha256-mSGtSGUeEEwkmMCPP22oqWYQC4ZGt1SUBiAe7u14j3Y=' 'sha256-gn7qgBkG7vmfgshx0+H7tNZICu350Jg2sY0kCr5PKy0='; style-src 'sha256-ACM3duWiiVQYJp7RUceslbEAOeU395rglubhKNdVdGE='; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Zcash payment link (ZIP 321)</title>
 <style>
@@ -217,6 +217,7 @@ table.cmp tr.st-extra, table.cmp tr.st-missing { background: #fdecea; }
         <button type="button" class="link" id="ex-extra" data-i18n="exExtra"></button>
         <button type="button" class="link" id="ex-moved" data-i18n="exMoved"></button>
         <button type="button" class="link" id="ex-ua" data-i18n="exUa"></button>
+        <button type="button" class="link" id="ex-zero" data-i18n="exZero"></button>
       </span>
     </div>
     <div id="inv-out" aria-live="polite"></div>
@@ -2139,6 +2140,7 @@ var qrcodegen = new function() {
       exExtra: "Extra recipient",
       exMoved: "Amount moved between recipients",
       exUa: "Look-alike Unified Address",
+      exZero: "Try: missing zero",
       invMatch: "The link matches the invoice",
       invNoMatch: "The link does not match the invoice — do not pay",
       invBadInvoice: "The invoice cannot be used",
@@ -2236,6 +2238,7 @@ var qrcodegen = new function() {
       exExtra: "Лишний получатель",
       exMoved: "Сумма переложена между получателями",
       exUa: "Похожий единый адрес",
+      exZero: "Попробуйте: пропущенный ноль",
       invMatch: "Ссылка совпадает со счётом",
       invNoMatch: "Ссылка не совпадает со счётом — не платите",
       invBadInvoice: "Счёт нельзя использовать",
@@ -2333,6 +2336,7 @@ var qrcodegen = new function() {
       exExtra: "Артық алушы",
       exMoved: "Сома алушылар арасында ауыстырылған",
       exUa: "Ұқсас бірыңғай мекенжай",
+      exZero: "Байқап көріңіз: түсіп қалған нөл",
       invMatch: "Сілтеме шотпен сәйкес",
       invNoMatch: "Сілтеме шотпен сәйкес емес — төлемеңіз",
       invBadInvoice: "Шотты пайдалану мүмкін емес",
@@ -2585,6 +2589,16 @@ var qrcodegen = new function() {
       ru: "Строка {line}: по счёту {exp} ZEC на {addr}, а ссылка просит {got} ZEC.",
       kk: "{line}-жол: шот бойынша {addr} мекенжайына {exp} ZEC, ал сілтеме {got} ZEC сұрайды.",
     },
+    AMOUNT_DECIMAL_SHIFT: {
+      en: "Line {line}: looks like a misplaced decimal point: {got} ZEC instead of {exp} ZEC, {factor}× more. Count the zeros before paying.",
+      ru: "Строка {line}: похоже, запятая не на месте: {got} ZEC вместо {exp} ZEC — в {factor} раз больше. Пересчитайте нули перед оплатой.",
+      kk: "{line}-жол: үтір орнында емес сияқты: {exp} ZEC орнына {got} ZEC — {factor} есе көп. Төлемес бұрын нөлдерді санаңыз.",
+    },
+    AMOUNT_DECIMAL_SHIFT_LESS: {
+      en: "Line {line}: looks like a misplaced decimal point: {got} ZEC instead of {exp} ZEC, {factor}× less. Count the zeros before paying.",
+      ru: "Строка {line}: похоже, запятая не на месте: {got} ZEC вместо {exp} ZEC — в {factor} раз меньше. Пересчитайте нули перед оплатой.",
+      kk: "{line}-жол: үтір орнында емес сияқты: {exp} ZEC орнына {got} ZEC — {factor} есе аз. Төлемес бұрын нөлдерді санаңыз.",
+    },
     AMOUNT_MISSING: {
       en: "Line {line}: the invoice asks {exp} ZEC to {addr}, the link has no amount, so the payer would type it by hand.",
       ru: "Строка {line}: по счёту {exp} ZEC на {addr}, а в ссылке суммы нет — плательщик введёт её вручную.",
@@ -2703,7 +2717,7 @@ var qrcodegen = new function() {
   const NETWORKS = ["main", "test", "regtest"];
   const NETWORK_NAMES = { main: "mainnet", test: "testnet", regtest: "regtest" };
   const OK_CODES = ["ALL_MATCH", "MATCH"];
-  const NOTE_CODES = ["SHARES_RECEIVER"];
+  const NOTE_CODES = ["SHARES_RECEIVER", "AMOUNT_DECIMAL_SHIFT"];
   const MONEY_CODES = ["ADDRESS_DIFFERS", "AMOUNT_DIFFERS", "AMOUNT_MISSING", "ASSET_INSTEAD", "MISSING_RECIPIENT", "EXTRA_RECIPIENT", "NETWORK_DIFFERS"];
   const TC_NAMES = { 0: "p2pkh", 1: "p2sh", 2: "sapling", 3: "orchard" };
   const NONE = "—";
@@ -2803,6 +2817,17 @@ var qrcodegen = new function() {
   }
 
   // ------------------------------------------------------------ comparison
+  // [factor, "more"|"less"] when `got` is `expected` with the decimal point moved (0.012 for 0.0012), else null
+  function decimalShift(expected, got) {
+    if (expected <= 0n || got <= 0n || expected === got) return null;
+    const big = expected > got ? expected : got, small = expected > got ? got : expected;
+    if (big % small !== 0n) return null;
+    let q = big / small;
+    const factor = q;
+    while (q % 10n === 0n) q /= 10n;
+    if (q !== 1n) return null;
+    return [factor, got > expected ? "more" : "less"];
+  }
   const amt = (z) => (z === null ? NONE : Z.formatAmount(z));
   const eqBytes = (a, b) => (a === null || b === null ? a === b : a.length === b.length && a.every((x, i) => x === b[i]));
   function F(code, line, payment, values) { return { code, ok: OK_CODES.includes(code), line: line === undefined ? null : line, payment: payment === undefined ? null : payment, values: values || {} }; }
@@ -2853,7 +2878,11 @@ var qrcodegen = new function() {
         const v = { addr: ln.address, exp: amt(ln.amountZat) };
         if (p.asset !== null) findings.push(F("ASSET_INSTEAD", ln.line, pos, v));
         else if (p.amountZat === null) findings.push(F("AMOUNT_MISSING", ln.line, pos, v));
-        else findings.push(F("AMOUNT_DIFFERS", ln.line, pos, Object.assign(v, { got: amt(p.amountZat) })));
+        else {
+          findings.push(F("AMOUNT_DIFFERS", ln.line, pos, Object.assign({}, v, { got: amt(p.amountZat) })));
+          const shift = decimalShift(ln.amountZat, p.amountZat);
+          if (shift) findings.push(F("AMOUNT_DECIMAL_SHIFT", ln.line, pos, { exp: v.exp, got: amt(p.amountZat), factor: shift[0].toString(), dir: shift[1] }));
+        }
       }
       if (ln.memoGiven && !eqBytes(p.memo, ln.memo)) findings.push(F("MEMO_DIFFERS", ln.line, pos, { addr: ln.address, exp: memoText(ln.memo), got: memoText(p.memo) }));
       if (ln.label !== null && p.label !== ln.label) findings.push(F("LABEL_DIFFERS", ln.line, pos, { exp: JSON.stringify(ln.label), got: p.label === null ? NONE : JSON.stringify(p.label) }));
@@ -2884,7 +2913,7 @@ var qrcodegen = new function() {
   const short = (a) => (a.length <= 22 ? a : a.slice(0, 12) + "…" + a.slice(-6));
   /** Fill a message template. `messages` is Zip321I18N.INVOICE, `errors` is Zip321I18N.ERRORS. */
   function render(f, lang, messages, errors) {
-    const tr = messages[f.code];
+    const tr = f.code === "AMOUNT_DECIMAL_SHIFT" && f.values.dir === "less" ? messages[f.code + "_LESS"] : messages[f.code];
     let text = tr[lang] || tr.en;
     const vals = Object.assign({}, f.values);
     if (f.line !== null) vals.line = String(f.line);
@@ -2895,7 +2924,7 @@ var qrcodegen = new function() {
     return text;
   }
 
-  return { checkInvoice, loadInvoice, render, addressIdentity, sharedReceivers, InvoiceError, NOTE_CODES };
+  return { checkInvoice, loadInvoice, render, decimalShift, addressIdentity, sharedReceivers, InvoiceError, NOTE_CODES };
 });
 </script>
 <script>
@@ -3213,7 +3242,7 @@ var qrcodegen = new function() {
 
   // ---------------------------------------------------------- compare with an invoice
   // The same cases as zip321/vectors/invoice-vectors.json (extra-recipient-same-total,
-  // amount-moved-between-recipients, ua-with-attacker-orchard); tests/test_web_js.py checks they stay equal.
+  // amount-moved-between-recipients, ua-with-attacker-orchard, missing-zero); tests/test_web_js.py checks they stay equal.
   const INV_EXAMPLES = {
     "ex-extra": {
       uri: "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=0.9&address.1=tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk&amount.1=0.1",
@@ -3226,6 +3255,10 @@ var qrcodegen = new function() {
     "ex-ua": {
       uri: "zcash:utest16qthv653jvfv6m2jdr83976pdyy2k4ff9d50wktx0s8lhg55ymrx6fwsgmja58adfcvqsy2492kzp996raxf72sqkk5v4sv3w2n4ql0kj7greyfkuyvz6ar7dk6mzxfn7ru57jg5wv3zuqhckcmrwculyhmgexsm4j8ptyy4cvjxmkd4?amount=1",
       invoice: { network: "test", payments: [{ address: "utest1nj700jw4dzv4ahjwh3cqf8d3zxu9ktyp6dz5lltl6ynnlwwjdqrscey5vu06n9x95mgurhthxlm8ju983zk09cpquc6gs7zmez56rqkcvs6jmalt98srfjsr8gzjvchu4967ufp7q26t9q2aj4ennu9346gz5caela5vrat8dq4wflp4", amount: "1" }] },
+    },
+    "ex-zero": {
+      uri: "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.012",
+      invoice: { network: "test", payments: [{ address: "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU", amount: "0.0012" }] },
     },
   };
   for (const [id, ex] of Object.entries(INV_EXAMPLES)) {

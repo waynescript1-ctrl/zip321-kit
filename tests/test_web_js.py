@@ -192,7 +192,7 @@ def test_page_invoice_examples_are_the_vectors():
 
     vectors = {v["id"]: v for v in json.loads((ROOT / "zip321" / "vectors" / "invoice-vectors.json").read_text(encoding="utf-8"))["vectors"]}
     app = (WEB / "app.js").read_text(encoding="utf-8")
-    for vid in ("extra-recipient-same-total", "amount-moved-between-recipients", "ua-with-attacker-orchard"):
+    for vid in ("extra-recipient-same-total", "amount-moved-between-recipients", "ua-with-attacker-orchard", "missing-zero"):
         v = vectors[vid]
         assert f'uri: "{v["uri"]}"' in app, vid
         for p in v["invoice"]["payments"]:

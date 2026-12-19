@@ -180,6 +180,16 @@ function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? 
   await evaluate("document.querySelector('#ex-ua').click()");
   inv = await evaluate("document.querySelector('#inv-out').textContent");
   expect(inv.includes("share a sapling receiver") && inv.includes("byte-for-byte"), "look-alike Unified Address is explained");
+  await evaluate("document.querySelector('#ex-zero').click()");
+  inv = await evaluate("document.querySelector('#inv-out').textContent");
+  expect(inv.includes("misplaced decimal point: 0.012 ZEC instead of 0.0012 ZEC, 10× more"), "missing zero is reported as a misplaced decimal point");
+  expect(await evaluate("document.querySelectorAll('#inv-out li.note').length === 1"), "the decimal-shift finding is shown as a note");
+  await evaluate("document.querySelector('[data-lang=ru]').click()");
+  expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("в 10 раз больше"), "missing zero in Russian");
+  await evaluate("document.querySelector('[data-lang=kk]').click()");
+  expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("10 есе көп"), "missing zero in Kazakh");
+  await evaluate("document.querySelector('[data-lang=en]').click()");
+  await shot("invoice-missing-zero-en.png");
   await evaluate("(() => { const u = document.querySelector('#inv-uri'); u.value = 'zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1'; u.dispatchEvent(new Event('input')); })()");
   await evaluate("(() => { const j = document.querySelector('#inv-json'); j.value = JSON.stringify({network: 'test', payments: [{address: 'tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU', amount: '1'}]}); j.dispatchEvent(new Event('input')); })()");
   expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("matches the invoice"), "a matching link is accepted");

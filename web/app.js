@@ -312,7 +312,7 @@
 
   // ---------------------------------------------------------- compare with an invoice
   // The same cases as zip321/vectors/invoice-vectors.json (extra-recipient-same-total,
-  // amount-moved-between-recipients, ua-with-attacker-orchard); tests/test_web_js.py checks they stay equal.
+  // amount-moved-between-recipients, ua-with-attacker-orchard, missing-zero); tests/test_web_js.py checks they stay equal.
   const INV_EXAMPLES = {
     "ex-extra": {
       uri: "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=0.9&address.1=tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk&amount.1=0.1",
@@ -325,6 +325,10 @@
     "ex-ua": {
       uri: "zcash:utest16qthv653jvfv6m2jdr83976pdyy2k4ff9d50wktx0s8lhg55ymrx6fwsgmja58adfcvqsy2492kzp996raxf72sqkk5v4sv3w2n4ql0kj7greyfkuyvz6ar7dk6mzxfn7ru57jg5wv3zuqhckcmrwculyhmgexsm4j8ptyy4cvjxmkd4?amount=1",
       invoice: { network: "test", payments: [{ address: "utest1nj700jw4dzv4ahjwh3cqf8d3zxu9ktyp6dz5lltl6ynnlwwjdqrscey5vu06n9x95mgurhthxlm8ju983zk09cpquc6gs7zmez56rqkcvs6jmalt98srfjsr8gzjvchu4967ufp7q26t9q2aj4ennu9346gz5caela5vrat8dq4wflp4", amount: "1" }] },
+    },
+    "ex-zero": {
+      uri: "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.012",
+      invoice: { network: "test", payments: [{ address: "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU", amount: "0.0012" }] },
     },
   };
   for (const [id, ex] of Object.entries(INV_EXAMPLES)) {
