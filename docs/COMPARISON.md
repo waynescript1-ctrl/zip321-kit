@@ -12,8 +12,8 @@ where each feature lives in this repository and which test covers it.
 | Shielded-only guard | "Shielded-only privacy guard" | `zip321/shielded.py`, `--shielded-only` for `make`, `qr`, `parse`; "Shielded only" switch on the page. Flags t-addresses, TEX and Unified Addresses that carry a P2PKH/P2SH receiver; [tests/test_shielded.py](../tests/test_shielded.py) (every official UA vector), `test_js_shielded_only_equals_python` in [tests/test_web_js.py](../tests/test_web_js.py) |
 | Multi-recipient payments | "Multi-recipient payments" | `paramindex` in `build` / `parse`, "Add recipient" on the page, per-recipient memos; [tests/test_uri.py](../tests/test_uri.py); link-vs-invoice check catches an added or swapped recipient: [tests/test_invoice.py](../tests/test_invoice.py) |
 | QR code and PNG export | "QR code generation and PNG export" | `zip321/qr.py`: SVG, PNG (standard library only), terminal; CLI `qr --png`, `make --png`; page buttons Download PNG / SVG, files named `zcash-payment-<hash>`; [tests/test_qr.py](../tests/test_qr.py), [tests/test_qr_png.py](../tests/test_qr_png.py) (pixels read back against the matrix, OpenCV decode), headless page check in [tools/browser_check.js](../tools/browser_check.js) |
-| Python API and CLI | "Python API and CLI" | `zip321/__init__.py`; CLI `make`, `qr`, `parse`, `lint`, `check-invoice`, `guard`, `mcp`, `scan`, `privacy`, `walletconnect`, `address`, `conformance`, `adapter`; [tests/test_cli.py](../tests/test_cli.py) |
-| Automated tests | "25/25 automated tests passed" | `python -m pytest -q`: 909 tests, all passed with every optional part present; the exact counts per system are in [README §6](../README.md#6-testing); CI on Python 3.11 to 3.13 ([.github/workflows/tests.yml](../.github/workflows/tests.yml)) |
+| Python API and CLI | "Python API and CLI" | `zip321/__init__.py`; CLI `make`, `qr`, `parse`, `lint`, `check-invoice`, `guard`, `mcp`, `scan`, `privacy`, `walletconnect`, `address`, `memo`, `conformance`, `adapter`; [tests/test_cli.py](../tests/test_cli.py) |
+| Automated tests | "25/25 automated tests passed" | `python -m pytest -q`: 912 tests, all passed with every optional part present; the exact counts per system are in [README §6](../README.md#6-testing); CI on Python 3.11 to 3.13 ([.github/workflows/tests.yml](../.github/workflows/tests.yml)) |
 | Other parsers checked | not listed | the same vectors run against the `zip321` Rust crate, Unstoppable Wallet's parser, two npm packages and `zcash-devtool`; our parser run against ZecDev's 51-vector corpus written by others (48/51, the 3 differences explained): [CONFORMANCE.md](CONFORMANCE.md) |
 | Link compared with an invoice | not listed | `check-invoice`, third tab of the page: [tests/test_invoice.py](../tests/test_invoice.py) |
 | Languages | not listed | kk / ru / en for the page, error codes and `lint`: `test_translations_complete` in [tests/test_web_js.py](../tests/test_web_js.py) |
@@ -37,3 +37,73 @@ the same ground already runs here, and what does not.
 
 The two fit together: a devtools panel could call the same vectors and the same `lint` codes, so a web
 developer sees why a link fails in the words the ZIP uses.
+
+## Next to Z-Lens
+
+[Z-Lens](https://github.com/peri-ml/z-lens) (MIT, Python) is an offline ZIP 321 inspector and
+builder with a Streamlit workbench. It was cloned at commit `d72dd7a` (2026-12-20), installed in its
+own virtual environment, and its parser `zlens.zip321.parse_zip321_uri` was run against the same 147
+vectors as every other parser in [CONFORMANCE.md](CONFORMANCE.md), through
+[`tools/conformance/zlens/zlens_adapter.py`](../tools/conformance/zlens/zlens_adapter.py). Its own test
+suite in that environment: 258 passed, 2 skipped, 1 failed (a check of its README text). The raw run, with
+Z-Lens's message for every vector that did not pass, is in [runs/zlens-2026-12-20.txt](runs/zlens-2026-12-20.txt);
+every outcome in [`tools/conformance/results/z-lens-d72dd7a-python.json`](../tools/conformance/results/z-lens-d72dd7a-python.json).
+
+### What each does
+
+| | Z-Lens `d72dd7a` | zip321-kit |
+|---|---|---|
+| ZIP 321 parse and build, multi-recipient | yes (CLI `inspect`, `build`; Streamlit) | yes (CLI `parse`, `lint`, `make`; page) |
+| `req-asset` payments | rejected as unsupported (stated in its README) | parsed and built |
+| Addresses | transparent, Sapling, TEX, Unified rev0 with F4Jumble and receiver layout; rev2 (`zu`/`tu`) refused as draft | the same, plus ZIP 316 rev2 draft prefixes; main, test, regtest |
+| Network argument (refuse the other network) | none | `--network` |
+| Memo tools | `memo encode/decode` with UTF-8 byte budget | `memo encode/decode` (added after this comparison), bytes left, hex, ZIP 302 kind |
+| Link compared with a trusted invoice | `diff` (exit 0 / 1 / 2) | `check-invoice` (exit 0 / 1 / 2) |
+| Privacy notes | privacy classification of a request | `privacy`, shielded-only and Orchard-only switches |
+| Secrets in input | heuristic seed/key detection on inputs | `scan PATH` over files and logs |
+| Wallet behaviour | heuristic wallet-compatibility notes (stated as advisory) | none as notes; instead the vectors run against 9 other parsers, including the ones wallet SDKs link |
+| Guard / allowlist for AI agents | no | `guard` (ALLOW/DENY under a payee policy) |
+| MCP server | no | `mcp` |
+| Browser extension | no | Chrome extension (`extension/`) |
+| Network use | none: no lookups; Streamlit serves the UI on localhost, usage stats off in its config | none: one offline HTML file, `connect-src 'none'` |
+| QR | `qrcode[pil]` in the Streamlit UI | standard-library SVG, PNG and terminal QR, CLI and page |
+| UI | Streamlit workbench (needs a Python server), English | single HTML file, kk / ru / en |
+| KZT | ZEC / USD / KZT conversion from static, labeled demo rates (no live rate) | none |
+| Paid on testnet | Zingo PC, 0.1 TAZ with memo (its `docs/wallet-observations.md`) | Unstoppable KZ on an Android emulator and a desktop wallet ([LIVE_PAYMENT.md](LIVE_PAYMENT.md)) |
+| Tests | 261 collected | the count in [README §6](../README.md#6-testing) |
+
+### Measured: the 147 vectors
+
+**137/147** (valid accepted 38/45, invalid rejected 99/102). Error codes are not compared: Z-Lens
+returns messages, not codes. By group: memo 22/22, multi 10/10, text 11/11, the `unstoppable-pr` set
+56/56, ZIP 321 examples 13/14, amount 23/24, address 25/27, syntax 7/11, abnf-case 0/2.
+
+The ten vectors where it differs from the expected result:
+
+| vector | input | expected per ZIP 321 | Z-Lens |
+|---|---|---|---|
+| `key-uppercase` | `?AMOUNT=1` | accept, amount 1 ZEC (ABNF literals are case-insensitive, RFC 5234 §2.3) | accepts, ignores `AMOUNT` as an unknown optional parameter: the request has no amount |
+| `key-case-duplicate` | `?amount=1&Amount=2` | reject: the same key twice | accepts with amount 1, `Amount` ignored |
+| `unknown-optional-needs-address` | `zcash:<zs1…>?foo.3=x` | reject: any parameter with index 3 needs `address.3` | accepts, `foo.3` ignored with a warning |
+| `empty-params-between` | `?amount=1&&message=hi` | accept: `zcashparam` is optional in the grammar | rejects ("Empty query parameter segment") |
+| `empty-query` | `zcash:<zs1…>?` | accept, same grammar rule | rejects ("Empty query string after '?'") |
+| `amount-valid-0` | `?amount=0` | accept, 0 zatoshi | rejects; its README states this as its own policy, not a ZIP 321 rule |
+| `zip-valid-assets-fixed`, `asset-ua-orchard` | `req-asset=…` | accept | rejects: `req-asset` unsupported, as its README states |
+| `addr-ua-rev2-tu-transparent` | `zcash:tutest1…` | accept (ZIP 316 rev2 draft) | rejects: rev2 prefixes not validated, as its message states |
+| `network-context-mismatch` | mainnet `t1…` in a testnet context | reject | accepts: its parser takes no network argument, so this vector cannot be expressed |
+
+Five of the ten are choices Z-Lens documents (zero amount, `req-asset`, rev2, no network argument).
+The first five are grammar readings. Of those, `key-uppercase`, `key-case-duplicate` and
+`empty-params-between` are also not passed by the `zip321` crate 0.11.0 and zcash-devtool;
+`unknown-optional-needs-address` and `empty-query` are passed by both ([CONFORMANCE.md](CONFORMANCE.md)). Z-Lens accepts
+none of the invalid vectors about memos, amounts, percent-encoding or `req-` parameters.
+
+### What Z-Lens has that this kit does not
+
+- A Streamlit builder with forms for several recipients, a fiat (USD/KZT) input with labeled static rates,
+  privacy classification and wallet notes on one screen.
+- Fiat conversion at all: this kit has no KZT or USD amounts.
+- Wallet-compatibility notes per address kind (advisory, as it says).
+- A memo encode/decode command with a byte budget: the kit had the functions but no command; `memo`
+  was added after this comparison ([tests/test_cli.py](../tests/test_cli.py)).
+

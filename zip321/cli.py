@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,address,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,address,memo,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .lint import LANGS, format_report, lint
 from .qr import qr_filename, qr_png, qr_svg, qr_terminal
 from .shielded import require_orchard_issues, shielded_only_issues
 from .textsafety import text_safety_issues
-from .uri import Payment, build, parse, parse_amount
+from .uri import MEMO_MAX, Payment, build, decode_memo, encode_memo, parse, parse_amount
 
 SHIELDED_HELP = "refuse transparent recipients and Unified Addresses with a transparent receiver (ZIP 316)"
 ORCHARD_HELP = "refuse recipients without an Orchard receiver: transparent, TEX, Sapling, and Unified Addresses with no Orchard receiver (ZIP 316)"
@@ -282,6 +282,43 @@ def _cmd_address(args) -> int:
     return 0
 
 
+def memo_kind(memo: bytes) -> str:
+    """ZIP 302 reading of a memo's first byte."""
+    if not memo or memo[0] <= 0xF4:
+        return "text"
+    if memo[0] == 0xF6 and not any(memo[1:]):
+        return "no-memo"
+    if memo[0] in (0xF5, 0xFF):
+        return "arbitrary-data"
+    return "reserved"
+
+
+def memo_info(memo: bytes) -> dict:
+    try:
+        text = memo.decode("utf-8")
+    except UnicodeDecodeError:
+        text = None
+    return {
+        "base64url": encode_memo(memo),
+        "bytes": len(memo),
+        "remaining": MEMO_MAX - len(memo),
+        "hex": memo.hex(),
+        "text": text,
+        "zip302": memo_kind(memo),
+    }
+
+
+def _cmd_memo(args) -> int:
+    value = sys.stdin.buffer.read().decode("utf-8").rstrip("\r\n") if args.value == "-" else args.value
+    try:
+        memo = value.encode("utf-8") if args.mode == "encode" else decode_memo(value)
+        out = memo_info(memo)
+    except Zip321Error as exc:
+        return _fail(exc)
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
 def _cmd_conformance(args) -> int:
     doc = conformance.load_vectors(args.vectors)
     skip = [] if args.include_placeholders else list(conformance.DEFAULT_SKIP)
@@ -419,6 +456,14 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")
     a.set_defaults(func=_cmd_address)
+
+    m = sub.add_parser(
+        "memo",
+        help="encode UTF-8 text as a ZIP 321 memo, or decode one; shows bytes left of 512 and the ZIP 302 kind",
+    )
+    m.add_argument("mode", choices=["encode", "decode"])
+    m.add_argument("value", help="text to encode, or unpadded base64url to decode; '-' reads stdin")
+    m.set_defaults(func=_cmd_memo)
 
     c = sub.add_parser(
         "conformance",

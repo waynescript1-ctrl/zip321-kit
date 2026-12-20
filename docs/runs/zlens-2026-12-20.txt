@@ -1,0 +1,247 @@
+Z-Lens conformance run, 2026-12-20
+Z-Lens: https://github.com/peri-ml/z-lens commit d72dd7af38abbae1b0e77161a54ee1ae440fdeac (2026-12-20 07:43 +0500)
+Parser called: zlens.zip321.parse_zip321_uri, installed with `pip install <clone>` in its own venv
+Host: Windows 11, Python 3.13.5 (zip321-kit side and the Z-Lens venv)
+Vectors: zip321/vectors/zip321-vectors.json, all 147 (placeholder ones included)
+Command:
+  python tools/conformance/report.py --out <dir> \
+    --parser "Z-Lens d72dd7a (Python)=<zlens-venv>\Scripts\python.exe -I tools/conformance/zlens/zlens_adapter.py"
+Z-Lens has no network argument and no switch to skip address checks: ZIP321_NETWORK and
+ZIP321_SKIP_ADDRESS_CHECK are ignored by the adapter. Z-Lens returns messages, not codes: error codes not compared.
+
+Z-Lens's own test suite in the same venv (python -I -m pytest -q, from its clone):
+  1 failed, 258 passed, 2 skipped in 2.44s
+  the failure: tests/test_offline_guarantees.py::test_readme_documents_offline_mode_and_ai_assistance (a README text check)
+
+---- report.py output ----
+| vector group | n | Z-Lens d72dd7a (Python) |
+|---|---:|---:|
+| all | 147 | 137/147 |
+| zip-321-example | 14 | 13/14 |
+| unstoppable-pr | 56 | **56/56** |
+| syntax | 11 | 7/11 |
+| text | 11 | **11/11** |
+| amount | 24 | 23/24 |
+| memo | 22 | **22/22** |
+| multi | 10 | **10/10** |
+| address | 27 | 25/27 |
+| unified | 11 | 10/11 |
+| asset | 7 | 6/7 |
+| abnf-case | 2 | 0/2 |
+| network-context | 2 | 1/2 |
+| zip316-rev2 | 3 | 2/3 |
+| *valid vectors accepted* | 45 | 38/45 |
+| *invalid vectors rejected* | 102 | 99/102 |
+
+#### Z-Lens d72dd7a (Python): 137/147
+
+- `zip-valid-assets-fixed`: rejected (None), expected valid
+- `amount-valid-0`: rejected (None), expected valid
+- `unknown-optional-needs-address`: accepted, expected rejection (MISSING_ADDRESS)
+- `empty-params-between`: rejected (None), expected valid
+- `empty-query`: rejected (None), expected valid
+- `key-uppercase`: payment 0: amount_zat = None, expected '100000000'
+- `key-case-duplicate`: accepted, expected rejection (DUPLICATE_PARAM)
+- `addr-ua-rev2-tu-transparent`: rejected (None), expected valid
+- `network-context-mismatch`: accepted, expected rejection (NETWORK_MISMATCH)
+- `asset-ua-orchard`: rejected (None), expected valid
+
+---- every vector that did not pass: Z-Lens output ----
+zip-valid-assets-fixed  expected valid
+  uri: zcash:?address=utest1qpsw0d7s6e5t7dv8x8yyw5e4v4jh8p5kux6g5v4kthh0nngwh2c5ue2x8p3wxy7qsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7egr7p&req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_&address.1=utest1qplk9cnv5u2r0z8a3g7yyjv4x3v5h4d0nx3uq36zj2u4p6h9ty4g8r9xk2q0d2n7qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4u3aq&req-asset.1=AJDQAwAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_
+  reason: rejected (None), expected valid
+  z-lens: {"ok": false, "detail": ["Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified.", "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified.", "Recipient address invalid: Bech32/Bech32m checksum verification failed.", "Recipient.1 address invalid: Bech32/Bech32m checksum verification failed."]}
+
+amount-valid-0  expected valid
+  uri: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0
+  reason: rejected (None), expected valid
+  z-lens: {"ok": false, "detail": ["Recipient amount error: Z-Lens application policy rejects amount=0; ZIP 321's amount grammar does not prohibit zero."]}
+
+unknown-optional-needs-address  expected invalid (MISSING_ADDRESS)
+  uri: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?foo.3=x
+  reason: accepted, expected rejection (MISSING_ADDRESS)
+  z-lens: {"ok": true, "payments": [{"index": 0, "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn", "amount_zat": null, "memo_hex": null, "label": null, "message": null}], "warnings": ["Unknown optional parameter 'foo.3' ignored."]}
+
+empty-params-between  expected valid
+  uri: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&&message=hi
+  reason: rejected (None), expected valid
+  z-lens: {"ok": false, "detail": ["Empty query parameter segment is not permitted."]}
+
+empty-query  expected valid
+  uri: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?
+  reason: rejected (None), expected valid
+  z-lens: {"ok": false, "detail": ["Empty query string after '?' is not permitted."]}
+
+key-uppercase  expected valid
+  uri: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?AMOUNT=1
+  reason: payment 0: amount_zat = None, expected '100000000'
+  z-lens: {"ok": true, "payments": [{"index": 0, "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn", "amount_zat": null, "memo_hex": null, "label": null, "message": null}], "warnings": ["Unknown optional parameter 'AMOUNT' ignored."]}
+
+key-case-duplicate  expected invalid (DUPLICATE_PARAM)
+  uri: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=1&Amount=2
+  reason: accepted, expected rejection (DUPLICATE_PARAM)
+  z-lens: {"ok": true, "payments": [{"index": 0, "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn", "amount_zat": "100000000", "memo_hex": null, "label": null, "message": null}], "warnings": ["Unknown optional parameter 'Amount' ignored."]}
+
+addr-ua-rev2-tu-transparent  expected valid
+  uri: zcash:tutest1l49sl4f7ef80rnupvlhesuyvkhhv8glctjrfz27afzsv4033x7qwllqv25dxxy3z8aq?amount=1
+  reason: rejected (None), expected valid
+  z-lens: {"ok": false, "detail": ["Recipient address invalid: ZIP 316 Revision 2 (Draft) prefixes (zu/tu) are not validated as Active Revision 0 in Z-Lens MVP."]}
+
+network-context-mismatch  expected invalid (NETWORK_MISMATCH), network=test
+  uri: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1
+  reason: accepted, expected rejection (NETWORK_MISMATCH)
+  z-lens: {"ok": true, "payments": [{"index": 0, "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC", "amount_zat": "100000000", "memo_hex": null, "label": null, "message": null}], "warnings": []}
+
+asset-ua-orchard  expected valid
+  uri: zcash:utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q?req-asset=AEcnAAAAAAAAAADerb7v3q2-796tvu_erb7v3q2-796tvu_erb7v3q2-7xEiM0RVZneImQCqu8zd7v8AESIzRFVmd4iZqrvM3e7_
+  reason: rejected (None), expected valid
+  z-lens: {"ok": false, "detail": ["Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified."]}
+
+---- all outcomes ----
+PASS zip-valid-sapling-memo
+PASS zip-valid-two-recipients
+PASS zip-valid-assets-as-published
+FAIL zip-valid-assets-fixed
+PASS zip-invalid-missing-address-0
+PASS zip-invalid-missing-address-1
+PASS zip-invalid-index-zero
+PASS zip-invalid-duplicate-amount
+PASS zip-invalid-duplicate-amount-1
+PASS zip-invalid-pct-in-amount
+PASS zip-invalid-pct-in-name
+PASS zip-invalid-pct-in-address
+PASS zip-invalid-authority
+PASS zip-invalid-asset-sapling
+PASS amount-valid-50.00
+PASS amount-valid-50
+PASS amount-valid-050
+PASS amount-valid-0.5
+PASS amount-valid-00.500
+FAIL amount-valid-0
+PASS amount-valid-0.00000001
+PASS amount-valid-21000000
+PASS amount-valid-21000000.00000000
+PASS amount-valid-0000000000000000000001
+PASS amount-invalid-50,000.00
+PASS amount-invalid-50,00
+PASS amount-invalid-50.
+PASS amount-invalid-.5
+PASS amount-invalid-0.123456789
+PASS amount-invalid-empty
+PASS amount-invalid--1
+PASS amount-invalid-+1
+PASS amount-invalid-1e3
+PASS amount-invalid-1.2.3
+PASS amount-invalid-21000000.00000001
+PASS amount-invalid-99999999999
+PASS amount-invalid-0x10
+PASS amount-invalid-１
+PASS memo-unpadded-2
+PASS memo-empty
+PASS memo-512
+PASS memo-dash-underscore
+PASS memo-513
+PASS memo-padded
+PASS memo-padded-2
+PASS memo-plus
+PASS memo-slash
+PASS memo-bad-length
+PASS memo-noncanonical
+PASS memo-pct
+PASS memo-to-t1
+PASS memo-to-t3
+PASS memo-to-tm
+PASS memo-to-t2
+PASS memo-to-tex
+PASS memo-to-textest
+PASS memo-to-transparent-index-2
+PASS memo-empty-to-transparent
+PASS memo-to-ua
+PASS req-unknown
+PASS req-unknown-valueless
+PASS req-unknown-indexed
+PASS unknown-optional
+PASS unknown-optional-valueless
+FAIL unknown-optional-needs-address
+PASS unknown-duplicate
+PASS dup-path-and-param
+PASS dup-memo
+PASS dup-label
+PASS dup-address-1
+PASS valueless-address
+PASS valueless-amount
+PASS valueless-memo
+PASS valueless-label
+PASS valueless-message
+PASS valueless-amount.1
+PASS empty-address-param
+PASS empty-address-1
+PASS empty-request
+PASS no-payments
+PASS no-payments-amps
+PASS amount-only
+PASS unknown-only
+PASS multi-sparse-indices
+PASS multi-order-free
+PASS multi-path-plus-indexed
+PASS index-five-digits
+PASS index-leading-zero
+PASS index-empty
+PASS index-nonnumeric
+PASS index-negative
+PASS label-utf8
+PASS label-encoded-amp-equals
+PASS label-plus-literal
+PASS label-empty
+PASS label-allowed-delims
+PASS label-bad-escape
+PASS label-truncated-escape
+PASS label-bad-utf8
+PASS label-equals
+PASS label-space
+PASS label-slash
+PASS fragment
+PASS name-starts-digit
+PASS name-underscore
+FAIL empty-params-between
+FAIL empty-query
+PASS address-only
+PASS not-zcash
+PASS path-bad-char
+PASS scheme-uppercase
+FAIL key-uppercase
+FAIL key-case-duplicate
+PASS addr-t1
+PASS addr-t3
+PASS addr-t2
+PASS addr-zs
+PASS addr-tex
+PASS addr-textest
+PASS addr-ua-main
+PASS addr-ua-test
+PASS addr-sapling-uppercase
+PASS addr-sapling-mixedcase
+PASS addr-t1-checksum
+PASS addr-zs-checksum
+PASS addr-ua-checksum
+PASS addr-sapling-bech32m
+PASS addr-sprout
+PASS addr-garbage
+PASS addr-btc
+PASS addr-ua-transparent-only
+PASS addr-ua-p2pkh-and-p2sh
+PASS addr-ua-descending
+PASS addr-ua-wrong-padding
+FAIL addr-ua-rev2-tu-transparent
+PASS addr-ua-rev2-tu-memo
+PASS addr-ua-rev2-zu-transparent
+PASS addr-mixed-networks
+FAIL network-context-mismatch
+PASS network-context-match
+FAIL asset-ua-orchard
+PASS asset-ua-no-orchard
+PASS asset-sapling
+PASS asset-with-amount
+PASS asset-version-1
+PASS asset-short
+PASS asset-valueless

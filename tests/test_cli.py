@@ -102,3 +102,36 @@ def test_adapter_stdin(tmp_path):
     r = subprocess.run([sys.executable, "-m", "zip321", "adapter"], input=f"zcash:{T1}?memo=SGk\n".encode(),
                        capture_output=True, cwd=ROOT)
     assert json.loads(r.stdout)["error"] == "MEMO_ON_TRANSPARENT"
+
+
+def test_memo_encode_decode_round_trip(capsys):
+    assert main(["memo", "encode", "Счёт 42"]) == 0
+    enc = json.loads(capsys.readouterr().out)
+    assert enc["base64url"] == "0KHRh9GR0YIgNDI" and enc["bytes"] == 11 and enc["remaining"] == 501
+    assert enc["zip302"] == "text"
+    assert main(["memo", "decode", enc["base64url"]]) == 0
+    dec = json.loads(capsys.readouterr().out)
+    assert dec["text"] == "Счёт 42" and dec["hex"] == "Счёт 42".encode().hex()
+    # the same memo the parser reads out of a link
+    assert parse(f"zcash:{ZTS}?memo={enc['base64url']}").payments[0].memo == "Счёт 42".encode()
+
+
+def test_memo_binary_and_zip302_kinds(capsys):
+    assert main(["memo", "decode", "_w"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["text"] is None and out["hex"] == "ff" and out["zip302"] == "arbitrary-data"
+    assert main(["memo", "decode", "9gAA"]) == 0
+    assert json.loads(capsys.readouterr().out)["zip302"] == "no-memo"
+    assert main(["memo", "decode", "--", "-AA"]) == 0
+    assert json.loads(capsys.readouterr().out)["zip302"] == "reserved"
+
+
+def test_memo_rejects_bad_input(capsys):
+    assert main(["memo", "decode", "a+b"]) == 1
+    assert "INVALID_MEMO" in capsys.readouterr().err
+    assert main(["memo", "decode", "YQ=="]) == 1
+    assert main(["memo", "decode", "YR"]) == 1  # non-canonical trailing bits
+    assert main(["memo", "encode", "x" * 513]) == 1
+    assert "MEMO_TOO_LONG" in capsys.readouterr().err
+    assert main(["memo", "encode", "x" * 512]) == 0
+    assert json.loads(capsys.readouterr().out)["remaining"] == 0

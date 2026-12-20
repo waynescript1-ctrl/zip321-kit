@@ -1,0 +1,2665 @@
+{
+ "parser": "Z-Lens d72dd7a (Python)",
+ "passed": 137,
+ "total": 147,
+ "outcomes": [
+  {
+   "id": "zip-valid-sapling-memo",
+   "valid": true,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "100000000",
+      "memo_hex": "5468697320697320612073696d706c65206d656d6f2e",
+      "label": null,
+      "message": "Thank you for your purchase"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "zip-valid-two-recipients",
+   "valid": true,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount_zat": "12345600000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     },
+     {
+      "index": 1,
+      "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+      "amount_zat": "78900000",
+      "memo_hex": "54686973206973206120756e69636f6465206d656d6f20e29ca8f09fa684f09f8f86f09f8e89",
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "zip-valid-assets-as-published",
+   "valid": false,
+   "tags": [
+    "zip-321-example",
+    "placeholder-address",
+    "erratum"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified.",
+     "req-asset is not canonical unpadded Base64URL.",
+     "Recipient address invalid: Bech32/Bech32m checksum verification failed.",
+     "Recipient.1 address invalid: Bech32/Bech32m checksum verification failed."
+    ]
+   }
+  },
+  {
+   "id": "zip-valid-assets-fixed",
+   "valid": true,
+   "tags": [
+    "zip-321-example",
+    "placeholder-address"
+   ],
+   "passed": false,
+   "reason": "rejected (None), expected valid",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified.",
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified.",
+     "Recipient address invalid: Bech32/Bech32m checksum verification failed.",
+     "Recipient.1 address invalid: Bech32/Bech32m checksum verification failed."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-missing-address-0",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient has parameters but no corresponding address."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-missing-address-1",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient.1 has parameters but no corresponding address."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-index-zero",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: 'address.0'.",
+     "Invalid ZIP 321 parameter name or index: 'amount.0'.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-duplicate-amount",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Duplicate parameter 'amount'."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-duplicate-amount-1",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Duplicate parameter 'amount.1'."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-pct-in-amount",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '1%30'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-pct-in-name",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Percent-encoding is forbidden in parameter names."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-pct-in-address",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Path address contains characters outside ZIP 321 zcashaddress syntax."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-authority",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Hierarchical zcash:// URI syntax is not permitted."
+    ]
+   }
+  },
+  {
+   "id": "zip-invalid-asset-sapling",
+   "valid": false,
+   "tags": [
+    "zip-321-example"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "req-asset must use unpadded Base64URL characters only.",
+     "Recipient must not contain both amount and req-asset."
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-50.00",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "5000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-50",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "5000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-050",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "5000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-0.5",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "50000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-00.500",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "50000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-0",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": false,
+   "reason": "rejected (None), expected valid",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Z-Lens application policy rejects amount=0; ZIP 321's amount grammar does not prohibit zero."
+    ]
+   }
+  },
+  {
+   "id": "amount-valid-0.00000001",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "1",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-21000000",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "2100000000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-21000000.00000000",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "2100000000000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-valid-0000000000000000000001",
+   "valid": true,
+   "tags": [
+    "amount"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "amount-invalid-50,000.00",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '50,000.00'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-50,00",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '50,00'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-50.",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '50.'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-.5",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '.5'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-0.123456789",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '0.123456789'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-empty",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount ''. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid--1",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '-1'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-+1",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '+1'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-1e3",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '1e3'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-1.2.3",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '1.2.3'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-21000000.00000001",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Amount exceeds the maximum 21,000,000 ZEC supply."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-99999999999",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Amount exceeds the maximum 21,000,000 ZEC supply."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-0x10",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '0x10'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "amount-invalid-１",
+   "valid": false,
+   "tags": [
+    "amount",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient amount error: Invalid ZIP 321 amount '１'. Expected 1*DIGIT optionally followed by a decimal point and 1–8 digits."
+    ]
+   }
+  },
+  {
+   "id": "memo-unpadded-2",
+   "valid": true,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": "4869",
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "memo-empty",
+   "valid": true,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": "",
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "memo-512",
+   "valid": true,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": "f661616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "memo-dash-underscore",
+   "valid": true,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": "fbffbf",
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "memo-513",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: Encoded memo is 684 characters, exceeding the maximum 683-character length for a 512-byte memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-padded",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: ZIP 321 forbids '=' padding characters in Base64URL memo parameters."
+    ]
+   }
+  },
+  {
+   "id": "memo-padded-2",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: ZIP 321 forbids '=' padding characters in Base64URL memo parameters."
+    ]
+   }
+  },
+  {
+   "id": "memo-plus",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: Memo contains invalid characters. Expected unpadded Base64URL alphabet (A-Z, a-z, 0-9, '-', '_')."
+    ]
+   }
+  },
+  {
+   "id": "memo-slash",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: Memo contains invalid characters. Expected unpadded Base64URL alphabet (A-Z, a-z, 0-9, '-', '_')."
+    ]
+   }
+  },
+  {
+   "id": "memo-bad-length",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: Invalid Base64URL string length (length mod 4 == 1)."
+    ]
+   }
+  },
+  {
+   "id": "memo-noncanonical",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: Non-canonical Base64URL encoding (trailing unused bits must be zero)."
+    ]
+   }
+  },
+  {
+   "id": "memo-pct",
+   "valid": false,
+   "tags": [
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient memo error: Memo contains invalid characters. Expected unpadded Base64URL alphabet (A-Z, a-z, 0-9, '-', '_')."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-t1",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-t3",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-tm",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-t2",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-tex",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-textest",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-transparent-index-2",
+   "valid": false,
+   "tags": [
+    "memo",
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient.2 uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-empty-to-transparent",
+   "valid": false,
+   "tags": [
+    "memo",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient uses a transparent/TEX address, which cannot receive a memo."
+    ]
+   }
+  },
+  {
+   "id": "memo-to-ua",
+   "valid": true,
+   "tags": [
+    "memo",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx",
+      "amount_zat": "10000000",
+      "memo_hex": "4869",
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "req-unknown",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unknown required parameter 'req-futurefeature'; ZIP 321 requires rejection."
+    ]
+   }
+  },
+  {
+   "id": "req-unknown-valueless",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unknown required parameter 'req-x'; ZIP 321 requires rejection."
+    ]
+   }
+  },
+  {
+   "id": "req-unknown-indexed",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unknown required parameter 'req-x.1'; ZIP 321 requires rejection."
+    ]
+   }
+  },
+  {
+   "id": "unknown-optional",
+   "valid": true,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": [
+     "Unknown optional parameter 'futurefeature' ignored."
+    ]
+   }
+  },
+  {
+   "id": "unknown-optional-valueless",
+   "valid": true,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": [
+     "Unknown optional parameter 'flag' ignored."
+    ]
+   }
+  },
+  {
+   "id": "unknown-optional-needs-address",
+   "valid": false,
+   "tags": [],
+   "passed": false,
+   "reason": "accepted, expected rejection (MISSING_ADDRESS)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": [
+     "Unknown optional parameter 'foo.3' ignored."
+    ]
+   }
+  },
+  {
+   "id": "unknown-duplicate",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Duplicate parameter 'foo'."
+    ]
+   }
+  },
+  {
+   "id": "dup-path-and-param",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "URI must not specify both a path address and address= for recipient 0."
+    ]
+   }
+  },
+  {
+   "id": "dup-memo",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Duplicate parameter 'memo'."
+    ]
+   }
+  },
+  {
+   "id": "dup-label",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Duplicate parameter 'label'."
+    ]
+   }
+  },
+  {
+   "id": "dup-address-1",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Duplicate parameter 'address.1'."
+    ]
+   }
+  },
+  {
+   "id": "valueless-address",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Known parameter 'address' must include '=' and a value.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "valueless-amount",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Known parameter 'amount' must include '=' and a value."
+    ]
+   }
+  },
+  {
+   "id": "valueless-memo",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Known parameter 'memo' must include '=' and a value."
+    ]
+   }
+  },
+  {
+   "id": "valueless-label",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Known parameter 'label' must include '=' and a value."
+    ]
+   }
+  },
+  {
+   "id": "valueless-message",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Known parameter 'message' must include '=' and a value."
+    ]
+   }
+  },
+  {
+   "id": "valueless-amount.1",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Known parameter 'amount.1' must include '=' and a value."
+    ]
+   }
+  },
+  {
+   "id": "empty-address-param",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient has parameters but no corresponding address."
+    ]
+   }
+  },
+  {
+   "id": "empty-address-1",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient.1 has parameters but no corresponding address."
+    ]
+   }
+  },
+  {
+   "id": "empty-request",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "no-payments",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Empty query string after '?' is not permitted."
+    ]
+   }
+  },
+  {
+   "id": "no-payments-amps",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Empty query parameter segment is not permitted.",
+     "Empty query parameter segment is not permitted.",
+     "Empty query parameter segment is not permitted.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "amount-only",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient has parameters but no corresponding address."
+    ]
+   }
+  },
+  {
+   "id": "unknown-only",
+   "valid": false,
+   "tags": [
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "multi-sparse-indices",
+   "valid": true,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 5,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     },
+     {
+      "index": 9999,
+      "address": "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsgdkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx",
+      "amount_zat": "200000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "multi-order-free",
+   "valid": true,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     },
+     {
+      "index": 2,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "50000000",
+      "memo_hex": "4869",
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "multi-path-plus-indexed",
+   "valid": true,
+   "tags": [
+    "multi"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     },
+     {
+      "index": 1,
+      "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+      "amount_zat": "200000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "index-five-digits",
+   "valid": false,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: 'address.10000'.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "index-leading-zero",
+   "valid": false,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: 'address.01'.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "index-empty",
+   "valid": false,
+   "tags": [
+    "multi",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: 'address.'.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "index-nonnumeric",
+   "valid": false,
+   "tags": [
+    "multi"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: 'address.a'.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "index-negative",
+   "valid": false,
+   "tags": [
+    "multi"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: 'address.-1'.",
+     "URI contains no recipient addresses."
+    ]
+   }
+  },
+  {
+   "id": "label-utf8",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": "Café",
+      "message": "Спасибо"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "label-encoded-amp-equals",
+   "valid": true,
+   "tags": [
+    "text",
+    "unstoppable-pr"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": "Tom&Jerry=1",
+      "message": "a?b#c%"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "label-plus-literal",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": "A+B",
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "label-empty",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": "",
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "label-allowed-delims",
+   "valid": true,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": null,
+      "message": "a!$'()*,;:@b"
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "label-bad-escape",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "label contains a malformed percent escape."
+    ]
+   }
+  },
+  {
+   "id": "label-truncated-escape",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "label contains a malformed percent escape."
+    ]
+   }
+  },
+  {
+   "id": "label-bad-utf8",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "label contains invalid UTF-8."
+    ]
+   }
+  },
+  {
+   "id": "label-equals",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "label contains a raw character not permitted by the ZIP 321 qchar grammar. Percent-encode it."
+    ]
+   }
+  },
+  {
+   "id": "label-space",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "URI must not contain unencoded whitespace."
+    ]
+   }
+  },
+  {
+   "id": "label-slash",
+   "valid": false,
+   "tags": [
+    "text"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "message contains a raw character not permitted by the ZIP 321 qchar grammar. Percent-encode it."
+    ]
+   }
+  },
+  {
+   "id": "fragment",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "ZIP 321 URIs must not contain a fragment identifier."
+    ]
+   }
+  },
+  {
+   "id": "name-starts-digit",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: '1abc'."
+    ]
+   }
+  },
+  {
+   "id": "name-underscore",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid ZIP 321 parameter name or index: 'a_b'."
+    ]
+   }
+  },
+  {
+   "id": "empty-params-between",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": false,
+   "reason": "rejected (None), expected valid",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Empty query parameter segment is not permitted."
+    ]
+   }
+  },
+  {
+   "id": "empty-query",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": false,
+   "reason": "rejected (None), expected valid",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Empty query string after '?' is not permitted."
+    ]
+   }
+  },
+  {
+   "id": "address-only",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "not-zcash",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Invalid URI scheme 'bitcoin'; expected zcash:."
+    ]
+   }
+  },
+  {
+   "id": "path-bad-char",
+   "valid": false,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Path address contains characters outside ZIP 321 zcashaddress syntax."
+    ]
+   }
+  },
+  {
+   "id": "scheme-uppercase",
+   "valid": true,
+   "tags": [
+    "syntax"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "key-uppercase",
+   "valid": true,
+   "tags": [
+    "syntax",
+    "abnf-case"
+   ],
+   "passed": false,
+   "reason": "payment 0: amount_zat = None, expected '100000000'",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": null,
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": [
+     "Unknown optional parameter 'AMOUNT' ignored."
+    ]
+   }
+  },
+  {
+   "id": "key-case-duplicate",
+   "valid": false,
+   "tags": [
+    "syntax",
+    "abnf-case"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (DUPLICATE_PARAM)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": [
+     "Unknown optional parameter 'Amount' ignored."
+    ]
+   }
+  },
+  {
+   "id": "addr-t1",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-t3",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-t2",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t2HpymCLeySYD1DUvPSEruhRKwK5o7G1PT7",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-zs",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-tex",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-textest",
+   "valid": true,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-ua-main",
+   "valid": true,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-ua-test",
+   "valid": true,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "utest1twtt7pa0ez6zpfppmd3w6wdjnu94uqz4zya5z6rvm55yv3fypvsjhc5ljft76gznagvwq3una4j74j4e87df7k9eg6lj9zd8fjj9m3gzdqvz7q0836kr93gtx8xwef683ylacf385mgunryfa6f4tjsfrz5nwhp3gpv4smztac27vg2q",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-sapling-uppercase",
+   "valid": true,
+   "tags": [
+    "address",
+    "uppercase"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "addr-sapling-mixedcase",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Bech32/Bech32m address mixes uppercase and lowercase characters."
+    ]
+   }
+  },
+  {
+   "id": "addr-t1-checksum",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Base58Check decoding/checksum failed: Invalid checksum"
+    ]
+   }
+  },
+  {
+   "id": "addr-zs-checksum",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Bech32/Bech32m checksum verification failed."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-checksum",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Bech32/Bech32m checksum verification failed."
+    ]
+   }
+  },
+  {
+   "id": "addr-sapling-bech32m",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Sapling addresses must use Bech32 checksum, but detected Bech32m."
+    ]
+   }
+  },
+  {
+   "id": "addr-sprout",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Address does not match supported Zcash prefixes (t1, t3, tm, t2, zs1, ztestsapling1, u1, utest1, tex1, textest1)."
+    ]
+   }
+  },
+  {
+   "id": "addr-garbage",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Address does not match supported Zcash prefixes (t1, t3, tm, t2, zs1, ztestsapling1, u1, utest1, tex1, textest1)."
+    ]
+   }
+  },
+  {
+   "id": "addr-btc",
+   "valid": false,
+   "tags": [
+    "address"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Address does not match supported Zcash prefixes (t1, t3, tm, t2, zs1, ztestsapling1, u1, utest1, tex1, textest1)."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-transparent-only",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Unified Address decoded payload must be between 48 and 4194368 bytes, got 38 bytes."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-p2pkh-and-p2sh",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: ZIP 316 Unified Address must not contain both P2PKH (0x00) and P2SH (0x01) receivers."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-descending",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Non-ascending Unified Address receiver typecode 0x02 after 0x03."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-wrong-padding",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: Unjumbled Unified Address payload must end with 16-byte 'utest' HRP padding."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-rev2-tu-transparent",
+   "valid": true,
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2"
+   ],
+   "passed": false,
+   "reason": "rejected (None), expected valid",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: ZIP 316 Revision 2 (Draft) prefixes (zu/tu) are not validated as Active Revision 0 in Z-Lens MVP."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-rev2-tu-memo",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2",
+    "memo"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: ZIP 316 Revision 2 (Draft) prefixes (zu/tu) are not validated as Active Revision 0 in Z-Lens MVP."
+    ]
+   }
+  },
+  {
+   "id": "addr-ua-rev2-zu-transparent",
+   "valid": false,
+   "tags": [
+    "address",
+    "unified",
+    "zip316-rev2"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Recipient address invalid: ZIP 316 Revision 2 (Draft) prefixes (zu/tu) are not validated as Active Revision 0 in Z-Lens MVP."
+    ]
+   }
+  },
+  {
+   "id": "addr-mixed-networks",
+   "valid": false,
+   "tags": [
+    "address",
+    "multi"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Payment request mixes Mainnet and Testnet addresses."
+    ]
+   }
+  },
+  {
+   "id": "network-context-mismatch",
+   "valid": false,
+   "tags": [
+    "address",
+    "network-context"
+   ],
+   "passed": false,
+   "reason": "accepted, expected rejection (NETWORK_MISMATCH)",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "network-context-match",
+   "valid": true,
+   "tags": [
+    "address",
+    "network-context"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": true,
+    "payments": [
+     {
+      "index": 0,
+      "address": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+      "amount_zat": "100000000",
+      "memo_hex": null,
+      "label": null,
+      "message": null
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "asset-ua-orchard",
+   "valid": true,
+   "tags": [
+    "asset"
+   ],
+   "passed": false,
+   "reason": "rejected (None), expected valid",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified."
+    ]
+   }
+  },
+  {
+   "id": "asset-ua-no-orchard",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified."
+    ]
+   }
+  },
+  {
+   "id": "asset-sapling",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified."
+    ]
+   }
+  },
+  {
+   "id": "asset-with-amount",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified.",
+     "Recipient must not contain both amount and req-asset."
+    ]
+   }
+  },
+  {
+   "id": "asset-version-1",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Unsupported feature: req-asset custom payments are not supported by this MVP. The asset identifier and Orchard receiver are not verified."
+    ]
+   }
+  },
+  {
+   "id": "asset-short",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "Version-0 req-asset must decode to exactly 75 bytes (1 version byte, 8 amount bytes, and 66 AssetId bytes)."
+    ]
+   }
+  },
+  {
+   "id": "asset-valueless",
+   "valid": false,
+   "tags": [
+    "asset"
+   ],
+   "passed": true,
+   "reason": "",
+   "output": {
+    "ok": false,
+    "detail": [
+     "req-asset must include '=' and an encoded value."
+    ]
+   }
+  }
+ ]
+}

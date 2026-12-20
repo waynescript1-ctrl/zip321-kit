@@ -346,6 +346,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 parse "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&memo=SGk"   # MEMO_ON_TRANSPARENT
   python -m zip321 lint --lang ru "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1,5&memo=SGk&req-x=1"
 
+  # a memo on its own: encode text or decode base64url; bytes left of 512, hex, ZIP 302 kind
+  python -m zip321 memo encode "Order 42"      # {"base64url": "T3JkZXIgNDI", "bytes": 8, "remaining": 504, ...}
+  python -m zip321 memo decode T3JkZXIgNDI
+
   # compare a link with a trusted invoice: exit 0 = matches, 1 = differs or invalid link, 2 = unusable invoice
   python -m zip321 check-invoice "<zcash: link>" --invoice invoice.json --lang kk   # --json for machines
   #   invoice.json: {"network": "test", "payments": [{"address": "...", "amount": "1.5",
@@ -405,10 +409,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **909 tests** and ends with no failures: 909 passed with every optional part present
+  - `pytest` collects **912 tests** and ends with no failures: 912 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 906 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 903 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 909 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 906 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
