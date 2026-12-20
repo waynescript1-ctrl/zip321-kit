@@ -21,7 +21,7 @@ zip321 = "zip321.cli:main"
 packages = ["zip321", "zip321._vendor"]
 
 [tool.setuptools.package-data]
-zip321 = ["vectors/*.json", "messages.json", "_vendor/NOTICE.md", "_vendor/bip39_english.txt"]
+zip321 = ["vectors/*.json", "messages.json", "messages_cli.json", "_vendor/NOTICE.md", "_vendor/bip39_english.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

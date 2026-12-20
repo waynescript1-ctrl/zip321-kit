@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,address,memo,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,address,memo,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -254,7 +254,7 @@ def _cmd_privacy(args) -> int:
     from .scan import explain_link
 
     try:
-        lines = explain_link(args.uri)
+        lines = explain_link(args.uri, args.lang)
     except Zip321Error as exc:
         return _fail(exc)
     print("\n".join(lines))
@@ -271,6 +271,37 @@ def _cmd_walletconnect(args) -> int:
         return 1
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0
+
+
+def _cmd_monitor(args) -> int:
+    import time
+
+    from . import monitor
+
+    try:
+        if args.endpoint:
+            endpoints = [monitor.Endpoint.parse(s) for s in args.endpoint]
+        else:
+            endpoints = [monitor.Endpoint(h, p, n) for h, p, n in monitor.DEFAULT_ENDPOINTS
+                         if args.network in ("all", n)]
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    code, runs, watch = 0, 0, args.watch is not None
+    try:
+        while True:
+            report = monitor.run_once(endpoints, args.timeout, args.max_lag)
+            code = 0 if report["ok"] else 1
+            if args.json:
+                print(json.dumps(report, ensure_ascii=False) if watch else monitor.to_json(report), flush=True)
+            else:
+                print(monitor.format_report(report, args.lang) + ("\n" if watch else ""), flush=True)
+            runs += 1
+            if args.watch is None or (args.count and runs >= args.count):
+                return code
+            time.sleep(args.watch)
+    except KeyboardInterrupt:
+        return code
 
 
 def _cmd_address(args) -> int:
@@ -443,6 +474,7 @@ def main(argv: list[str] | None = None) -> int:
 
     pv = sub.add_parser("privacy", help="what a payment link reveals, to whoever sees it and on chain")
     pv.add_argument("uri")
+    pv.add_argument("--lang", choices=list(LANGS), default="en", help="language of the explanation")
     pv.set_defaults(func=_cmd_privacy)
 
     wc = sub.add_parser(
@@ -452,6 +484,24 @@ def main(argv: list[str] | None = None) -> int:
     wc.add_argument("uri")
     wc.add_argument("--funding-source", choices=["shielded", "transparent"], default="shielded")
     wc.set_defaults(func=_cmd_walletconnect)
+
+    mo = sub.add_parser(
+        "monitor",
+        help="check public lightwalletd servers: reachable, right chain, height, latency, lag behind the others",
+        description="Read-only (GetLightdInfo, no keys). Exit codes: 0 every endpoint healthy, 1 an endpoint is "
+                    "down, on the wrong chain or more than --max-lag blocks behind the highest on its network, "
+                    "2 a bad --endpoint. See docs/MONITOR.md.",
+    )
+    mo.add_argument("--endpoint", action="append", metavar="HOST[:PORT[:NET]]",
+                    help="check this server instead of the defaults (repeatable; NET main|test; prefix plain:// for no TLS)")
+    mo.add_argument("--network", choices=["main", "test", "all"], default="all", help="which default servers to check")
+    mo.add_argument("--max-lag", type=int, default=3, help="blocks an endpoint may trail the highest one (default 3)")
+    mo.add_argument("--timeout", type=float, default=10.0, help="seconds per endpoint (default 10)")
+    mo.add_argument("--watch", type=float, metavar="SECONDS", help="repeat every SECONDS until Ctrl+C (JSON: one line per run)")
+    mo.add_argument("--count", type=int, default=0, help="with --watch: stop after this many runs (0 = no limit)")
+    mo.add_argument("--lang", choices=list(LANGS), default="en", help="language of the table (JSON stays English)")
+    mo.add_argument("--json", action="store_true")
+    mo.set_defaults(func=_cmd_monitor)
 
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")

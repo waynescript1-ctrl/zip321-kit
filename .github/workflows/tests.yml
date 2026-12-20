@@ -39,3 +39,24 @@ jobs:
         run: |
           ! python -m zip321 lint "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1,5&memo=SGk"
           python -m zip321 lint --network main "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (Dockerfile, docker-compose.yml)
+        run: docker compose build
+      - name: Full test suite inside the container (non-root, Node 18, no browser)
+        run: docker compose run --rm test
+      - name: CLI inside the container
+        run: |
+          docker compose run --rm cli conformance
+          docker compose run --rm cli lint --network main "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"
+      - name: The page is served on port 8000
+        run: |
+          docker compose up -d site
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/ >/dev/null && break; sleep 1; done
+          curl -fsS http://localhost:8000/ | grep -q "zip321.js"
+          docker compose down
+      - name: The image runs as a non-root user
+        run: test "$(docker run --rm zip321-kit id -u)" = "10001"

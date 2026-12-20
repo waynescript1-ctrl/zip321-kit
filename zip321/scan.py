@@ -97,44 +97,43 @@ def _seed_runs(text: str, n: int):
         yield start, count
 
 
-def explain_link(uri: str) -> list[str]:
-    """What a payment link reveals: to anyone who sees it, and on chain once it is paid. Raises Zip321Error."""
+def explain_link(uri: str, lang: str = "en") -> list[str]:
+    """What a payment link reveals: to anyone who sees it, and on chain once it is paid (en/ru/kk). Raises Zip321Error."""
+    from .clitext import t
+
+    def m(key, **kw):
+        return t("privacy", key, lang, **kw)
+
     req = parse(uri)
-    out = ["The whole link is readable by anyone who sees it or its QR code: chat logs, screenshots, server logs."]
+    out = [m("link_public")]
     for p in req.payments:
-        who = f"payment {p.index}" if len(req.payments) > 1 else "the payment"
+        who = m("payment_n", n=p.index) if len(req.payments) > 1 else m("the_payment")
         info = p.info or decode_address(p.address)
         seen = []
         if p.amount_zat is not None:
-            seen.append(f"amount {p.amount_zec} ZEC")
+            seen.append(m("amount", amount=p.amount_zec))
         if p.memo is not None:
-            seen.append(f"memo ({len(p.memo)} bytes, in plain text in the link)")
+            seen.append(m("memo", bytes=len(p.memo)))
         if p.label:
-            seen.append("label")
+            seen.append(m("label"))
         if p.message:
-            seen.append("message")
-        out.append(f"{who}: the link shows the address" + (", " + ", ".join(seen) if seen else "") + ".")
+            seen.append(m("message"))
+        out.append(m("shows", who=who, extra=(", " + ", ".join(seen) if seen else "")))
         if info.kind in ("p2pkh", "p2sh"):
-            out.append(f"{who}: transparent address: once paid, the address, the amount and the sender's "
-                       "transparent inputs are public on chain, and every payment to it can be linked.")
+            out.append(m("transparent", who=who))
         elif info.kind == "tex":
-            out.append(f"{who}: TEX address (ZIP 320): the payer must pay from transparent funds, so the amount, "
-                       "the address and the payer's transparent inputs are public on chain.")
+            out.append(m("tex", who=who))
         elif info.kind == "unified" and ("p2pkh" in info.receivers or "p2sh" in info.receivers):
-            out.append(f"{who}: Unified Address with a transparent receiver: a wallet that cannot pay a shielded "
-                       "receiver may pay the transparent one, which is public on chain; the receivers inside "
-                       "the address can be read by anyone who has the link.")
+            out.append(m("ua_transparent", who=who))
         else:
-            out.append(f"{who}: shielded address ({info.kind}): once paid, the chain does not show the address, "
-                       "the amount or the memo; only the link itself reveals them.")
+            out.append(m("shielded", who=who, kind=info.kind))
         if p.memo is not None and info.kind in ("sapling", "unified"):
-            out.append(f"{who}: the memo is encrypted on chain but readable in the link.")
+            out.append(m("memo_encrypted", who=who))
     if len(req.payments) > 1:
-        out.append("Several payments in one link: whoever sees it learns that these recipients are paid together.")
+        out.append(m("several"))
     for w in wallet_notes(req, uri):
-        out.append(f"Wallet behavior ({w.code}): {w.detail}. Source: {SOURCE}, {ATTRIBUTION}.")
-    out.append("Advice: a fresh address per customer or invoice, no names or order details in label or memo, "
-               "and do not log full payment links.")
+        out.append(m("wallet_note", code=w.code, detail=w.detail, source=SOURCE, attribution=ATTRIBUTION))
+    out.append(m("advice"))
     return out
 
 

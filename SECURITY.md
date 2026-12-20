@@ -23,7 +23,9 @@ messages that contain links or keys.
 **What we trust:** the computer running the kit, the invoice given to `check-invoice` (it must come by a
 second channel the attacker does not also control), and the policy file given to `guard`.
 
-**What leaves the machine:** nothing. The CLI makes no network calls; the page has
+**What leaves the machine:** nothing, with one opt-in exception. No CLI command makes network calls except
+`monitor`, which sends one `GetLightdInfo` request (no keys, no addresses, no links) to each lightwalletd
+server it checks, only when it is run ([docs/MONITOR.md](docs/MONITOR.md)); the page has
 `connect-src 'none'`, loads no external resources and stores nothing.
 
 ## Attack → defence → test

@@ -189,6 +189,27 @@ From the activated environment (Quickstart). Each line was run on Windows 11, Py
 | the page shows nothing after a double-click | open `dist/zip321-kit.html` instead (one file); some browsers block local scripts in a folder opened from a zip |
 | `npm install` fails in `tools/conformance/js` | only the outside-parser runs need it; use `npm install --ignore-scripts` with Node 18 or newer |
 
+## Local development (Docker)
+
+One image (`python:3.12-slim` with Debian's Node.js 18, runs as the non-root user `app`), four services in
+`docker-compose.yml`:
+
+```sh
+docker compose run --rm test                         # the full pytest suite (the image's default command)
+docker compose run --rm cli lint "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1,5"
+docker compose run --rm cli monitor                  # any CLI command after `cli`
+docker compose up site                               # the page on http://localhost:8000
+docker compose run --rm -T mcp                       # the payment guard as an MCP server on stdio (demo policy)
+```
+
+Honest status: the image was **not built on the machine this was written on** (no Docker engine running
+there). The `docker` job in [`.github/workflows/tests.yml`](.github/workflows/tests.yml) builds it with
+`docker compose build`, runs the suite inside it, runs `conformance` and `lint` through the `cli` service,
+fetches the page from the `site` service and checks the user id is not root.
+[`tests/test_docker.py`](tests/test_docker.py) reads the Dockerfile, `.dockerignore`, the compose file and
+that job and fails if they drift from this section. Inside the container there is no browser, so the page
+and extension tests are skipped there, as on any machine without Chrome or Edge.
+
 ## One file, offline, and the demo
 
 Download **`dist/zip321-kit.html`** (one file, 173 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser:
@@ -221,15 +242,15 @@ developer resource (named as on the page, described in short). "Not done" means 
 |---|---|
 | **Wallet compatibility.** Build a test suite comparing payment and address support across wallets. | 147 ZIP 321 vectors run through the code of seven outside parsers: the `zip321` crate (librustzcash, the version Zingo uses) and zcash-devtool on it, the crate build the Kotlin and Swift SDKs pin (0.9.0), Zodl Android's library `org.zecdev:zip321`, Unstoppable Wallet's parser, create-zcash-app's SDK, two npm packages ([table above](#what-the-vectors-found-in-real-parsers), [CONFORMANCE.md](docs/CONFORMANCE.md), [`tests/test_wallet_sdk_runs.py`](tests/test_wallet_sdk_runs.py)); addresses: official zcash-test-vectors and cryppit's TEX vectors (33/33). Not run: Zodl iOS (no Swift toolchain here), YWallet; the SDKs through their own JNI / C entry points |
 | **Wallet connection.** Create reusable examples and tests for existing WalletConnect integrations. | `python -m zip321 walletconnect <link>` turns a payment link into the Zcash Wallet Adapter's `zcash_transfer` request after the strict check, and refuses what one transfer cannot carry; [`tests/test_walletconnect.py`](tests/test_walletconnect.py) restates the adapter's documented checks and lists links they alone would forward (bad checksum, over 21 million ZEC, memo to a t-address, testnet address). Not done: a live WalletConnect session with a wallet |
-| **Local development.** Create Docker-based Zcash development environments and integration tests. | Not done: no Docker environment. A Dockerfile could not be built and run here (the Docker engine is not running on the machine this was made on), and none is shipped untested. The kit itself needs only Python 3.11+ with no dependencies and no Zcash node; the integration evidence is the two testnet payments below |
+| **Local development.** Create Docker-based Zcash development environments and integration tests. | `Dockerfile` and `docker-compose.yml`: services `test` (the full suite), `cli` (any command), `site` (the page on port 8000), `mcp` (the guard on stdio), non-root ([Local development (Docker)](#local-development-docker)). Built and run by the CI job `docker`, not on this machine (no Docker engine here); [`tests/test_docker.py`](tests/test_docker.py) checks the files. Not done: a Zcash node or lightwalletd in compose (the kit needs none; for chain checks it talks to public servers, row "Infrastructure monitoring") |
 | **Payment request compatibility.** Test ZIP 321 implementations across wallets. | the whole kit: vectors, `zip321 conformance -- <adapter>` for a parser in any language, findings with fixes ([FINDINGS.md](docs/FINDINGS.md): Unstoppable Wallet [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), 17 MUST violations → 0 in our fork; [zcash/zips#1604](https://github.com/zcash/zips/pull/1604)) |
 | **FROST interoperability.** Test whether different FROST implementations can exchange signing requests. | Not done |
 | **Infrastructure decentralization.** Deploy a node and light-wallet infrastructure in Kazakhstan. | Not done |
-| **Infrastructure monitoring.** Monitor endpoint availability, latency and synchronization. | Not done: the kit makes no network requests by design (the page has `connect-src 'none'`), and a monitor is a network service; it would be a separate project |
+| **Infrastructure monitoring.** Monitor endpoint availability, latency and synchronization. | `python -m zip321 monitor`: asks each public lightwalletd server `GetLightdInfo` (read-only, no keys, standard library only), reports reachability, latency, chain, height and lag behind the highest server on the same network; exit 1 if one is down, on the wrong chain or more than `--max-lag` blocks behind; `--json`, `--watch SECONDS` ([MONITOR.md](docs/MONITOR.md), [`tests/test_monitor.py`](tests/test_monitor.py), fakes only). Live run on 2026-12-20 ([monitor-2026-12-20.txt](docs/runs/monitor-2026-12-20.txt)): the five zec.rocks servers within 1 block; `zcash.mysideoftheweb.com:9067` 10708 blocks (about 9 days) behind; five hostnames still in older lists no longer resolve. Not done: a hosted dashboard or alerting; the reference is the best public server, not an own node |
 | **Privacy diagnostics.** Identify information exposed through application logs and network requests. | `python -m zip321 privacy <link>`: what anyone who sees a link learns and what the chain shows once it is paid; `python -m zip321 scan <logs>` lists payment links and addresses in logs as exposures ([`tests/test_scan.py`](tests/test_scan.py)); network requests: the page makes none (`connect-src 'none'`) and the headless test fails on any. Not done: watching another application's network traffic |
 | **Secret detection.** Detect sensitive Zcash keys in logs, repositories and support messages. | `python -m zip321 scan PATH\|-`: BIP 39 seed phrases (also one word per line, or inside a link's memo), Sapling spending keys, WIF and Sprout keys (checksums verified), `xprv`, Unified and Sapling viewing keys; exit 1, the secret is never printed ([`tests/test_scan.py`](tests/test_scan.py)). Run on this repository it finds the testnet viewing key published on purpose in `docs/live/` and the demo's poisoned invoice |
 | **Wallet recovery.** Test and improve backup and recovery workflows. | Not done: the kit holds no keys and builds no wallet. Related only: `zip321 scan` finds seed phrases and spending keys leaked into logs and messages (row "Secret detection") |
-| **Localization.** Add Kazakh and Russian translations to existing wallets and SDK examples. | the page, every error and `lint` / `check-invoice` in kk / ru / en (`test_translations_complete`); developer examples in [Kazakh](docs/SDK_EXAMPLES.kk.md) and [Russian](docs/SDK_EXAMPLES.ru.md). Translation of a wallet is a separate entry (Unstoppable KZ), not counted here |
+| **Localization.** Add Kazakh and Russian translations to existing wallets and SDK examples. | the page, every error and `lint` / `check-invoice` in kk / ru / en (`test_translations_complete`); `privacy --lang kk\|ru` and `monitor --lang kk\|ru` from [`zip321/messages_cli.json`](zip321/messages_cli.json), every key in all three languages with the same placeholders ([`tests/test_cli_translations.py`](tests/test_cli_translations.py)); developer examples in [Kazakh](docs/SDK_EXAMPLES.kk.md) and [Russian](docs/SDK_EXAMPLES.ru.md). Translation of a wallet is a separate entry (Unstoppable KZ), not counted here |
 | **Network upgrades.** Test wallet compatibility with protocol upgrades. | ZIP 316 revision 2 addresses (`zu`/`tu`, expiry) decoded, vectors tagged `zip316-rev2`, with how each parser handles them; ZIP 320 TEX. NU6.3 (Ironwood): no new address or typecode, payments to Orchard receivers go into Ironwood (ZIP 326), so today's links stay valid; a future receiver typecode, and Sapling-only recipients under draft ZIP 219 (NU8), tested and written down ([NETWORK_UPGRADES.md](docs/NETWORK_UPGRADES.md), [`tests/test_network_upgrades.py`](tests/test_network_upgrades.py)). Not done: a wallet observed across an activation |
 
 **Developer resources**
@@ -241,12 +262,12 @@ developer resource (named as on the page, described in short). "Not done" means 
 | **TEX Address Compatibility** (ZIP-320, cryppit test vectors) | ZIP 320 implemented in both parsers; the community vectors run: 33/33, 2 optional `texregtest` not counted ([CONFORMANCE.md](docs/CONFORMANCE.md#tex-addresses-cryppit-zcash-tex-vectors-zip-320), [`tests/test_tex_vectors.py`](tests/test_tex_vectors.py)) |
 | **Interoperable FROST Co-signing** | Not used |
 | **Zcash Wallet Devtools Proposal** (forum 59218): privacy-aware debugging, payment request diagnostics | compared item by item: [COMPARISON.md](docs/COMPARISON.md#next-to-the-zcash-wallet-devtools-proposal) |
-| **Zero-indexer** | Not used: the kit makes no network requests and needs no indexer |
+| **Zero-indexer** | Not used: the kit needs no indexer (`monitor` asks lightwalletd servers directly) |
 | **Create-zcash-app** (alpha scaffolding, shielded-payment tests) | its SDK's ZIP 321 parser run through the vectors: 36/147, reads `amount=1%30` as 10 ZEC ([FINDINGS F11](docs/FINDINGS.md)) |
-| **Nodes and Light-wallet Services** (Zebra, lightwalletd, Zaino) | Not used: offline tool |
+| **Nodes and Light-wallet Services** (Zebra, lightwalletd, Zaino) | lightwalletd: its `GetLightdInfo` gRPC call is what `zip321 monitor` checks on public servers; Zaino's public endpoint answered without gRPC on 2026-12-20 ([MONITOR.md](docs/MONITOR.md)). Zebra: not used |
 | **Zcash Wallet Libraries** (librustzcash, Swift, Kotlin) | librustzcash's `zip321` crate 0.11.0 run (132/147, 3 MUST) and zcash-devtool on it; the crate builds the Kotlin and Swift SDKs pin (0.9.0, 0.9.0-rc.1) run: 130/147 each, also accept a Sprout address; the SDKs' own entry points not run (ZecDev's corpus for their ZIP 321 libraries run the other way: 48/51) |
 | **ZIP-321** (specification) | implemented from the text; every rule quoted in [CONFORMANCE.md](docs/CONFORMANCE.md#mismatches-by-what-zip-321-says); an error in its own example, fix proposed ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open) |
-| **Nym × Zcash Integration Guide** | Not used: nothing to route, the kit sends nothing over the network |
+| **Nym × Zcash Integration Guide** | Not used: nothing to route; the only network call is `monitor`'s height query to public servers, which carries no user data |
 | **Zcash Testnet** | two payments of links built here, txids above |
 
 Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test, what is not protected).
@@ -305,8 +326,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   [zcash-test-vectors](https://github.com/zcash/zcash-test-vectors) (F4Jumble: 8 vectors; Unified Addresses: 60,
   decoded and re-encoded byte for byte) and the example addresses in ZIP 320 and 321. No node or SDK is needed.
 - **What information remains private, if applicable?**
-  Nothing is sent anywhere: the CLI and the page work fully offline. The page has `connect-src 'none'`, loads no
-  external resources and stores nothing; the headless browser test fails if it makes any non-file request.
+  Nothing is sent anywhere: the CLI and the page work fully offline. The one exception is `python -m zip321
+  monitor`, which, only when run, asks public lightwalletd servers for their chain height (no keys, no
+  addresses). The page has `connect-src 'none'`, loads no external resources and stores nothing; the headless
+  browser test fails if it makes any non-file request.
   What a link itself reveals is explained on the page and by `make`: the link is public, and its memo is readable
   by anyone who sees the link or QR, even though it is encrypted on-chain for a shielded address. Transparent
   recipients cannot receive a memo (enforced); the page recommends a fresh address per customer or invoice.
@@ -379,6 +402,9 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   # a link as a WalletConnect zcash_transfer request (Zcash Wallet Adapter), refused if one transfer cannot carry it
   python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"
 
+  # public lightwalletd servers: up, right chain, height, latency, lag (exit 1 if one is down or behind)
+  python -m zip321 monitor --max-lag 3          # --json, --watch 60, --endpoint host:port:main|test
+
   # inspect an address (kind, network, UA receivers)
   python -m zip321 address u1l8xunezsvhq8fgzfl7404m450nwnd76zshscn6nfys7vyz2ywyh4cc5daaq0c7q2su5lqfh23sp7fkf3kt27ve5948mzpfdvckzaect2jtte308mkwlycj2u0eac077wu70vqcetkxf
 
@@ -418,10 +444,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **930 tests** and ends with no failures: 930 passed with every optional part present
+  - `pytest` collects **960 tests** and ends with no failures: 960 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 927 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 924 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 957 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 954 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
@@ -430,7 +456,8 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
     default (the 2 skipped of the 147 vectors use the ZIP's placeholder addresses),
     `147/147` with `--include-placeholders`, the same for the Node adapter.
   - `.github/workflows/tests.yml` runs the same on Ubuntu with Python 3.11, 3.12 and 3.13 and on macOS with
-    Python 3.13, with Node 20 and Chrome (`tests/test_ci.py` checks the matrix).
+    Python 3.13, with Node 20 and Chrome (`tests/test_ci.py` checks the matrix); its `docker` job builds the image
+    and runs the suite inside it ([Local development (Docker)](#local-development-docker)).
 
 ## 7. Project Limitations
 - Incomplete features:

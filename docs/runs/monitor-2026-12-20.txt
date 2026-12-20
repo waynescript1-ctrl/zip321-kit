@@ -1,0 +1,88 @@
+zip321 monitor, live run, 2026-12-20 (UTC times in each report)
+Host: Windows 11, Python 3.13.5, no third-party packages (stdlib HTTP/2 + gRPC GetLightdInfo)
+Read-only: one GetLightdInfo call per endpoint, no keys, no wallet.
+
+Finding: zcash.mysideoftheweb.com:9067 (ECC LightWalletD v0.6.3) answers but reports block 3684999,
+10708 blocks behind the zec.rocks servers (about 9 days at 75 s a block). A wallet pointed at it
+would show a balance from 9 days ago. In one earlier run the same server timed out (shown below).
+
+$ python -m zip321 monitor --timeout 20 --watch 30 --count 2      (exit 1)
+zip321 monitor  2026-12-20T05:51:39Z  max lag 3 blocks
+highest mainnet height: 3695707
+highest testnet height: 4764889
+endpoint                           net   status        ms    height    lag  server
+zec.rocks:443                      main  OK           657   3695707      0  ECC LightWalletD v0.7.0
+na.zec.rocks:443                   main  OK           711   3695706      1  ECC LightWalletD v0.7.0
+eu.zec.rocks:443                   main  OK           629   3695707      0  ECC LightWalletD v0.7.0
+ap.zec.rocks:443                   main  OK           773   3695707      0  ECC LightWalletD v0.7.0
+sa.zec.rocks:443                   main  OK           901   3695707      0  ECC LightWalletD v0.7.0
+zcash.mysideoftheweb.com:9067      main  PROBLEM     1515   3684999  10708  ECC LightWalletD v0.6.3
+    problem: 10708 blocks behind the highest main endpoint (limit 3)
+testnet.zec.rocks:443              test  OK           651   4764889      0  ECC LightWalletD v0.7.0
+6/7 endpoints healthy
+
+zip321 monitor  2026-12-20T05:52:11Z  max lag 3 blocks
+highest mainnet height: 3695707
+highest testnet height: 4764890
+endpoint                           net   status        ms    height    lag  server
+zec.rocks:443                      main  OK           618   3695707      0  ECC LightWalletD v0.7.0
+na.zec.rocks:443                   main  OK           685   3695707      0  ECC LightWalletD v0.7.0
+eu.zec.rocks:443                   main  OK           614   3695707      0  ECC LightWalletD v0.7.0
+ap.zec.rocks:443                   main  OK          1360   3695707      0  ECC LightWalletD v0.7.0
+sa.zec.rocks:443                   main  OK           914   3695707      0  ECC LightWalletD v0.7.0
+zcash.mysideoftheweb.com:9067      main  PROBLEM      970   3684999  10708  ECC LightWalletD v0.6.3
+    problem: 10708 blocks behind the highest main endpoint (limit 3)
+testnet.zec.rocks:443              test  OK           963   4764890      0  ECC LightWalletD v0.7.0
+6/7 endpoints healthy
+
+$ python -m zip321 monitor      (default timeout 10 s; exit 1)
+zip321 monitor  2026-12-20T05:51:16Z  max lag 3 blocks
+highest mainnet height: 3695705
+highest testnet height: 4764888
+endpoint                           net   status        ms    height    lag  server
+zec.rocks:443                      main  OK           626   3695705      0  ECC LightWalletD v0.7.0
+na.zec.rocks:443                   main  OK           683   3695705      0  ECC LightWalletD v0.7.0
+eu.zec.rocks:443                   main  OK           544   3695705      0  ECC LightWalletD v0.7.0
+ap.zec.rocks:443                   main  OK           849   3695705      0  ECC LightWalletD v0.7.0
+sa.zec.rocks:443                   main  OK           739   3695705      0  ECC LightWalletD v0.7.0
+zcash.mysideoftheweb.com:9067      main  DOWN       10891         -      -  TimeoutError: The read operation timed out
+testnet.zec.rocks:443              test  OK           606   4764888      0  ECC LightWalletD v0.7.0
+6/7 endpoints healthy
+
+Servers still named in older wallet lists, checked with --endpoint:
+$ python -m zip321 monitor --endpoint mainnet.lightwalletd.com:9067:main --endpoint testnet.lightwalletd.com:9067:test --endpoint zaino.unsafe.zec.rocks:443:main --timeout 8      (exit 1)
+zip321 monitor  2026-12-20T05:51:32Z  max lag 3 blocks
+endpoint                           net   status        ms    height    lag  server
+mainnet.lightwalletd.com:9067      main  DOWN          12         -      -  gaierror: [Errno 11001] getaddrinfo failed
+testnet.lightwalletd.com:9067      test  DOWN       16028         -      -  TimeoutError: timed out
+zaino.unsafe.zec.rocks:443         main  DOWN         801         -      -  ProbeError: reply is not a gRPC message: 'no available server'
+0/3 endpoints healthy
+
+Also not resolving in DNS on 2026-12-20: lwd1.zcash-infra.com, lwd2.zcash-infra.com,
+lightwalletd.electriccoin.co, lightwalletd.testnet.electriccoin.co (all :9067).
+
+$ python -m zip321 monitor --network test --json      (exit 0)
+{
+  "checked_at": "2026-12-20T05:51:33Z",
+  "max_lag": 3,
+  "best_height": {
+    "test": 4764889
+  },
+  "ok": true,
+  "endpoints": [
+    {
+      "endpoint": "testnet.zec.rocks:443",
+      "network": "test",
+      "ok": true,
+      "latency_ms": 498.7,
+      "chain_name": "test",
+      "block_height": 4764889,
+      "estimated_height": 4764891,
+      "vendor": "ECC LightWalletD",
+      "version": "v0.7.0",
+      "error": null,
+      "lag": 0,
+      "problems": []
+    }
+  ]
+}

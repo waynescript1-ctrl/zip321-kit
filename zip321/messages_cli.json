@@ -1,0 +1,128 @@
+{
+  "source": "hand-written for the CLI commands privacy and monitor (the page's strings are in messages.json)",
+  "privacy": {
+    "link_public": {
+      "en": "The whole link is readable by anyone who sees it or its QR code: chat logs, screenshots, server logs.",
+      "ru": "Всю ссылку может прочитать любой, кто видит её или её QR-код: переписка, скриншоты, логи сервера.",
+      "kk": "Сілтемені немесе оның QR-кодын көрген кез келген адам оны толық оқи алады: чат тарихы, скриншоттар, сервер логтары."
+    },
+    "payment_n": {
+      "en": "payment {n}",
+      "ru": "платёж {n}",
+      "kk": "{n}-төлем"
+    },
+    "the_payment": {
+      "en": "the payment",
+      "ru": "платёж",
+      "kk": "төлем"
+    },
+    "shows": {
+      "en": "{who}: the link shows the address{extra}.",
+      "ru": "{who}: в ссылке видны адрес{extra}.",
+      "kk": "{who}: сілтемеде көрінетіні: мекенжай{extra}."
+    },
+    "amount": {
+      "en": "amount {amount} ZEC",
+      "ru": "сумма {amount} ZEC",
+      "kk": "сома {amount} ZEC"
+    },
+    "memo": {
+      "en": "memo ({bytes} bytes, in plain text in the link)",
+      "ru": "memo ({bytes} байт, открытым текстом в ссылке)",
+      "kk": "memo ({bytes} байт, сілтемеде ашық мәтінмен)"
+    },
+    "label": {
+      "en": "label",
+      "ru": "label (имя получателя)",
+      "kk": "label (алушының аты)"
+    },
+    "message": {
+      "en": "message",
+      "ru": "message (сообщение)",
+      "kk": "message (хабарлама)"
+    },
+    "transparent": {
+      "en": "{who}: transparent address: once paid, the address, the amount and the sender's transparent inputs are public on chain, and every payment to it can be linked.",
+      "ru": "{who}: прозрачный адрес: после оплаты адрес, сумма и прозрачные входы отправителя видны в блокчейне всем, и все платежи на этот адрес можно связать между собой.",
+      "kk": "{who}: ашық (transparent) мекенжай: төленгеннен кейін мекенжай, сома және жіберушінің ашық кірістері блокчейнде бәріне көрінеді, ал осы мекенжайға түскен барлық төлемді бір-бірімен байланыстыруға болады."
+    },
+    "tex": {
+      "en": "{who}: TEX address (ZIP 320): the payer must pay from transparent funds, so the amount, the address and the payer's transparent inputs are public on chain.",
+      "ru": "{who}: TEX-адрес (ZIP 320): плательщик должен платить с прозрачных средств, поэтому сумма, адрес и прозрачные входы плательщика видны в блокчейне.",
+      "kk": "{who}: TEX мекенжайы (ZIP 320): төлеуші ашық қаражаттан төлеуі тиіс, сондықтан сома, мекенжай және төлеушінің ашық кірістері блокчейнде көрінеді."
+    },
+    "ua_transparent": {
+      "en": "{who}: Unified Address with a transparent receiver: a wallet that cannot pay a shielded receiver may pay the transparent one, which is public on chain; the receivers inside the address can be read by anyone who has the link.",
+      "ru": "{who}: Unified Address с прозрачным получателем: кошелёк, который не умеет платить на защищённый получатель, может заплатить на прозрачный, а он виден в блокчейне; получателей внутри адреса может прочитать любой, у кого есть ссылка.",
+      "kk": "{who}: ішінде ашық алушысы бар Unified Address: қорғалған алушыға төлей алмайтын әмиян ашық алушыға төлеуі мүмкін, ал ол блокчейнде көрінеді; мекенжай ішіндегі алушыларды сілтемесі бар кез келген адам оқи алады."
+    },
+    "shielded": {
+      "en": "{who}: shielded address ({kind}): once paid, the chain does not show the address, the amount or the memo; only the link itself reveals them.",
+      "ru": "{who}: защищённый адрес ({kind}): после оплаты блокчейн не показывает ни адрес, ни сумму, ни memo; их раскрывает только сама ссылка.",
+      "kk": "{who}: қорғалған мекенжай ({kind}): төленгеннен кейін блокчейн мекенжайды да, соманы да, memo-ны да көрсетпейді; оларды тек сілтеменің өзі ашады."
+    },
+    "memo_encrypted": {
+      "en": "{who}: the memo is encrypted on chain but readable in the link.",
+      "ru": "{who}: memo зашифровано в блокчейне, но читается в ссылке.",
+      "kk": "{who}: memo блокчейнде шифрланған, бірақ сілтемеде оқылады."
+    },
+    "several": {
+      "en": "Several payments in one link: whoever sees it learns that these recipients are paid together.",
+      "ru": "Несколько платежей в одной ссылке: кто её видит, узнаёт, что этим получателям платят вместе.",
+      "kk": "Бір сілтемеде бірнеше төлем: оны көрген адам бұл алушыларға бірге төленетінін біледі."
+    },
+    "wallet_note": {
+      "en": "Wallet behavior ({code}): {detail}. Source: {source}, {attribution}.",
+      "ru": "Поведение кошельков ({code}, текст источника на английском): {detail}. Источник: {source}, {attribution}.",
+      "kk": "Әмияндардың әрекеті ({code}, дереккөз мәтіні ағылшынша): {detail}. Дереккөз: {source}, {attribution}."
+    },
+    "advice": {
+      "en": "Advice: a fresh address per customer or invoice, no names or order details in label or memo, and do not log full payment links.",
+      "ru": "Совет: отдельный адрес на каждого клиента или счёт, без имён и деталей заказа в label и memo, и не пишите полные платёжные ссылки в логи.",
+      "kk": "Кеңес: әр клиентке немесе шотқа жеке мекенжай, label мен memo-да аты-жөн мен тапсырыс мәліметтері болмасын, толық төлем сілтемелерін логтарға жазбаңыз."
+    }
+  },
+  "monitor": {
+    "title": {
+      "en": "zip321 monitor  {time}  max lag {max_lag} blocks",
+      "ru": "zip321 monitor  {time}  допустимое отставание {max_lag} бл.",
+      "kk": "zip321 monitor  {time}  рұқсат етілген қалу {max_lag} блок"
+    },
+    "highest": {
+      "en": "highest {net}net height: {height}",
+      "ru": "наибольшая высота {net}net: {height}",
+      "kk": "{net}net ең үлкен биіктігі: {height}"
+    },
+    "col_endpoint": {"en": "endpoint", "ru": "сервер", "kk": "сервер"},
+    "col_net": {"en": "net", "ru": "сеть", "kk": "желі"},
+    "col_status": {"en": "status", "ru": "статус", "kk": "күйі"},
+    "col_ms": {"en": "ms", "ru": "мс", "kk": "мс"},
+    "col_height": {"en": "height", "ru": "высота", "kk": "биіктік"},
+    "col_lag": {"en": "lag", "ru": "отст.", "kk": "қалу"},
+    "col_server": {"en": "server", "ru": "ПО сервера", "kk": "сервер БҚ"},
+    "status_ok": {"en": "OK", "ru": "OK", "kk": "OK"},
+    "status_down": {"en": "DOWN", "ru": "НЕ ОТВЕЧ.", "kk": "ЖАУАП ЖОҚ"},
+    "status_problem": {"en": "PROBLEM", "ru": "ПРОБЛЕМА", "kk": "МӘСЕЛЕ"},
+    "lag": {
+      "en": "{lag} blocks behind the highest {net} endpoint (limit {max_lag})",
+      "ru": "отстаёт на {lag} бл. от самого высокого сервера сети {net} (лимит {max_lag})",
+      "kk": "{net} желісіндегі ең биік серверден {lag} блокқа қалып тұр (шегі {max_lag})"
+    },
+    "wrong_chain": {
+      "en": "wrong chain: '{chain}', expected '{net}'",
+      "ru": "не та сеть: '{chain}', ожидалась '{net}'",
+      "kk": "басқа желі: '{chain}', күтілгені '{net}'"
+    },
+    "no_height": {
+      "en": "no block height in the reply",
+      "ru": "в ответе нет высоты блока",
+      "kk": "жауапта блок биіктігі жоқ"
+    },
+    "problem": {"en": "problem: {text}", "ru": "проблема: {text}", "kk": "мәселе: {text}"},
+    "healthy": {
+      "en": "{ok}/{total} endpoints healthy",
+      "ru": "исправны {ok} из {total} серверов",
+      "kk": "{total} серверден {ok} жұмыс істеп тұр"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+# Local development. One image, four services:
+#   docker compose run --rm test                     the full pytest suite
+#   docker compose run --rm cli lint "zcash:..."     any CLI command (cli monitor, cli conformance, ...)
+#   docker compose up site                           the web page on http://localhost:8000
+#   docker compose run --rm -T mcp                   the payment guard as an MCP server on stdio (demo policy)
+services:
+  test:
+    build: .
+    image: zip321-kit
+    command: ["python", "-m", "pytest", "-q"]
+
+  cli:
+    image: zip321-kit
+    build: .
+    entrypoint: ["python", "-m", "zip321"]
+    command: ["--help"]
+
+  site:
+    image: zip321-kit
+    build: .
+    command: ["python", "-m", "http.server", "8000", "--bind", "0.0.0.0", "--directory", "web"]
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  mcp:
+    image: zip321-kit
+    build: .
+    profiles: ["mcp"]
+    stdin_open: true
+    entrypoint: ["python", "-m", "zip321", "mcp", "--policy", "docs/guard/cafe-policy.json"]
