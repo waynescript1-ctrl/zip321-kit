@@ -91,8 +91,11 @@ address of the expected network. On that server it first refused a quote above a
 then paid tx [`91132231…93ff`](https://testnet.cipherscan.app/tx/91132231df275e12088b81ac406b4391cb3d42567185a3b602a2454b125c93ff)
 and checked the delivered report's hash against the receipt, 45.8 s in all
 ([buyer-agent-testnet.txt](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/runs/buyer-agent-testnet.txt)).
-What is shared is the idea and the kind of checks; the code is ashyq-qor's own (`tools/buyer.py` with its own ZIP 321
-parser), it does not import this kit, and the wrong-address refusal is covered by its tests, not by that run.
+Since 20.12 that buyer also imports this kit's guard (`--guard`): live on testnet the guard said ALLOW on the quoted link,
+the buyer paid tx [`4677ae4c…0b2a`](https://testnet.cipherscan.app/tx/4677ae4c0742176cd2d75ac8eea28f8af516d003139a6c215bb0ecb9cfab0b2a),
+and with another payee the guard said DENY NOT_ALLOWLISTED and nothing was paid
+([buyer-guard-2026-12-20.txt](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/runs/buyer-guard-2026-12-20.txt)).
+The earlier run (`91132231…`) used ashyq-qor's own checks only.
 
 ## Quickstart (under a minute)
 
