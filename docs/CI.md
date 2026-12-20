@@ -79,5 +79,33 @@ repos:
         entry: sh -c 'python -m zip321 check-invoice "$(cat docs/ci-example/checkout-link.txt)" --invoice docs/invoice-example.json'
 ```
 
+### Keep keys out of the repository: `keyscan`
+
+`python -m zip321 keyscan [PATH] [--history]` exits 1 when the tree (and, with `--history`, any blob
+reachable in git history) holds a BIP 39 seed phrase with a valid checksum, a Sapling spending key or a
+Unified/Sapling viewing key with a valid Bech32/Bech32m checksum, an `xprv`/WIF/Sprout key with a valid
+Base58Check checksum, any of these wrapped in base64 or hex, or a wallet file by name (`wallet.dat`,
+`zecwallet-light-wallet.dat`, `zingo-wallet.dat` ...). It never prints a key: only file, line, commit, kind
+and a fingerprint `first 6 characters:sha256[:12]`. Fixtures you keep on purpose go in
+`.zip321-keyscan-allow`, one fingerprint per line.
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: zcash-keyscan
+        name: no Zcash seed phrases or keys
+        language: system
+        pass_filenames: false
+        entry: python -m zip321 keyscan .
+```
+
+In CI, scan the whole history once per push (a deleted key is still in every clone):
+
+```sh
+git fetch --unshallow || true
+python -m zip321 keyscan . --history
+```
+
 `tests/test_ci_doc.py` runs the commands above on the example files, the passing case and the
 10 ZEC case, so this page does not drift from the command line.

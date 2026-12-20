@@ -273,6 +273,27 @@ From the activated environment (Quickstart). Each line was run on Windows 11, Py
 **Try to break it.** `python -m zip321 scenarios` runs 15 tricky questions as the same command lines a person would
 type, on real testnet transactions, offline. Each question, the answer and its command: [docs/SCENARIOS.md](docs/SCENARIOS.md).
 
+### Keys in the repository and its history: `keyscan`
+
+A pre-commit / CI gate. It scans the working tree and, with `--history`, every blob reachable in git
+history, for seed phrases (BIP 39 checksum checked), spending and viewing keys (Bech32/Bech32m checksum
+checked), `xprv`/WIF/Sprout keys (Base58Check checked), the same wrapped in base64 or hex, and wallet files
+by name. It prints file, line, commit, kind and a fingerprint, never the key, and exits 1 on any finding.
+Hook and CI example: [docs/CI.md](docs/CI.md#keep-keys-out-of-the-repository-keyscan).
+
+```
+$ python -m zip321 keyscan . --history
+0 finding(s) in the working tree and git history, 92 allowlisted in .zip321-keyscan-allow
+```
+
+The 92 are kept on purpose and listed by fingerprint, with the reason, in
+[`.zip321-keyscan-allow`](.zip321-keyscan-allow): the testnet viewing keys published in `docs/live/` and
+`zip321/vectors/scenarios/` so anyone can check the live payments, the official BIP 39 test vectors
+(mnemonics and `xprv` root keys, no funds), the public `abandon ... about` test mnemonic and a textbook WIF
+key in the tests, the BIP 39 word list itself (its first words happen to form a valid 12-word phrase), and
+two false positives in code (`zip321/fuzz.py`, `tools/conformance/split.py`) where list words happen to pass
+the 4-bit checksum. A key committed and later deleted is found only with `--history` (`tests/test_keyscan.py`).
+
 ## If it does not run
 
 | symptom | fix |
@@ -576,10 +597,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1185 tests** and ends with no failures: 1185 passed with every optional part present
+  - `pytest` collects **1193 tests** and ends with no failures: 1193 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1182 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1179 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1190 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1187 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
