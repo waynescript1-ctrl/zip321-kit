@@ -73,9 +73,11 @@ payment by the external OVK, change by the internal IVK, both commitments recomp
 
 ## What it does NOT check
 
-- **Sapling outputs are not read** (no Jubjub here). A Sapling output is unreadable: it is accepted only as
-  proven zero-value padding with `--spent-zat`, so a payment to a Sapling receiver is a MISMATCH, not a
-  false MATCH.
+- **Sapling outputs** are opened with the external Sapling keys of the UFVK only (incoming and outgoing viewing
+  key, zip321/sapling.py: Jubjub, the Sapling key agreement, the windowed Pedersen note commitment cmu, all
+  recomputed; checked against the official zcash-test-vectors in `tests/test_sapling.py`). The ZIP 32 internal
+  Sapling keys are not derived, so Sapling change is unreadable: accepted only as proven zero-value padding with
+  `--spent-zat`. Since NU8 a transaction with Sapling outputs spends only Sapling notes.
 - **Transparent input values** are not in a transaction. Without `--transparent-in-zat` a transaction
   that spends transparent inputs is `FEE_UNKNOWN`.
 - **Proofs, signatures and value commitments** are not verified. The value balance is taken as written;

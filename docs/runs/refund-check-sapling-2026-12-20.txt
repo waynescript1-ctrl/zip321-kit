@@ -1,0 +1,39 @@
+# zip321 refund-check on a Sapling refund, Zcash testnet, 2026-12-20 09:38-09:50 UTC
+# provider: the testnet zecd wallet of refund-check-2026-12-20.txt (127.0.0.1:18242, its UFVK docs/live/refund-provider.ufvk.txt)
+# customer: the kit's receiving zecd wallet (127.0.0.1:18322, its UFVK docs/live/kitrecv.ufvk.txt)
+# script: python tools/refund_sapling_live.py --env-file <file with ZECD_RPC_PASSWORD, never printed>
+
+## 1. The customer's Sapling address, from its own wallet (not derived by the code under test)
+$ z_getaddressforaccount 0 ["sapling"]   (zecd 0.11.0-rc1, customer wallet)
+  utest1eunqn06hkggjww...  receiver_types ["sapling"], diversifier index 4615085437
+  its Sapling receiver as a plain Sapling address: ztestsapling1re49vj8wl0v766zc3dy9wqpk7889fxm0lrkvqcwc8hna7jm3rvhqqq8umr3nnexdwmm5yj3pckp
+
+## 2. Who owns which Sapling address (zip321/sapling.py: ivk = CRH^ivk(ak, nk) from the UFVK, pk_d = [ivk] g_d)
+  the second address: z_getaddressforaccount 0 ["sapling"] of the provider wallet
+  kit receiver wallet (18322): ztestsapling1re49vj8wl0v...5yj3pckp
+    pk_d = [ivk] g_d with the Sapling ivk of docs/live/kitrecv.ufvk.txt: True
+    pk_d = [ivk] g_d with the Sapling ivk of docs/live/refund-provider.ufvk.txt: False
+    pk_d = [ivk] g_d with the Sapling ivk of docs/live/refund-customer.ufvk.txt: False
+  provider wallet (18242): utest1m9gkhykuxege2c29df...qckmkgv6
+    pk_d = [ivk] g_d with the Sapling ivk of docs/live/kitrecv.ufvk.txt: False
+    pk_d = [ivk] g_d with the Sapling ivk of docs/live/refund-provider.ufvk.txt: True
+    pk_d = [ivk] g_d with the Sapling ivk of docs/live/refund-customer.ufvk.txt: False
+  Each wallet's own Sapling address is owned by its own published UFVK and by no other: the Sapling key derivation
+  of this code agrees with a real wallet.
+
+## 3. R-4 (Sapling): request 0.0003 ZEC to the customer's Sapling address, memo 'refund R-4 zip321-kit 2026-12-20 sapling'
+#   request: zcash:ztestsapling1re49vj8wl0v766zc3dy9wqpk7889fxm0lrkvqcwc8hna7jm3rvhqqq8umr3nnexdwmm5yj3pckp?amount=0.0003&memo=cmVmdW5kIFItNCB6aXAzMjEta2l0IDIwMjYtMTItMjAgc2FwbGluZw
+    send attempt 1 failed (z_sendmany: "Input selection attempted to construct an invalid proposal: From NU8 activation,
+      a transaction with Sapling outputs can spend only Sapling funds."); waiting 90 s for the wallet
+    send attempt 2 failed (the same)
+  stopped: not sent, no txid.
+  listunspent of the wallets of this machine (18232, 18242, 18262, 18322): Ironwood notes only, no Sapling notes.
+
+## Result
+- Sapling outputs are read (refund-check, txcheck): verified against the official zcash-test-vectors
+  (tests/data/sapling-vectors.json: 10 key-component and 10 note-encryption vectors, all equal) and, live, by the
+  ownership check above against two real wallets.
+- No live Sapling refund: since NU8 a transaction with Sapling outputs may spend only Sapling notes, and no wallet
+  here holds any. The verdicts on Sapling refunds (REFUNDED, SHORT, NOT_FOUND, WRONG_ADDRESS by the provider's
+  Sapling OVK, a tampered cmu) are tested on transactions built in tests/test_sapling.py to the wallet's own
+  Sapling address above.

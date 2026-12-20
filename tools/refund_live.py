@@ -49,8 +49,8 @@ def log(line: str = "") -> None:
     LOG.append(line)
 
 
-def check(uri: str, txid: str, provider: bool = False) -> dict:
-    cmd = [sys.executable, "-m", "zip321", "refund-check", "--request", uri, "--txid", txid, "--ufvk", "@" + CUSTOMER]
+def check(uri: str, txid: str, provider: bool = False, customer: str = CUSTOMER) -> dict:
+    cmd = [sys.executable, "-m", "zip321", "refund-check", "--request", uri, "--txid", txid, "--ufvk", "@" + customer]
     if provider:
         cmd += ["--provider-ufvk", "@" + PROVIDER]
     shown = " ".join(c if not any(x in c for x in " &?") else f"\"{c}\"" for c in cmd[1:])

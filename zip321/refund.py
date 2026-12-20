@@ -12,10 +12,10 @@ customer's own Unified Full Viewing Key. ``check_refund`` answers one of:
 * ``PENDING``: the transaction is in the mempool or has fewer confirmations than required; the report
   says which verdict it will have once confirmed (``expected``).
 
-How the outputs are read (all in pure Python, zip321/txcheck.py): Orchard and Ironwood outputs are
-trial-decrypted with the customer's external and internal incoming viewing keys and each note is
-recomputed against its on-chain commitment (cmx), so a ciphertext cannot claim a value the chain
-does not hold. Transparent outputs are public. With the provider's UFVK (optional) its outgoing
+How the outputs are read (all in pure Python, zip321/txcheck.py and zip321/sapling.py): Orchard and
+Ironwood outputs are trial-decrypted with the customer's external and internal incoming viewing keys,
+Sapling outputs with the external Sapling incoming viewing key, and each note is recomputed against its
+on-chain commitment (cmx, cmu), so a ciphertext cannot claim a value the chain does not hold. Transparent outputs are public. With the provider's UFVK (optional) its outgoing
 viewing key opens what the provider paid to anyone, which is how a shielded wrong address is shown.
 
 The transaction comes from a lightwalletd server (GetTransaction, read-only, no keys sent), or is given
@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import sapling as _sap
 from .errors import Zip321Error
 from .txcheck import (MEMO_SIZE, TxFormatError, _display, _memo_text, _receivers, _zec, diversify_hash, open_with_ivk,
                       open_with_ovk, parse_tx, parse_ufvk, point_encode, point_mul, script_receiver)
@@ -45,6 +46,8 @@ WARNINGS = {
     "NOTE_MISMATCH": "an output decrypts to a note its on-chain commitment does not hold: it is ignored",
     "PAID_ELSEWHERE_TOO": "the transaction also pays someone else",
     "UNREADABLE_OUTPUTS": "some outputs no given key opens (padding, change, or payments to others)",
+    "SAPLING_NO_KEY": "the transaction has Sapling outputs and the customer's viewing key has no Sapling part: "
+                      "a Sapling refund cannot be read with this key",
 }
 
 
@@ -130,6 +133,8 @@ def _short(addr: str) -> str:
 
 def _owns(keys, receiver: bytes) -> bool:
     """An Orchard receiver d || pk_d belongs to the key when pk_d = [ivk] g_d (external or internal scope)."""
+    if keys.orchard_ivk is None:
+        return False
     g_d = diversify_hash(receiver[:11])
     return any(point_encode(point_mul(ivk, g_d)) == receiver[11:] for ivk in (keys.orchard_ivk, keys.orchard_ivk_internal))
 
@@ -141,7 +146,7 @@ def _open(a, keys, provider) -> dict:
         if got is not None:
             return {"rcv": ("orchard", got.recipient), "value": got.value, "memo": got.memo, "ok": got.epk_ok and got.cmx_ok,
                     "by": f"customer {scope} IVK", "customer": True}
-    if provider is not None:
+    if provider is not None and provider.orchard_ivk is not None:
         for scope, ivk in (("internal", provider.orchard_ivk_internal), ("external", provider.orchard_ivk)):
             got = open_with_ivk(ivk, a.nullifier, a.cmx, a.epk, a.enc)
             if got is not None:
@@ -152,6 +157,25 @@ def _open(a, keys, provider) -> dict:
             if got is not None:
                 return {"rcv": ("orchard", got.recipient), "value": got.value, "memo": got.memo,
                         "ok": got.epk_ok and got.cmx_ok, "by": f"provider {scope} OVK"}
+    return {"rcv": None, "value": None, "memo": None, "ok": None, "by": None}
+
+
+def _open_sapling(o, keys, provider) -> dict:
+    """One Sapling output: the customer's Sapling IVK first, then the provider's (its own address), then its OVK."""
+    if keys.sapling_ivk is not None:
+        got = _sap.open_with_ivk(keys.sapling_ivk, o.cmu, o.epk, o.enc)
+        if got is not None:
+            return {"rcv": ("sapling", got.recipient), "value": got.value, "memo": got.memo, "ok": got.epk_ok and got.cmx_ok,
+                    "by": "customer Sapling IVK", "customer": True}
+    if provider is not None and provider.sapling_ivk is not None:
+        got = _sap.open_with_ivk(provider.sapling_ivk, o.cmu, o.epk, o.enc)
+        if got is not None:
+            return {"rcv": ("sapling", got.recipient), "value": got.value, "memo": got.memo,
+                    "ok": got.epk_ok and got.cmx_ok, "by": "provider Sapling IVK", "provider_own": True}
+        got = _sap.open_with_ovk(provider.sapling_ovk, o.cv, o.cmu, o.epk, o.enc, o.out)
+        if got is not None:
+            return {"rcv": ("sapling", got.recipient), "value": got.value, "memo": got.memo,
+                    "ok": got.epk_ok and got.cmx_ok, "by": "provider Sapling OVK"}
     return {"rcv": None, "value": None, "memo": None, "ok": None, "by": None}
 
 
@@ -166,16 +190,16 @@ def check_refund(uri: str, ufvk: str, *, tx_hex: str | None, txid: str | None = 
         keys = parse_ufvk(ufvk)
     except (ValueError, Zip321Error) as exc:
         raise RefundInputError(f"the customer's viewing key: {exc}") from None
-    if keys.orchard_ivk is None:
-        raise RefundInputError("the customer's viewing key has no Orchard part")
+    if keys.orchard_ivk is None and keys.sapling_ivk is None:
+        raise RefundInputError("the customer's viewing key has no Orchard or Sapling part")
     provider = None
     if provider_ufvk:
         try:
             provider = parse_ufvk(provider_ufvk)
         except (ValueError, Zip321Error) as exc:
             raise RefundInputError(f"the provider's viewing key: {exc}") from None
-        if provider.network != keys.network or provider.orchard_ovk is None:
-            raise RefundInputError("the provider's viewing key is for another network or has no Orchard part")
+        if provider.network != keys.network or (provider.orchard_ovk is None and provider.sapling_ovk is None):
+            raise RefundInputError("the provider's viewing key is for another network or has no shielded part")
     net = keys.network
     try:
         req = parse(uri.strip(), network=net)
@@ -185,9 +209,18 @@ def check_refund(uri: str, ufvk: str, *, tx_hex: str | None, txid: str | None = 
     if len(req.payments) != 1:
         raise RefundInputError(f"a refund request names one recipient, this one names {len(req.payments)}")
     p = req.payments[0]
-    orchard = [raw for kind, raw in _receivers(p.address) if kind == "orchard"]
+    rcvs = _receivers(p.address)
+    orchard = [raw for kind, raw in rcvs if kind == "orchard"]
+    sapling = [raw for kind, raw in rcvs if kind == "sapling"]
     if orchard and not any(_owns(keys, raw) for raw in orchard):
         raise RefundInputError("this viewing key does not own the refund address of the request (its Orchard receiver "
+                               "is not derived from the key): give the viewing key of the wallet that should receive the refund")
+    if sapling and keys.sapling_ivk is None:
+        if not orchard:
+            raise RefundInputError("the refund address is a Sapling address and this viewing key has no Sapling part: "
+                                   "a Sapling refund cannot be read with it; give the full UFVK of the receiving wallet")
+    elif sapling and not any(_sap.owns(keys.sapling_ivk, raw) for raw in sapling):
+        raise RefundInputError("this viewing key does not own the refund address of the request (its Sapling receiver "
                                "is not derived from the key): give the viewing key of the wallet that should receive the refund")
     rep = RefundReport(NOT_FOUND, txid=txid, min_confirmations=min_confirmations, requested_zat=p.amount_zat, source=source,
                        request={"address": p.address, "amount_zat": p.amount_zat,
@@ -219,10 +252,11 @@ def check_refund(uri: str, ufvk: str, *, tx_hex: str | None, txid: str | None = 
     for n, (value, script, _s) in enumerate(tx.tout):
         rcv = script_receiver(script)
         outs.append({"pool": "transparent", "rcv": rcv, "value": value, "memo": None, "ok": True, "by": "public"})
-    for _ in range(tx.sapling_outputs):
-        outs.append({"pool": "sapling", "rcv": None, "value": None, "memo": None, "ok": None, "by": None})
+    for so in tx.sapling_outs:
+        outs.append({"pool": "sapling", **_open_sapling(so, keys, provider)})
     for a in tx.actions:
-        outs.append({"pool": a.pool, **_open(a, keys, provider)})
+        outs.append({"pool": a.pool, **(_open(a, keys, provider) if keys.orchard_ivk is not None else
+                                        {"rcv": None, "value": None, "memo": None, "ok": None, "by": None})})
 
     to_req = to_wallet = 0
     elsewhere, memos = [], []
@@ -249,6 +283,9 @@ def check_refund(uri: str, ufvk: str, *, tx_hex: str | None, txid: str | None = 
                             "opened_with": o["by"], "role": role})
     if any(o["role"] == "unreadable" for o in rep.outputs):
         rep.warnings.append(("UNREADABLE_OUTPUTS", f"{sum(o['role'] == 'unreadable' for o in rep.outputs)} output(s)"))
+    if tx.sapling_outs and keys.sapling_ivk is None:
+        rep.warnings.append(("SAPLING_NO_KEY", f"{len(tx.sapling_outs)} Sapling output(s); give the full UFVK of the "
+                                               "receiving wallet"))
     if not tx.tin:
         rep.fee_zat = tx.shielded_balance - sum(v for v, *_x in tx.tout)
     rep.to_requested_address_zat, rep.received_zat = to_req, to_req + to_wallet

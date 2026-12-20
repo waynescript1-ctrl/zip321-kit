@@ -177,9 +177,9 @@ sent through the guard, and no live model has been run against it.
 - **The guard checks the request only.** The transaction a wallet builds from it is checked by a
   second step, `zip321 txcheck` (MCP tool `check_transaction`, [TXCHECK.md](TXCHECK.md)): it reads
   the raw transaction, signed or not, before broadcast, opens each Orchard/Ironwood output with the
-  payer's viewing keys, recomputes its note commitment and compares recipients, amounts, memos,
-  extra outputs and the ZIP 317 fee with the request. It does not parse the PCZT itself (it reads
-  the transaction extracted from it) and does not read Sapling outputs.
+  payer's viewing keys (Sapling outputs with its external Sapling keys), recomputes its note
+  commitment and compares recipients, amounts, memos, extra outputs and the ZIP 317 fee with the
+  request. It does not parse the PCZT itself (it reads the transaction extracted from it).
   [Shield for Zcash](https://github.com/burnrate-ai/shield-zcash) reads the unsigned PCZT back
   with a patched zcash-devtool (`pczt facts`) before signing.
 - **Not in the signing path.** The guard holds no keys and drives no wallet. An MCP tool is advice

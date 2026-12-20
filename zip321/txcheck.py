@@ -18,10 +18,13 @@ With the payer's Unified Full Viewing Key it answers MATCH or MISMATCH, with rea
 * every output must be accounted for: a payment of the request (right receiver, exact amount,
   exact memo), change the internal IVK proves is this wallet's, or an address the owner listed.
 
-Pure Python, standard library only: Pallas arithmetic, hash-to-curve, Sinsemilla, ChaCha20-Poly1305.
+Sapling outputs are opened with the external Sapling IVK and OVK of the UFVK (zip321/sapling.py: Jubjub,
+the windowed Pedersen note commitment cmu recomputed); the internal Sapling keys are not derived.
 
-What it does NOT check (docs/TXCHECK.md): Sapling outputs (no Jubjub here: a Sapling output is
-unreadable); the values of transparent inputs, unless the caller gives them; the zk proofs, the
+Pure Python, standard library only: Pallas and Jubjub arithmetic, hash-to-curve, Sinsemilla, Pedersen
+hashes, ChaCha20-Poly1305.
+
+What it does NOT check (docs/TXCHECK.md): Sapling change (ZIP 32 internal Sapling keys); the values of transparent inputs, unless the caller gives them; the zk proofs, the
 signatures and the value commitments (a node checks those). An output no key opens (zero-value
 padding looks like that) is allowed only when the caller gives the total value of the shielded
 notes the transaction spends and the balance proves the unopened outputs carry 0.
@@ -35,7 +38,9 @@ import struct
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from .address import TC_ORCHARD, TC_P2PKH, TC_P2SH, TC_SAPLING, _read_compactsize, encode_transparent, encode_unified
+from . import sapling as _sap
+from .address import (TC_ORCHARD, TC_P2PKH, TC_P2SH, TC_SAPLING, _read_compactsize, encode_sapling,
+                      encode_transparent, encode_unified)
 from .encoding import EncodingError, bech32_decode
 from .errors import Zip321Error
 from .f4jumble import f4jumble_inv
@@ -373,6 +378,8 @@ class ViewingKeys:
     has_transparent: bool = False
     orchard_ivk: int | None = None  # external
     orchard_ivk_internal: int | None = None  # change goes to the internal address
+    sapling_ivk: int | None = None  # external only (ZIP 32 internal Sapling keys are not derived)
+    sapling_ovk: bytes | None = None
 
 
 UFVK_HRPS = {"uview": "main", "uviewtest": "test", "uviewregtest": "regtest"}
@@ -416,7 +423,11 @@ def parse_ufvk(ufvk: str) -> ViewingKeys:
         rivk_int = (int.from_bytes(_prf_expand(rivk, b"\x83" + ak + nk), "little") % Q).to_bytes(32, "little")
         ovk_int = _orchard_ovk(ak, nk, rivk_int)
         ivk, ivk_int = commit_ivk(ak, nk, rivk), commit_ivk(ak, nk, rivk_int)
-    return ViewingKeys(UFVK_HRPS[hrp], ovk, ovk_int, TC_SAPLING in items, TC_P2PKH in items, ivk, ivk_int)
+    s_ivk = s_ovk = None
+    if TC_SAPLING in items:
+        sk = _sap.sapling_keys(items[TC_SAPLING])
+        s_ivk, s_ovk = sk.ivk, sk.ovk
+    return ViewingKeys(UFVK_HRPS[hrp], ovk, ovk_int, TC_SAPLING in items, TC_P2PKH in items, ivk, ivk_int, s_ivk, s_ovk)
 
 
 # ---------------------------------------------------------------- note recovery
@@ -530,6 +541,15 @@ class Action:
 
 
 @dataclass
+class SaplingOutput:
+    cv: bytes
+    cmu: bytes
+    epk: bytes
+    enc: bytes
+    out: bytes
+
+
+@dataclass
 class Tx:
     version: int
     group_id: int
@@ -543,6 +563,7 @@ class Tx:
     value_balance: dict = field(default_factory=dict)  # pool -> zat
     actions: list = field(default_factory=list)
     signed: bool = True
+    sapling_outs: list = field(default_factory=list)  # SaplingOutput
 
     @property
     def shielded_balance(self) -> int:
@@ -589,7 +610,9 @@ def parse_tx(raw: bytes) -> Tx:
     ns = r.compact()
     r.take(96 * ns)
     no = r.compact()
-    r.take(756 * no)
+    for _ in range(no):
+        cv, cmu, epk = r.take(32), r.take(32), r.take(32)
+        tx.sapling_outs.append(SaplingOutput(cv, cmu, epk, r.take(580), r.take(80)))
     tx.sapling_spends, tx.sapling_outputs = ns, no
     if ns + no:
         tx.value_balance["sapling"] = r.i64()
@@ -722,6 +745,8 @@ _UA_HRP = {"main": "u", "test": "utest", "regtest": "uregtest"}
 def _display(kind: str, raw: bytes, network: str) -> str:
     if kind in ("p2pkh", "p2sh"):
         return encode_transparent(kind, network, raw)
+    if kind == "sapling":
+        return encode_sapling(network, raw)
     return encode_unified(_UA_HRP[network], {TC_ORCHARD: raw})  # an Orchard-only UA with this receiver
 
 
@@ -759,6 +784,32 @@ def _open_action(a: Action, keys: ViewingKeys) -> dict:
     return out
 
 
+def open_sapling(o: SaplingOutput, keys: ViewingKeys) -> dict:
+    """Open one Sapling output with the payer's keys: the external IVK (a payment to the wallet's own address),
+    then the external OVK (what the wallet sent to others). A note opened with the OVK is checked against the IVK."""
+    out = {"pool": "sapling", "rcv": None, "value": None, "memo": None, "key": None}
+    tries = []
+    if keys.sapling_ivk is not None:
+        tries.append(("external IVK", lambda: _sap.open_with_ivk(keys.sapling_ivk, o.cmu, o.epk, o.enc)))
+    if keys.sapling_ovk is not None:
+        tries.append(("external OVK", lambda: _sap.open_with_ovk(keys.sapling_ovk, o.cv, o.cmu, o.epk, o.enc, o.out)))
+    for name, fn in tries:
+        got = fn()
+        if got is None:
+            continue
+        out.update(rcv=("sapling", got.recipient), value=got.value, memo=got.memo, key=name)
+        if not (got.epk_ok and got.cmx_ok):
+            out["note_ok"] = False
+            out["note_detail"] = "the note commitment (cmu) does not commit to this note" if not got.cmx_ok else \
+                "the ephemeral key does not match the note's rseed"
+            return out
+        out["note_ok"] = True
+        if name.endswith("IVK") or _sap.owns(keys.sapling_ivk, got.recipient):
+            out["own"] = "external"
+        return out
+    return out
+
+
 def check_transaction(tx_hex: str, uri: str, ufvk: str, *, spent_zat: int | None = None,
                       transparent_in_zat: int | None = None, own_addresses: tuple[str, ...] = (),
                       max_fee_zat: int | None = None) -> Report:
@@ -786,8 +837,8 @@ def _check(rep: Report, tx_hex, uri, ufvk, spent_zat, transparent_in_zat, own_ad
     except (ValueError, Zip321Error) as exc:
         deny.append(Finding("INVALID_KEY", None, str(exc)))
         return rep
-    if keys.orchard_ovk is None:
-        deny.append(Finding("INVALID_KEY", None, "the UFVK has no Orchard key"))
+    if keys.orchard_ovk is None and keys.sapling_ovk is None:
+        deny.append(Finding("INVALID_KEY", None, "the UFVK has no Orchard or Sapling key"))
         return rep
     net = keys.network
     try:
@@ -815,10 +866,11 @@ def _check(rep: Report, tx_hex, uri, ufvk, spent_zat, transparent_in_zat, own_ad
         rcv = script_receiver(script)
         outs.append({"pool": "transparent", "rcv": rcv, "value": value, "memo": None, "key": "public" if rcv else None,
                      "script": script.hex()})
-    for _ in range(tx.sapling_outputs):
-        outs.append({"pool": "sapling", "rcv": None, "value": None, "memo": None, "key": None})
+    for so in tx.sapling_outs:
+        outs.append(open_sapling(so, keys))
     for a in tx.actions:
-        outs.append(_open_action(a, keys))
+        outs.append(_open_action(a, keys) if keys.orchard_ivk is not None else
+                    {"pool": a.pool, "rcv": None, "value": None, "memo": None, "key": None})
     for i, o in enumerate(outs):
         if o.get("note_ok") is False:
             deny.append(Finding("NOTE_MISMATCH", None, f"output {i}: {o['note_detail']}"))

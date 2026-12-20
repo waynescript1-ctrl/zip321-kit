@@ -87,18 +87,20 @@ it: lookalike address, hidden second recipient, seed phrase in the memo and de-s
 
 `python -m zip321 txcheck --tx @tx.hex --uri "<zcash: link>" --ufvk @wallet.ufvk.txt` then checks the transaction the
 wallet built from that request, before broadcast: it opens each Orchard/Ironwood output with the payer's viewing keys,
-recomputes its note commitment, and answers **MATCH** or **MISMATCH** on recipients, amounts, memos, extra outputs,
+recomputes its note commitment (Sapling outputs too, pure Python Jubjub), and answers **MATCH** or **MISMATCH** on recipients, amounts, memos, extra outputs,
 network and the ZIP 317 fee (MCP tool `check_transaction`). Live on testnet a transaction built for another payee was
 refused and never sent; the one built for the request was checked and sent
 ([`39e73c6f…9421`](https://testnet.cipherscan.app/tx/39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421)).
-Sapling outputs are not read. How, evidence, limits: [docs/TXCHECK.md](docs/TXCHECK.md).
+How, evidence, limits: [docs/TXCHECK.md](docs/TXCHECK.md).
 After a refund, `python -m zip321 refund-check --request "<refund link>" --txid <txid> --ufvk @customer.ufvk.txt`
 answers **REFUNDED**, **SHORT**, **WRONG_ADDRESS**, **NOT_FOUND** or **PENDING** from the chain (read by txid from a
 public lightwalletd, no node) and the customer's viewing key, with what to ask the provider (MCP tool `check_refund`).
 Live on testnet: a full refund ([`9be9a2a6…8866`](https://testnet.cipherscan.app/tx/9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866), PENDING at once, then REFUNDED),
 a short one ([`76c5f488…0801`](https://testnet.cipherscan.app/tx/76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801), SHORT) and one to another wallet
 ([`05c4a723…2f63`](https://testnet.cipherscan.app/tx/05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63), WRONG_ADDRESS with the provider's viewing key).
-Sapling refunds are not read. [docs/REFUND.md](docs/REFUND.md), with a comparison to Refund Desk.
+Sapling refunds are read too (trial decryption with the Sapling viewing key, checked against the official
+zcash-test-vectors); no live Sapling refund could be sent on testnet, see
+[docs/REFUND.md](docs/REFUND.md#sapling-refunds), with a comparison to Refund Desk.
 Live on testnet: `python tools/mcp_agent.py`, a code agent (deterministic, no model), took 14 payment requests through
 the MCP server and refused 10 (not allowlisted, lookalike, over the limit, hidden second recipient, address in the
 memo, mainnet address, replay, seed phrase, de-shielding, broken link) and paid 4 with real TAZ, each txid confirmed:
@@ -476,10 +478,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1118 tests** and ends with no failures: 1118 passed with every optional part present
+  - `pytest` collects **1126 tests** and ends with no failures: 1126 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1115 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1112 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1123 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1120 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

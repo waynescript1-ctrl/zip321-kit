@@ -13,7 +13,7 @@ python -m zip321 refund-check --request "zcash:utest1...?amount=0.0003&memo=..."
 | `REFUNDED` | the requested amount (or more, warning `OVERPAID`) reached the requested address, with enough confirmations | 0 |
 | `SHORT` | it reached the customer, but less than requested: the missing amount is named | 1 |
 | `WRONG_ADDRESS` | nothing reaches the customer; the transaction pays someone else (a transparent output, or a shielded one the provider's outgoing viewing key opens) | 1 |
-| `NOT_FOUND` | no such transaction on chain or in the mempool; or it expired unmined; or it pays nothing this key can read | 1 |
+| `NOT_FOUND` | no such transaction on chain or in the mempool; or it expired unmined; or it pays nothing this key can read (with `SAPLING_NO_KEY` when it has Sapling outputs and the key has no Sapling part) | 1 |
 | `PENDING` | in the mempool or fewer confirmations than `--min-confirmations`; `expected` says the verdict it will have, `next_step` the expiry height | 3 |
 | no verdict | the request, a key or the transaction cannot be used, the lookup failed, or the key does not own the refund address | 2 |
 
@@ -21,7 +21,8 @@ The request is the ZIP 321 link the refund was asked with (refund address, amoun
 by txid from a lightwalletd server (`GetTransaction`, read-only; only the txid is sent, never a key; default
 `testnet.zec.rocks` / `zec.rocks`, any with `--lightwalletd`), or given as raw hex with `--tx` and `--confirmations`
 (offline). Warnings: `MEMO_MISMATCH` / `MEMO_MISSING` (the refund does not carry the request's memo: maybe the
-refund of another order), `OTHER_ADDRESS_SAME_WALLET`, `PAID_ELSEWHERE_TOO`, `NOTE_MISMATCH`, `UNREADABLE_OUTPUTS`.
+refund of another order), `OTHER_ADDRESS_SAME_WALLET`, `PAID_ELSEWHERE_TOO`, `NOTE_MISMATCH`, `UNREADABLE_OUTPUTS`,
+`SAPLING_NO_KEY`.
 
 ## For a support desk
 
@@ -54,8 +55,9 @@ can make another key's refund look received. A failed lookup is an error, never 
 ## How it reads the transaction
 
 Orchard and Ironwood outputs are trial-decrypted with the customer's external and internal incoming viewing keys
-(pure Python, zip321/txcheck.py), and every opened note is recomputed against the action's note commitment (cmx), so
-a ciphertext cannot claim a value the chain does not hold. A request whose Orchard receiver is not derived from the
+(pure Python, zip321/txcheck.py), Sapling outputs with the external Sapling incoming viewing key (zip321/sapling.py),
+and every opened note is recomputed against its note commitment (cmx for Orchard, cmu for Sapling), so a ciphertext
+cannot claim a value the chain does not hold. A request whose Orchard or Sapling receiver is not derived from the
 given key (pk_d = [ivk] g_d) is refused before anything is read: a wrong key cannot turn into "nothing arrived".
 Transparent outputs are public and matched against the refund address by script. With `--provider-ufvk`, the
 provider's outgoing viewing keys open what it paid to anyone, and its incoming keys recognise its change: that is how
@@ -78,6 +80,30 @@ transactions are in [live/refund-live.json](live/refund-live.json) and replayed 
 
 A txid that is not on chain (any made-up 64 hex) is `NOT_FOUND` from the same lookup.
 
+## Sapling refunds
+
+A refund to a Sapling address (`ztestsapling1...`, `zs1...`, or a Unified Address with a Sapling receiver) is read
+with the Sapling part of the customer's UFVK (ak, nk, ovk, dk; ZIP 316): ivk = CRH^ivk(ak, nk), the shared secret
+[8 ivk] epk, the note decrypted (ChaCha20-Poly1305), then g_d = DiversifyHash(d), pk_d = [ivk] g_d, epk = [esk] g_d
+with esk from rseed (ZIP 212) and cmu = the windowed Pedersen commitment of the note, all recomputed. The provider's
+Sapling outgoing viewing key opens what it paid to a Sapling address (`WRONG_ADDRESS`). Pure Python, no new
+dependency.
+
+Evidence:
+
+- the official [zcash-test-vectors](https://github.com/zcash/zcash-test-vectors) (`tests/data/sapling-vectors.json`):
+  10 key-component vectors (ivk, pk_d, cmu) and 10 note-encryption vectors (open by ivk, recover by ovk), all equal;
+- live, the Sapling addresses that two real zecd wallets gave (`z_getaddressforaccount 0 ["sapling"]`) are owned by
+  their published UFVKs by this code (pk_d = [ivk] g_d), and by no other key:
+  [runs/refund-check-sapling-2026-12-20.txt](runs/refund-check-sapling-2026-12-20.txt);
+- `tests/test_sapling.py`: REFUNDED, SHORT, NOT_FOUND, WRONG_ADDRESS (provider's OVK) and a tampered cmu on Sapling
+  refunds built to the wallet's own Sapling address.
+
+**No live Sapling refund (no txid).** The provider's wallet refused to build it: "From NU8 activation, a transaction
+with Sapling outputs can spend only Sapling funds", and every wallet of this machine holds Ironwood notes only. A new
+Sapling output on testnet needs Sapling notes to spend; `tools/refund_sapling_live.py` sends and checks one once the
+provider has them. Not done: the ZIP 32 internal Sapling keys (Sapling change of the customer is unreadable).
+
 ## Refund Desk (RefundCheck) and zip321 refund-check
 
 [RefundCheck](https://github.com/ayanvrsn/refundcheck) solves a neighbouring problem from the provider's side. The
@@ -89,7 +115,7 @@ rows below are from its README (read 2026-12-20, nothing of it was run here).
 | Before the deposit | **Yes**: `preflight` on a signed Tidepool quote or a MAYAChain route: `yes` / `no` / `unknown` / `risk` for a private refund | No. (`zip321 guard` checks a payment link, not a provider's refund route) |
 | Provider data | **Reads it**: Tidepool quotes and terminal status (Ed25519-signed), MAYAChain Midgard refund actions on mainnet | Not read: only the chain and the keys |
 | Shielded receipt | From a wallet export (`z_listreceivedbyaddress` / `gettransaction` JSON): "a local wallet observation" | Decrypts the outputs itself with the viewing key and recomputes each note commitment |
-| Sapling | Yes, through the wallet export (MAYAChain refunds are Sapling) | **No**: Sapling outputs are not read (no Jubjub here); a Sapling refund is `NOT_FOUND` / unreadable |
+| Sapling | Yes, through the wallet export (MAYAChain refunds are Sapling) | **Yes**: decrypted with the Sapling viewing key, cmu recomputed (official test vectors; no live Sapling refund, see above) |
 | Wrong address, shielded | Compares the provider's reported recipient with the observer's output | `WRONG_ADDRESS` from the provider's outgoing viewing key; without it, `NOT_FOUND` with what to ask |
 | Memo | Not compared (its wallet file carries no memos) | Compared with the request's memo, byte for byte |
 | Unconfirmed | Checks confirmations in the wallet export | `PENDING` with the expected verdict and the expiry height |
@@ -99,15 +125,16 @@ rows below are from its README (read 2026-12-20, nothing of it was run here).
 | Privacy question | **Separates** "output shielded" from "provider kept the refund details private" | Not addressed: it answers receipt, not confidentiality |
 
 Where RefundCheck is stronger: it works before the money moves (preflight), it speaks the providers' APIs and checks
-their signatures, it reads Sapling refunds, it has a support UI, and it asks the privacy question this tool does not.
+their signatures, it has a support UI, and it asks the privacy question this tool does not.
 Where refund-check is stronger: it needs no wallet export and no node, it reads shielded outputs cryptographically
 with the receiver's key, it checks the memo and shows a shielded wrong address, and its evidence is live testnet
 transactions, not a replay.
 
 ## What it does NOT check
 
-- **Sapling outputs** are not decrypted (see above). Transparent outputs are; a transparent refund address is matched
-  by script, but whether the key owns it is not checked (only Orchard receivers are).
+- **Sapling change** (the ZIP 32 internal Sapling keys) is not derived; Sapling payments are read (see above).
+  Transparent outputs are matched by script, but whether the key owns a transparent refund address is not checked
+  (Orchard and Sapling receivers are).
 - **The txid of offline hex** is not recomputed (ZIP 244): with `--tx` the given hex is trusted to be the refund.
   With `--txid`, lightwalletd returns the transaction for that txid.
 - **One lightwalletd** answers the lookup. A server that hides a transaction makes it `NOT_FOUND`, never `REFUNDED`;
