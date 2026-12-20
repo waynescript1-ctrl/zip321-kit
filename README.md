@@ -15,7 +15,7 @@ python -m zip321 scenarios
 ```
 15 attacks on a payment flow (a lookalike or homoglyph address, the amount twice, a hidden second recipient, a seed phrase in the memo, a transaction built for another payee, a short refund, a refund sent to someone else), each run on saved real testnet transactions; the last line is `15/15 PASS`.
 
-**Live:** [zip321-kit.pages.dev](https://zip321-kit.pages.dev/) · one offline file [`dist/zip321-kit.html`](dist/zip321-kit.html) · **Category:** VI Developer Tools & Infrastructure ([what the category asks and where it is](#category-vi-what-the-category-asks-and-where-it-is)) · [Existing work and AI assistance](#8-existing-work-and-ai-assistance) · Docs: [FINDINGS](docs/FINDINGS.md) · [CONFORMANCE](docs/CONFORMANCE.md) · [GUARD](docs/GUARD.md) · [TXCHECK](docs/TXCHECK.md) · [REFUND](docs/REFUND.md)
+**Live:** [zip321-kit.pages.dev](https://zip321-kit.pages.dev/) · one offline file [`dist/zip321-kit.html`](dist/zip321-kit.html) · **Category:** VI Developer Tools & Infrastructure ([what the category asks and where it is](#category-vi-what-the-category-asks-and-where-it-is)) · [Existing work and AI assistance](#9-existing-work-and-ai-assistance) · Docs: [FINDINGS](docs/FINDINGS.md) · [CONFORMANCE](docs/CONFORMANCE.md) · [GUARD](docs/GUARD.md) · [TXCHECK](docs/TXCHECK.md) · [REFUND](docs/REFUND.md)
 
 ---
 
@@ -533,9 +533,16 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
     Kotlin SDKs were not run. Those runs need Rust, a wallet
     build or npm and are not part of CI (the ZecDev corpus run of our own parsers is).
 
-## 8. Existing work and AI assistance
-- Everything in this repository was written during the Zcash Build Weekend, with AI assistance (Claude Code) for
+## 8. Demo
+- Video: VIDEO_LINK (under 3 minutes).
+- Live page: [zip321-kit.pages.dev](https://zip321-kit.pages.dev/); offline, one file: [`dist/zip321-kit.html`](dist/zip321-kit.html); the same flow in a terminal: `python -m zip321 scenarios` (15/15 PASS, offline).
+
+## 9. Existing work and AI assistance
+- This repository was written for the Zcash Build Weekend, with AI assistance (Claude Code) for
   code, tests and documentation; the design, the choice of checks and the review are the author's.
+- The first commits on 19 Dec 2026 (15:13 to 15:23 KZ) were made in one batch: the encoding, parser and vector
+  files were written first and then committed one per commit, which is why three of them share the time 15:22:30.
+  The full history after that is the work as it happened.
 - The two Unstoppable Wallet pull requests linked above were opened by the same author on 19 Dec 2026, during the event, before this repository was published. They motivated the
   vector set; no code is shared with them.
 - Third-party code and data: the QR encoder is Project Nayuki's QR Code generator library (MIT;
