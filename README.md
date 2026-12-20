@@ -2,20 +2,29 @@
 
 [![tests](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml)
 
-**For wallet developers, shops and AI agents that pay or get paid in Zcash: check a payment before the money moves, and after.** A café's payment link is swapped for an address that starts with the same characters; a provider says "refund sent", and it never arrives, or arrives short. zip321-kit is a strict ZIP 321 toolkit (Python library and CLI, an offline page in kk / ru / en, an MCP server for agents) that refuses the bad link, checks the transaction the wallet built against it, and reads from the chain whether the refund really came.
+**Check a Zcash payment before the money moves, and after.** A strict ZIP 321 toolkit for wallet developers, shops and AI agents (Python library and CLI, an offline page in kk / ru / en, an MCP server): it refuses a bad `zcash:` link, checks the transaction a wallet built against it, and reads from the chain whether a refund really came.
 
-**Three things you can check today**
-- **Refunds read from the chain, live on testnet:** `refund-check` with the customer's viewing key answered `REFUNDED` for [`9be9a2a6…8866`](https://testnet.cipherscan.app/tx/9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866), `SHORT` for [`76c5f488…0801`](https://testnet.cipherscan.app/tx/76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801) and `WRONG_ADDRESS` for [`05c4a723…2f63`](https://testnet.cipherscan.app/tx/05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63) ([log](docs/runs/refund-check-2026-12-20.txt)). A code agent going through the MCP server (tools `check_payment_request`, `check_transaction`, `check_refund`) took 14 payment requests, refused 10 and paid 4 with real TAZ ([log](docs/runs/mcp-agent-x10-2026-12-20.txt)).
-- **Mainnet, read-only:** `python -m zip321 monitor --consensus --network main` asked the eight default public lightwalletd servers and the CipherScan mainnet API for block 3696269: 3 independent sources, one hash, and one server flagged as 11,272 blocks behind ([log](docs/runs/consensus-mainnet-2026-12-20.txt)).
-- **Conformance for any wallet's parser:** 147 vectors, one command per parser; the kit's own: `passed 145/145, failed 0, skipped 2`. They found 17 broken ZIP 321 MUST rules in Unstoppable Wallet's parser, 0 after our fix ([PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open), and a malformed value in the ZIP itself ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604)); [every parser we ran](#what-the-vectors-found-in-real-parsers).
-
-**Check it yourself in 1 command** (Python 3.11+, no dependencies, works offline):
+**Try it in 30 seconds:** open [zip321-kit.pages.dev](https://zip321-kit.pages.dev/) (works offline, one file: [`dist/zip321-kit.html`](dist/zip321-kit.html)), or install from GitHub (Python 3.11+, no dependencies):
+```sh
+pip install git+https://github.com/waynescript1-ctrl/zip321-kit
+zip321 check-invoice "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=0.9&label=Coffee%20shop&address.1=tmH13Jfv1yrb7GzevhvMaYS61VPLxw8e8Yk&amount.1=0.1" --invoice docs/invoice-example.json
 ```
-python -m zip321 scenarios
+A swapped QR that keeps the 1 ZEC total but quietly adds a second recipient (the invoice file is in a clone):
 ```
-15 attacks on a payment flow (a lookalike or homoglyph address, the amount twice, a hidden second recipient, a seed phrase in the memo, a transaction built for another payee, a short refund, a refund sent to someone else), each run on saved real testnet transactions; the last line is `15/15 PASS`.
+✗ DOES NOT MATCH the invoice — do not pay
+  ✗ Line 1: the invoice asks 1 ZEC to tmEZhbWHTpdK…FwovpU, the link asks 0.9 ZEC.
+  ✗ The link adds a recipient that is not on the invoice: 0.1 ZEC to tmH13Jfv1yrb…w8e8Yk.
+  ✗ The total is the same (1 ZEC), but who gets what is different. A check of the total alone would let this link through.
+```
 
-**Live:** [zip321-kit.pages.dev](https://zip321-kit.pages.dev/) · one offline file [`dist/zip321-kit.html`](dist/zip321-kit.html) · **Category:** VI Developer Tools & Infrastructure ([what the category asks and where it is](#category-vi-what-the-category-asks-and-where-it-is)) · [Existing work and AI assistance](#9-existing-work-and-ai-assistance) · Docs: [FINDINGS](docs/FINDINGS.md) · [CONFORMANCE](docs/CONFORMANCE.md) · [GUARD](docs/GUARD.md) · [TXCHECK](docs/TXCHECK.md) · [REFUND](docs/REFUND.md)
+**Proof, with the run files**
+- **Differential fuzz:** 10 000 generated links through 8 parsers: 103 findings in the others (wrong amount, wrong recipient, accepted invalid), 0 in zip321-kit ([run](docs/runs/fuzz-2026-12-20.txt)). Conformance: `passed 145/145`; the vectors found 17 broken ZIP 321 MUST rules in Unstoppable Wallet's parser, 0 after our fix ([PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open).
+- **Refunds read from the chain, live on testnet:** `refund-check` answered `REFUNDED`, `SHORT` and `WRONG_ADDRESS` for three real refunds ([run](docs/runs/refund-check-2026-12-20.txt)); an agent through the MCP server took 14 payment requests, refused 10 and paid 4 with real TAZ ([run](docs/runs/mcp-agent-x10-2026-12-20.txt)).
+- **Key leaks:** `keyscan` found 111/111 generated seed-phrase and key leaks and flagged 0/119 look-alikes ([run](docs/runs/keyscan-bench-2026-12-20.txt)).
+
+**Category:** VI Developer Tools & Infrastructure ([what the category asks and where it is](#category-vi-what-the-category-asks-and-where-it-is)) · [Existing work and AI assistance](#9-existing-work-and-ai-assistance) · Docs: [FINDINGS](docs/FINDINGS.md) · [CONFORMANCE](docs/CONFORMANCE.md) · [GUARD](docs/GUARD.md) · [TXCHECK](docs/TXCHECK.md) · [REFUND](docs/REFUND.md)
+
+**More checks you can run:** `python -m zip321 scenarios` runs 15 attacks on a payment flow (a lookalike or homoglyph address, the amount twice, a hidden second recipient, a seed phrase in the memo, a transaction built for another payee, a short refund, a refund sent to someone else) on saved real testnet transactions, offline; the last line is `15/15 PASS`. On mainnet, read-only, `python -m zip321 monitor --consensus --network main` asked the eight default public lightwalletd servers and the CipherScan API for block 3696269: 3 independent sources, one hash, one server 11,272 blocks behind ([run](docs/runs/consensus-mainnet-2026-12-20.txt)). Live refund txids: [`9be9a2a6…8866`](https://testnet.cipherscan.app/tx/9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866) `REFUNDED`, [`76c5f488…0801`](https://testnet.cipherscan.app/tx/76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801) `SHORT`, [`05c4a723…2f63`](https://testnet.cipherscan.app/tx/05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63) `WRONG_ADDRESS`. Every parser we ran: [table](#what-the-vectors-found-in-real-parsers); the malformed value the vectors found in the ZIP itself: [zcash/zips#1604](https://github.com/zcash/zips/pull/1604).
 
 ---
 
@@ -380,7 +389,7 @@ requests (`connect-src 'none'`), and a Content-Security-Policy that lists the SH
 Rebuild it from `web/` with `python tools/build_single.py` (`--check` tells whether the committed copy is current; the
 tests run that check and the headless page test on both pages).
 
-- **Link to your video presentation:** will be added with the submission.
+- **Link to your video presentation:** [t.me/zcashkz/595/1741](https://t.me/zcashkz/595/1741)
 - **Link to your application:** [zip321-kit.pages.dev](https://zip321-kit.pages.dev/), or offline: `web/index.html` or `dist/zip321-kit.html` (double-click).
 
 ## Part of a larger path
@@ -677,7 +686,7 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
     build or npm and are not part of CI (the ZecDev corpus run of our own parsers is).
 
 ## 8. Demo
-- Video: VIDEO_LINK (under 3 minutes).
+- Video: [t.me/zcashkz/595/1741](https://t.me/zcashkz/595/1741) (under 3 minutes).
 - Live page: [zip321-kit.pages.dev](https://zip321-kit.pages.dev/); offline, one file: [`dist/zip321-kit.html`](dist/zip321-kit.html); the same flow in a terminal: `python -m zip321 scenarios` (15/15 PASS, offline).
 
 ## 9. Existing work and AI assistance
