@@ -83,6 +83,11 @@ Claude Desktop (standard library only, no API key). `python tools/guard_demo.py`
 it: lookalike address, hidden second recipient, seed phrase in the memo and de-shielding are denied, the honest link
 (the one paid on testnet in [LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §1) is allowed. It checks the request, not the
 transaction the wallet builds: no PCZT read-back. Rules, wiring and limits: [docs/GUARD.md](docs/GUARD.md).
+Live on testnet: `python tools/mcp_agent.py`, a code agent (deterministic, no model), took 14 payment requests through
+the MCP server and refused 10 (not allowlisted, lookalike, over the limit, hidden second recipient, address in the
+memo, mainnet address, replay, seed phrase, de-shielding, broken link) and paid 4 with real TAZ, each txid confirmed:
+[docs/runs/mcp-agent-x10-2026-12-20.txt](docs/runs/mcp-agent-x10-2026-12-20.txt); `tests/test_mcp_agent.py` replays
+the same decisions.
 
 The same idea in use, live: in [ashyq-qor](https://github.com/waynescript1-ctrl/ashyq-qor), a program with nobody at
 the keyboard bought a paid report over HTTP 402 on testnet. Before paying it checks the quote the way this guard checks
@@ -444,10 +449,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **960 tests** and ends with no failures: 960 passed with every optional part present
+  - `pytest` collects **967 tests** and ends with no failures: 967 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 957 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 954 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 964 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 961 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

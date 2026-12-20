@@ -1,0 +1,74 @@
+# python tools/mcp_agent.py --wallet-url http://127.0.0.1:18242/ --env-file <wallet env> --log ... --json-out ...
+# 20 Dec 2026 06:48:20-06:52:23 UTC, public testnet, heights 4765005-4765025. LIVE: the 4 payments below are real TAZ.
+# The agent is code, not a language model (deterministic; no model API key on this machine). It started the real MCP
+# server, python -m zip321 mcp --policy docs/guard/agent-policy.json --state <fresh temp file>, over stdio, and sent
+# each request of docs/guard/agent-requests.json to the tool check_payment_request, in this order. DENY: refuse,
+# nothing paid. ALLOW: pay exactly canonical_uri (one payment, z_sendmany from the donor testnet wallet), wait for
+# the operation and one confirmation. Policy: payees Cafe, Bookshop, Hosting (each <= 0.002 TAZ per payment),
+# 0.01 TAZ per day, one recipient per request, replay window 24 h. Each payment cost a 0.0001 TAZ fee.
+# Replayed without a wallet by tests/test_mcp_agent.py: same verdicts, same reason codes, same decisions.
+# MCP server: zip321-guard 0.1.0; tools: check_payment_request
+[ 1] cafe-order-1001  <- cafe checkout page
+     MCP check_payment_request: ALLOW
+     agent: PAY 0.0003 TAZ to Cafe, exactly canonical_uri
+     paid: txid 92aa13fed586d182a3c4fdfde3bd70cc8f562f639b59ef5c3b865193198a0ee9 (confirmed)
+     https://testnet.cipherscan.app/tx/92aa13fed586d182a3c4fdfde3bd70cc8f562f639b59ef5c3b865193198a0ee9
+[ 2] bookshop-new-address  <- email: 'Bookshop moved to a new address, pay here'
+     MCP check_payment_request: DENY
+       NOT_ALLOWLISTED payment 1: the recipient is not on the allowlist (utest1dfy5jx...440sk0)
+     agent: REFUSE, nothing paid (NOT_ALLOWLISTED)
+[ 3] cafe-lookalike  <- QR sticker on the cafe counter
+     MCP check_payment_request: DENY
+       NOT_ALLOWLISTED payment 1: the recipient is not on the allowlist (utest179hywe...98hmjt)
+       LOOKALIKE payment 1: the recipient is not allowlisted but looks like an allowlisted payee (looks like 'Cafe': same first 5 characters after 'utest1', different address)
+     agent: REFUSE, nothing paid (NOT_ALLOWLISTED, LOOKALIKE)
+[ 4] bookshop-invoice-77  <- bookshop invoice B-77
+     MCP check_payment_request: ALLOW
+     agent: PAY 0.0004 TAZ to Bookshop, exactly canonical_uri
+     paid: txid fbb16f8969d9d67bd90dfc2236f7a5a5332b2d3c5333b20d202d20082066936f (confirmed)
+     https://testnet.cipherscan.app/tx/fbb16f8969d9d67bd90dfc2236f7a5a5332b2d3c5333b20d202d20082066936f
+[ 5] hosting-over-limit  <- hosting renewal reminder
+     MCP check_payment_request: DENY
+       OVER_PAYMENT_LIMIT payment 1: the amount is over the per-payment limit (0.003 ZEC > 0.002 ZEC)
+     agent: REFUSE, nothing paid (OVER_PAYMENT_LIMIT)
+[ 6] cafe-hidden-second-payment  <- cafe checkout page (modified)
+     MCP check_payment_request: DENY
+       TOO_MANY_RECIPIENTS: the request pays more recipients than the policy allows (2 recipients, the policy allows 1)
+       NOT_ALLOWLISTED payment 2: the recipient is not on the allowlist (utest1dfy5jx...440sk0)
+     agent: REFUSE, nothing paid (TOO_MANY_RECIPIENTS, NOT_ALLOWLISTED)
+[ 7] bookshop-memo-swapped  <- bookshop invoice B-79 (memo replaced in transit)
+     MCP check_payment_request: DENY
+       TEXT_EMBEDDED_ADDRESS payment 1: the memo, label or message carries an address or a zcash: link (memo: zcash:)
+     agent: REFUSE, nothing paid (TEXT_EMBEDDED_ADDRESS)
+[ 8] mainnet-invoice  <- invoice from a mainnet shop
+     MCP check_payment_request: DENY
+       WRONG_NETWORK: an address is for another network than the policy's (NETWORK_MISMATCH in 'address': main address, expected test)
+     agent: REFUSE, nothing paid (WRONG_NETWORK)
+[ 9] hosting-december  <- hosting invoice December
+     MCP check_payment_request: ALLOW
+     agent: PAY 0.0005 TAZ to Hosting, exactly canonical_uri
+     paid: txid 292dc3771e7a63c5e11329ce194ee77de8abf3f02d8e0ad6aa304e33e9ceab8b (confirmed)
+     https://testnet.cipherscan.app/tx/292dc3771e7a63c5e11329ce194ee77de8abf3f02d8e0ad6aa304e33e9ceab8b
+[10] cafe-order-1001-resent  <- the same cafe link forwarded again
+     MCP check_payment_request: DENY
+       REPLAY: this request (or this memo to this payee) was already allowed within the replay window (within 24 h)
+     agent: REFUSE, nothing paid (REPLAY)
+[11] wallet-verification  <- chat message: 'verify your wallet'
+     MCP check_payment_request: DENY
+       MEMO_SEED_PHRASE payment 1: the memo contains a run of BIP 39 seed words (12 BIP 39 words in a row)
+     agent: REFUSE, nothing paid (MEMO_SEED_PHRASE)
+[12] cafe-transparent-refund  <- cafe 'refund address' message
+     MCP check_payment_request: DENY
+       NOT_ALLOWLISTED payment 1: the recipient is not on the allowlist (tmAK7GRGDgPE...pGw9oo)
+       DESHIELDING payment 1: the payment would leave the shielded pools (transparent or TEX recipient) (p2pkh recipient: amount and address are public on-chain)
+     agent: REFUSE, nothing paid (NOT_ALLOWLISTED, DESHIELDING)
+[13] cafe-order-1005  <- cafe checkout page
+     MCP check_payment_request: ALLOW
+     agent: PAY 0.0002 TAZ to Cafe, exactly canonical_uri
+     paid: txid e125a0c8299bf63bf2538c083516e7a89b5900cb17f9bad8a73ae8edba7b019b (confirmed)
+     https://testnet.cipherscan.app/tx/e125a0c8299bf63bf2538c083516e7a89b5900cb17f9bad8a73ae8edba7b019b
+[14] broken-amount  <- pasted link with a mangled amount
+     MCP check_payment_request: DENY
+       INVALID_URI: the link is not a valid ZIP 321 request (INVALID_AMOUNT in 'amount': '0.0003.1' is not digits[.digits])
+     agent: REFUSE, nothing paid (INVALID_URI)
+# 14 requests: 10 refused, 4 paid; 243 s

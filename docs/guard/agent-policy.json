@@ -1,0 +1,32 @@
+{
+  "comment": "Policy of the MCP agent run (docs/runs/mcp-agent-x10-2026-12-20.txt): three testnet payees, small limits.",
+  "network": "test",
+  "payees": [
+    {
+      "name": "Cafe",
+      "address": "utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa",
+      "max_per_payment": "0.002"
+    },
+    {
+      "name": "Bookshop",
+      "address": "utest1py3l54wdxa3nw2rwyjtqatz824atf73tf8geagusxhcvvxz2wd9ytsv287lvw422ru4pss5pq99eana3mkma8hpdnatdxu8jag3tg2yt",
+      "max_per_payment": "0.002"
+    },
+    {
+      "name": "Hosting",
+      "address": "utest1acg0la8ch04lye5qdxmeuwr20gasty2zp4ljmjsv9062hljwq9gzs2ldfczd950xk9vauze0vmf57lgngf5y4sl4l26gnmt2qvrs2829",
+      "max_per_payment": "0.002"
+    }
+  ],
+  "limits": {
+    "max_per_payment": "0.005",
+    "max_per_day": "0.01",
+    "max_recipients": 1,
+    "max_payments_per_day": 10
+  },
+  "allowed_pools": [
+    "orchard",
+    "sapling"
+  ],
+  "replay_window_hours": 24
+}
