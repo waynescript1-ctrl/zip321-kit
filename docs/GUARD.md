@@ -174,13 +174,14 @@ sent through the guard, and no live model has been run against it.
 
 ## What it does NOT do
 
-- **No PCZT read-back.** The guard checks the *request*. It does not see the transaction a wallet
-  builds from it, so it cannot catch a wallet, plugin or bug that builds a different transaction
-  (another recipient, change to a stranger, a different memo, a pool crossing, a burn, a far
-  expiry). [Shield for Zcash](https://github.com/burnrate-ai/shield-zcash) does this: it patches
-  zcash-devtool with `pczt facts`, reads the unsigned PCZT back and checks every output by raw
-  recipient bytes, note commitment and the memo recovered with the wallet's outgoing viewing key
-  before signing. We do not.
+- **The guard checks the request only.** The transaction a wallet builds from it is checked by a
+  second step, `zip321 txcheck` (MCP tool `check_transaction`, [TXCHECK.md](TXCHECK.md)): it reads
+  the raw transaction, signed or not, before broadcast, opens each Orchard/Ironwood output with the
+  payer's viewing keys, recomputes its note commitment and compares recipients, amounts, memos,
+  extra outputs and the ZIP 317 fee with the request. It does not parse the PCZT itself (it reads
+  the transaction extracted from it) and does not read Sapling outputs.
+  [Shield for Zcash](https://github.com/burnrate-ai/shield-zcash) reads the unsigned PCZT back
+  with a patched zcash-devtool (`pczt facts`) before signing.
 - **Not in the signing path.** The guard holds no keys and drives no wallet. An MCP tool is advice
   to the agent: an agent that never calls it, or ignores DENY, pays anyway. The guard protects a
   payment only where the host lets payments through it (the host calls `Guard.check` and passes
@@ -212,7 +213,7 @@ sent through the guard, and no live model has been run against it.
 | Drain by many small payments, splits, replays | no | daily limit, velocity, `DUPLICATE_PAYEE`, `REPLAY` | several machines sharing one wallet |
 | A link a person reads as 1 ZEC that a parser reads as 10 (`amount=1%30`) | no | `INVALID_URI` (strict parser); pay `canonical_uri` | |
 | Wrong network (a mainnet link in a testnet agent, or the reverse) | partly: the wallet refuses it | `WRONG_NETWORK` | |
-| The wallet builds a different transaction than the approved request | no | — | **yes: no PCZT read-back** (Shield has it) |
+| The wallet builds a different transaction than the approved request | no | — (`txcheck`: `RECIPIENT_MISSING`, `AMOUNT_MISMATCH`, `MEMO_MISMATCH`, `EXTRA_OUTPUT`, `FEE_TOO_HIGH`, `NOTE_MISMATCH`) | Sapling outputs; the PCZT format itself (checked after extraction, before broadcast) |
 | The agent pays without asking the guard | no | — | **yes: the guard is not in the signing path** |
 
 ## Next to Shield for Zcash
@@ -224,7 +225,7 @@ Facts from Shield's README and repository at commit
 | | Shield for Zcash | zip321-kit guard |
 |---|---|---|
 | Checks the request (ZIP 321/316 strict parse, allowlist by receiver, lookalikes, de-shielding, extra recipients, limits, velocity, splits, replay, memo leaks) | yes | yes |
-| Checks the built transaction (PCZT read-back by raw recipient bytes, note commitments, recovered memo, fee, expiry) before signing | **yes** (patched zcash-devtool `pczt facts`) | **no** |
+| Checks the built transaction (PCZT read-back by raw recipient bytes, note commitments, recovered memo, fee, expiry) before signing | **yes** (patched zcash-devtool `pczt facts`) | after signing, before broadcast: `zip321 txcheck` on the raw v5/v6 transaction (raw recipient bytes, note commitments, memo, ZIP 317 fee; no Sapling, expiry not checked), [TXCHECK.md](TXCHECK.md) |
 | Drives a wallet and signs | yes: zcash-devtool in Docker, testnet | no |
 | Provenance (who asked) as a rule | yes, label set by the host | no |
 | Agent interface | TypeScript agent loop with the Anthropic API (tool use) | MCP server on stdio, for any MCP host (Claude Code, Claude Desktop) |

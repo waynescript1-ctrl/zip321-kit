@@ -1,0 +1,50 @@
+# zip321 txcheck live run, Zcash testnet, 2026-12-20 07:19 UTC
+# builder: zcash-devtool (PCZT), checker: python -m zip321 txcheck, broadcast: zecd sendrawtransaction
+# request: zcash:utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa?amount=0.001&memo=emlwMzIxIHR4Y2hlY2sgbGl2ZSAyMDI2LTEyLTIw
+#   payment 1: 0.001 ZEC to utest179hywkq2nhwwu5...jy4wvkfa, memo b'zip321 txcheck live 2026-12-20'
+
+## 1. A transaction built for a different recipient: refused, never sent
+$ zcash-devtool pczt -w ~/txcheck/wallet create --address utest1y28lfjqqce8f6uurmlheazhftwkplamz2vdmvt2evkpdymd5lzh4eaawn5zqv9l0d99smzgx4fm4nd07d73k5vkdvqmdjq9d6ycnl8jg --value 100000 --memo 'zip321 txcheck live 2026-12-20' --output ~/txcheck/run/wrong.pczt
+$ zcash-devtool pczt -w ~/txcheck/wallet prove -i ~/txcheck/age.txt ~/txcheck/run/wrong.pczt --output ~/txcheck/run/wrong.proved
+$ zcash-devtool pczt -w ~/txcheck/wallet sign -i ~/txcheck/age.txt ~/txcheck/run/wrong.proved --output ~/txcheck/run/wrong.signed
+$ PCZT_EXTRACT_HEX=~/txcheck/run/wrong.hex zcash-devtool pczt -w ~/txcheck/wallet extract < ~/txcheck/run/wrong.signed
+  built, NOT broadcast: txid d8b99963ff8bfdc3b57584fca2329bf311b4d958e8e8f104ff524ddd6230bfb8, 9166 bytes
+$ python zip321 txcheck --tx @wallet.ufvk.txt --uri zcash:utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa?amount=0.001&memo=emlwMzIxIHR4Y2hlY2sgbG...
+  MISMATCH
+    mismatch: RECIPIENT_MISSING  payment 1: no output pays this recipient (utest179hywkq2...4wvkfa)
+    mismatch: EXTRA_OUTPUT  an output pays someone the request does not name, and it is not change (0.001 ZEC to utest1y28lfjqq...cnl8jg)
+    warn: FEE_BELOW_ZIP317  the fee is below the ZIP 317 conventional fee: nodes may not relay it (0.00002 ZEC < 0.0001 ZEC)
+    output 0 (ironwood): 0.01098 ZEC to utest1c05u7z5pd4gqjy7xzmwp7lcr3r206jda3hycrg60jl69km4mzrxt8aqfdzmjr446trvagrst4rqadjlgz6ytl4hpekwk02fnzvzdl2la -> change (this wallet's internal address)
+    output 1 (ironwood): 0.001 ZEC to utest1y28lfjqqce8f6uurmlheazhftwkplamz2vdmvt2evkpdymd5lzh4eaawn5zqv9l0d99smzgx4fm4nd07d73k5vkdvqmdjq9d6ycnl8jg, memo 'zip321 txcheck live 2026-12-20' -> extra
+    fee: 0.00002 ZEC (ZIP 317: 0.0001 ZEC)
+  exit 1
+  -> MISMATCH: not broadcast. d8b99963ff8bfdc3b57584fca2329bf311b4d958e8e8f104ff524ddd6230bfb8 never reaches the network.
+
+## 2. The transaction for the request: checked, then broadcast byte for byte
+$ zcash-devtool pczt -w ~/txcheck/wallet create --address utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa --value 100000 --memo 'zip321 txcheck live 2026-12-20' --output ~/txcheck/run/good.pczt
+$ zcash-devtool pczt -w ~/txcheck/wallet prove -i ~/txcheck/age.txt ~/txcheck/run/good.pczt --output ~/txcheck/run/good.proved
+$ zcash-devtool pczt -w ~/txcheck/wallet sign -i ~/txcheck/age.txt ~/txcheck/run/good.proved --output ~/txcheck/run/good.signed
+$ PCZT_EXTRACT_HEX=~/txcheck/run/good.hex zcash-devtool pczt -w ~/txcheck/wallet extract < ~/txcheck/run/good.signed
+  built, NOT broadcast: txid 39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421, 9166 bytes
+$ python zip321 txcheck --tx @wallet.ufvk.txt --uri zcash:utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa?amount=0.001&memo=emlwMzIxIHR4Y2hlY2sgbG...
+  MATCH
+    warn: FEE_BELOW_ZIP317  the fee is below the ZIP 317 conventional fee: nodes may not relay it (0.00002 ZEC < 0.0001 ZEC)
+    output 0 (ironwood): 0.001 ZEC to utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa, memo 'zip321 txcheck live 2026-12-20' -> payment 1
+    output 1 (ironwood): 0.01098 ZEC to utest1c05u7z5pd4gqjy7xzmwp7lcr3r206jda3hycrg60jl69km4mzrxt8aqfdzmjr446trvagrst4rqadjlgz6ytl4hpekwk02fnzvzdl2la -> change (this wallet's internal address)
+    fee: 0.00002 ZEC (ZIP 317: 0.0001 ZEC)
+  exit 0
+$ sendrawtransaction <the checked hex>  (zecd http://127.0.0.1:18242/)
+  {"error": null, "id": 1, "result": "39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421"}
+  -> MATCH, broadcast: txid 39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421
+  explorer: https://testnet.cipherscan.app/tx/39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421
+
+## 3. After the run (zecd getrawtransaction, tip 4765091)
+39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421  mined, height 4765080
+d8b99963ff8bfdc3b57584fca2329bf311b4d958e8e8f104ff524ddd6230bfb8  "No such mempool or blockchain transaction": never sent
+
+## 4. Fee rule corrected after the run
+The FEE_BELOW_ZIP317 warning above was wrong: txcheck used the 5000-zat marginal fee. ZIP 2009 lowered it
+to 1000 zat on testnet from height 4465026, so 2 logical actions cost 0.00002 ZEC, the fee zcash-devtool paid.
+Re-check of the same bytes with the corrected rule (tests/data/txcheck-vectors.json, "live"):
+  39e73c6f...  MATCH     fee: 0.00002 ZEC (ZIP 317: 0.00002 ZEC), no warnings
+  d8b99963...  MISMATCH  RECIPIENT_MISSING, EXTRA_OUTPUT
