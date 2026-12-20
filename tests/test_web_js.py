@@ -272,3 +272,92 @@ def test_js_invoice_text_warnings_equal_python():
     for c, j in zip(cases, js):
         assert j["warnings"] == [w.to_json() for w in check_invoice(c["uri"], c["invoice"]).warnings], c["uri"]
     assert [w["code"] for w in js[0]["warnings"]] == ["TEXT_BIDI_CONTROL", "TEXT_EMBEDDED_ADDRESS"]
+
+
+# ---------------------------------------------------------------- LOOKALIKE_ADDRESS and MEMO_SECRET (parity)
+
+RUN_INVOICE_KNOWN = r"""
+const INV = require('./web/invoice.js');
+const { INVOICE, ERRORS } = require('./web/i18n.js');
+const vs = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(vs.map(v => {
+  const r = INV.checkInvoice(v.uri, v.invoice, v.known);
+  r.messages = {};
+  for (const lang of ['en', 'ru', 'kk']) r.messages[lang] = r.findings.map(f => INV.render(f, lang, INVOICE, ERRORS));
+  return r;
+})));
+"""
+
+
+def _link_alone_cases() -> list[dict]:
+    import base64
+
+    from zip321.attacks import POISON_COUNTER, SHOP, STRANGER, cases, poisoned_address
+
+    cafe = "utest179hywkq2nhwwu5mjkx4gmvuy0sml3hx6uykmn4mzjn2p7tnmqpjdggc9h3k9qjyg29a3h2az9eu6ryf9nhpzkz3dxy3hx8y5jy4wvkfa"
+    cafe_look = "utest179hywevhzr9ne934u27uzfxmkulquw0ygg5pcfffph4zmsszpgm085p7svt7jz7ftrn9ynhqgvlf4j8st4qcr4wnts425nwaxs98hmjt"
+    poisoned = poisoned_address(POISON_COUNTER)
+    seed12 = "abandon " * 11 + "about"
+    shop = {"payments": [{"address": SHOP, "amount": "0.05"}]}
+
+    def link(addr, memo=None, amount=5_000_000):
+        return build([Payment(addr, amount, None if memo is None else memo.encode())])
+
+    out = [{"uri": c.uri, "invoice": c.invoice, "known": list(c.known)} for c in cases()]
+    memos = [
+        seed12, " ".join(["legal", "winner", "thank", "year", "wave", "sausage", "worth", "useful"] * 3),
+        "my words: Abandon, abandon; abandon abandon-abandon abandon abandon abandon abandon abandon abandon about!",
+        "abandon\u200babandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+        "аbandon " * 11 + "about",  # Cyrillic a inside Latin words
+        "abandon " * 10 + "about",  # 11 words: not a secret
+        base64.b64encode(seed12.encode()).decode(), base64.urlsafe_b64encode(seed12.encode()).decode().rstrip("="),
+        seed12.encode().hex(), "  " + seed12.encode().hex().upper() + "\n",
+        "secret-extended-key-test1qwerty", "backup zxviewtestsapling1" + "q" * 40,
+        "uviewtest1" + "q" * 30, "xprv" + "9" * 104, "5" + "H" * 50,
+        "Order 1042: coffee and cake for table five, thank you", "Invoice 7, see https://example.com/receipt",
+    ]
+    out += [{"uri": link(SHOP, m), "invoice": shop, "known": []} for m in memos]
+    out += [
+        {"uri": link(poisoned), "invoice": shop, "known": []},
+        {"uri": link(cafe_look), "invoice": {"payments": [{"address": cafe, "amount": "0.05"}]}, "known": []},
+        {"uri": build([Payment(STRANGER, 4_000_000), Payment(poisoned, 1_000_000)]),
+         "invoice": {"payments": [{"address": STRANGER, "amount": "0.05"}]}, "known": [SHOP, "not an address", ""]},
+        {"uri": link(STRANGER), "invoice": shop, "known": []},
+        {"uri": link(SHOP.upper()), "invoice": shop, "known": [SHOP]},
+        {"uri": link(poisoned, seed12), "invoice": {"payments": [{"address": STRANGER, "amount": "0.05"}]}, "known": [SHOP]},
+    ]
+    return out
+
+
+@pytest.mark.skipif(not NODE, reason="node not found")
+def test_js_link_alone_findings_equal_python():
+    from zip321.invoice import check_invoice
+
+    cs = _link_alone_cases()
+    results = node(RUN_INVOICE_KNOWN, cs)
+    seen = set()
+    for c, js in zip(cs, results):
+        py = check_invoice(c["uri"], c["invoice"], known=c["known"])
+        seen |= {f.code for f in py.findings}
+        assert js["ok"] == py.ok, c["uri"]
+        assert [{k: f[k] for k in ("code", "ok", "line", "payment", "values")} for f in js["findings"]] == [
+            {k: f.to_json()[k] for k in ("code", "ok", "line", "payment", "values")} for f in py.findings
+        ], c["uri"]
+        for lang in ("en", "ru", "kk"):
+            assert js["messages"][lang] == [f.message(lang) for f in py.findings], (c["uri"], lang)
+    assert {"LOOKALIKE_ADDRESS", "MEMO_SECRET"} <= seen
+
+
+@pytest.mark.skipif(not NODE, reason="node not found")
+def test_js_memo_secret_and_bip39_list_equal_python():
+    from zip321.guard import bip39_words, memo_secret
+
+    texts = [c for c in (
+        "abandon " * 11 + "about", "ABANDON " * 12, "zoo " * 12, "abandon " * 11 + "abou", "", "   ",
+        "６１６２" * 10, "abandon\u202eabandon " * 6, "secret-extended-key-main1", "SECRET-EXTENDED-KEY-TEST1",
+        "x5" + "H" * 50, "5" + "H" * 52, "tprv" + "A" * 100, "zivks1" + "q" * 25, "00" * 12, "QUJD" * 6,
+    )]
+    got = node("const INV=require('./web/invoice.js');const xs=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+               "process.stdout.write(JSON.stringify({s: xs.map(x => INV.memoSecret(x)), w: Array.from(INV.BIP39_WORDS).sort()}))", texts)
+    assert got["s"] == [memo_secret(t) for t in texts]
+    assert got["w"] == sorted(bip39_words())

@@ -277,22 +277,7 @@ def invoice_messages() -> dict[str, dict[str, str]]:
     return json.loads(resources.files("zip321").joinpath("messages.json").read_text(encoding="utf-8"))["invoice"]
 
 
-# findings of the link alone; the web page does not raise them, so their text lives here
-LINK_MESSAGES = {
-    "LOOKALIKE_ADDRESS": {
-        "en": "Payment {payment}: {got_full} looks like your saved address {known_full} (same {same}) but is a different address. "
-              "This is address poisoning: do not pay it.",
-        "ru": "Платёж {payment}: {got_full} похож на ваш сохранённый адрес {known_full} (совпадают {same}), но это другой адрес. "
-              "Это подмена адреса (address poisoning): не платите.",
-        "kk": "{payment}-төлем: {got_full} сіздің сақталған {known_full} мекенжайыңызға ұқсайды ({same} бірдей), бірақ бұл басқа мекенжай. "
-              "Бұл мекенжайды алмастыру (address poisoning): төлемеңіз.",
-    },
-    "MEMO_SECRET": {
-        "en": "Payment {payment}: the memo carries {what}. Whoever reads the memo can take the wallet's funds: do not pay this link.",
-        "ru": "Платёж {payment}: в мемо {what}. Кто прочитает мемо, заберёт средства кошелька: не платите по этой ссылке.",
-        "kk": "{payment}-төлем: мемода {what} бар. Мемоны оқыған адам әмияндағы қаражатты алады: бұл сілтеме бойынша төлемеңіз.",
-    },
-}
+# the "{same}" part of LOOKALIKE_ADDRESS (web/invoice.js SAME)
 _SAME = {
     "en": ("first {lead} characters after '{prefix}'", "last {trail} characters", " and "),
     "ru": ("первые {lead} символов после '{prefix}'", "последние {trail} символов", " и "),
@@ -301,7 +286,7 @@ _SAME = {
 
 
 def render(code: str, values: dict[str, str], lang: str = "en") -> str:
-    msgs = {**invoice_messages(), **LINK_MESSAGES}
+    msgs = invoice_messages()
     tr = msgs[code + "_LESS"] if code == "AMOUNT_DECIMAL_SHIFT" and values.get("dir") == "less" else msgs[code]
     text = tr.get(lang) or tr["en"]
     vals = dict(values)

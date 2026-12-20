@@ -258,7 +258,7 @@ and extension tests are skipped there, as on any machine without Chrome or Edge.
 
 ## One file, offline, and the demo
 
-Download **`dist/zip321-kit.html`** (one file, 173 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser:
+Download **`dist/zip321-kit.html`** (one file, 198 KiB; also at [zip321-kit.pages.dev/zip321-kit](https://zip321-kit.pages.dev/zip321-kit)) and open it in any browser:
 the same three tabs as `web/index.html` (create a link, check a link, compare a link with an invoice), no network
 requests (`connect-src 'none'`), and a Content-Security-Policy that lists the SHA-256 hash of every inlined script.
 Rebuild it from `web/` with `python tools/build_single.py` (`--check` tells whether the committed copy is current; the
@@ -513,6 +513,8 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   ```
   A lookalike address (same first and last characters as an address you trust, different in the middle: address
   poisoning) is named as such for any caller of `check_invoice` (a wallet, the CLI, a script or an agent), not only an agent.
+  The page's **Compare with an invoice** tab raises the same `LOOKALIKE_ADDRESS` and `MEMO_SECRET` findings, with an optional
+  field for your saved addresses (the `--known` of the CLI); `test_js_link_alone_findings_equal_python` checks it against Python.
 
 ## 6. Testing
 - Steps to test the project:
@@ -522,10 +524,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1163 tests** and ends with no failures: 1163 passed with every optional part present
+  - `pytest` collects **1165 tests** and ends with no failures: 1165 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1160 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1157 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1162 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1159 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

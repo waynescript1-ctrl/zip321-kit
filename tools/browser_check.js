@@ -193,6 +193,13 @@ function expect(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? 
   await evaluate("(() => { const u = document.querySelector('#inv-uri'); u.value = 'zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1'; u.dispatchEvent(new Event('input')); })()");
   await evaluate("(() => { const j = document.querySelector('#inv-json'); j.value = JSON.stringify({network: 'test', payments: [{address: 'tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU', amount: '1'}]}); j.dispatchEvent(new Event('input')); })()");
   expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("matches the invoice"), "a matching link is accepted");
+  // saved addresses: a link address that only looks like one of them is address poisoning
+  await evaluate("(() => { const u = document.querySelector('#inv-uri'); u.value = 'zcash:?address=utest1zks8l777ym5xppxuwxgun6wu0pqa77458ucsszkjd75atr0ur0ddgjc7l8yxu783sxnur4a0hukzgjcak667x69pnxkn9a8v3q898hze&amount=0.04&address.1=ztestsapling1z22plj8fatn4qc3xdr4dfmkaxaf6qgv0z79kvwspxkr75pl99kqutucpu2f9rqdf0uxhz52yeg9&amount.1=0.01'; u.dispatchEvent(new Event('input')); })()");
+  await evaluate("(() => { const j = document.querySelector('#inv-json'); j.value = JSON.stringify({payments: [{address: 'utest1zks8l777ym5xppxuwxgun6wu0pqa77458ucsszkjd75atr0ur0ddgjc7l8yxu783sxnur4a0hukzgjcak667x69pnxkn9a8v3q898hze', amount: '0.05'}]}); j.dispatchEvent(new Event('input')); })()");
+  expect(!(await evaluate("document.querySelector('#inv-out').textContent")).includes("address poisoning"), "no lookalike without saved addresses");
+  await evaluate("(() => { const k = document.querySelector('#inv-known'); k.value = 'ztestsapling1z22pljrqeudfpzujkf8a8t4nv282m5alfuhylq5xhx862j69guscckmddarqpkmz63ktqxpyeg9'; k.dispatchEvent(new Event('input')); })()");
+  expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("looks like your saved address ztestsapling1z22pljrqeudfpzujkf8a8t4nv282m5alfuhylq5xhx862j69guscckmddarqpkmz63ktqxpyeg9"), "a lookalike of a saved address is named");
+  await evaluate("(() => { const k = document.querySelector('#inv-known'); k.value = ''; k.dispatchEvent(new Event('input')); })()");
   await evaluate("(() => { const j = document.querySelector('#inv-json'); j.value = '[{\"address\": \"tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU\", \"amount\": 1}]'; j.dispatchEvent(new Event('input')); })()");
   expect((await evaluate("document.querySelector('#inv-out').textContent")).includes("cannot be used"), "a float amount in the invoice is refused");
   await evaluate("document.querySelector('[data-lang=ru]').click(); document.querySelector('#ex-extra').click()");

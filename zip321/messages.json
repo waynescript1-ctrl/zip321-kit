@@ -233,6 +233,16 @@
    "ru": "Итог отличается: по счёту {exp} ZEC, ссылка просит {got} ZEC.",
    "kk": "Жалпы сома өзгеше: шот бойынша {exp} ZEC, сілтеме {got} ZEC сұрайды."
   },
+  "LOOKALIKE_ADDRESS": {
+   "en": "Payment {payment}: {got_full} looks like your saved address {known_full} (same {same}) but is a different address. This is address poisoning: do not pay it.",
+   "ru": "Платёж {payment}: {got_full} похож на ваш сохранённый адрес {known_full} (совпадают {same}), но это другой адрес. Это подмена адреса (address poisoning): не платите.",
+   "kk": "{payment}-төлем: {got_full} сіздің сақталған {known_full} мекенжайыңызға ұқсайды ({same} бірдей), бірақ бұл басқа мекенжай. Бұл мекенжайды алмастыру (address poisoning): төлемеңіз."
+  },
+  "MEMO_SECRET": {
+   "en": "Payment {payment}: the memo carries {what}. Whoever reads the memo can take the wallet's funds: do not pay this link.",
+   "ru": "Платёж {payment}: в мемо {what}. Кто прочитает мемо, заберёт средства кошелька: не платите по этой ссылке.",
+   "kk": "{payment}-төлем: мемода {what} бар. Мемоны оқыған адам әмияндағы қаражатты алады: бұл сілтеме бойынша төлемеңіз."
+  },
   "LINK_INVALID": {
    "en": "The link itself is not a valid ZIP 321 request, so there is nothing to compare: {reason}",
    "ru": "Сама ссылка не является корректным запросом ZIP 321, сравнивать нечего: {reason}",

@@ -340,6 +340,7 @@
   }
   $("#inv-uri").addEventListener("input", compare);
   $("#inv-json").addEventListener("input", compare);
+  $("#inv-known").addEventListener("input", compare);
   $("#inv-file").addEventListener("change", (ev) => {
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
@@ -356,7 +357,8 @@
     if (!uri && !json) { out.replaceChildren(); return; }
     if (!uri || !json) { out.replaceChildren(el("p", { class: "muted", text: t("invNeedBoth") })); return; }
     let report;
-    try { report = INV.checkInvoice(uri, json); } catch (e) {
+    const known = $("#inv-known").value.split(/[\s,;]+/).filter((x) => x);
+    try { report = INV.checkInvoice(uri, json, known); } catch (e) {
       if (!(e instanceof INV.InvoiceError)) throw e;
       out.replaceChildren(el("div", { class: "verdict bad-box" }, [el("h3", { class: "bad", text: "✗ " + t("invBadInvoice") }), el("p", { class: "muted small", text: e.message })]));
       return;
