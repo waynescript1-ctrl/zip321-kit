@@ -30,7 +30,8 @@ def test_every_txid_in_the_docs_links_to_a_block_explorer():
 
     root = Path(__file__).resolve().parents[1]
     full = {"37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019",
-            "9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817"}
+            "9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817",
+            "91132231df275e12088b81ac406b4391cb3d42567185a3b602a2454b125c93ff"}
     for name in ("README.md", "docs/LIVE_PAYMENT.md", "docs/DEVTOOL.md"):
         text = (root / name).read_text(encoding="utf-8")
         for short in re.findall(r"`([0-9a-f]{8})…([0-9a-f]{4})`", text):

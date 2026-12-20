@@ -84,6 +84,16 @@ it: lookalike address, hidden second recipient, seed phrase in the memo and de-s
 (the one paid on testnet in [LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §1) is allowed. It checks the request, not the
 transaction the wallet builds: no PCZT read-back. Rules, wiring and limits: [docs/GUARD.md](docs/GUARD.md).
 
+The same idea in use, live: in [ashyq-qor](https://github.com/waynescript1-ctrl/ashyq-qor), a program with nobody at
+the keyboard bought a paid report over HTTP 402 on testnet. Before paying it checks the quote the way this guard checks
+a link: amount within its spending cap, the ZIP 321 link naming exactly the quoted address, amount and memo, a shielded
+address of the expected network. On that server it first refused a quote above a lower cap (dry run, nothing paid),
+then paid tx [`91132231…93ff`](https://testnet.cipherscan.app/tx/91132231df275e12088b81ac406b4391cb3d42567185a3b602a2454b125c93ff)
+and checked the delivered report's hash against the receipt, 45.8 s in all
+([buyer-agent-testnet.txt](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/runs/buyer-agent-testnet.txt)).
+What is shared is the idea and the kind of checks; the code is ashyq-qor's own (`tools/buyer.py` with its own ZIP 321
+parser), it does not import this kit, and the wrong-address refusal is covered by its tests, not by that run.
+
 ## Quickstart (under a minute)
 
 **Get it.** Python 3.11+, nothing to install: the virtual environment only makes `python` the same command everywhere.
