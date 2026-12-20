@@ -66,14 +66,16 @@ Wrap your parser in an adapter: it reads one URI on stdin and prints one JSON li
 `{"ok": true, "payments": [...]}` (fields in section 5). Then:
 
 ```sh
-python -m pip install git+https://github.com/waynescript1-ctrl/zip321-kit
+python -m pip install .                          # in a clone of this repository (see Quickstart)
 zip321 conformance -- node my_adapter.mjs        # any command: java -cp …, ./target/release/x, python a.py
 zip321 conformance --json -- node my_adapter.mjs > my-parser.json
 ```
 
 Start from [`adapters/naive_adapter.mjs`](adapters/naive_adapter.mjs) (replace `naiveParse()` with a call to your
 parser) or [`adapters/python_adapter.py`](adapters/python_adapter.py). Real adapters for Rust, Kotlin and npm
-parsers are in [`tools/conformance/`](tools/conformance/).
+parsers are in [`tools/conformance/`](tools/conformance/). The repository is private for now, so
+`pip install git+https://github.com/waynescript1-ctrl/zip321-kit` works only for accounts with access; once it is
+public, that line installs the same `zip321` command without a clone.
 
 ## For AI agents
 
@@ -376,8 +378,9 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python3 -m venv .venv && . .venv/bin/activate    # Windows: py -m venv .venv, then .venv\Scripts\activate
   python -m pip install -e ".[test]"
   ```
-  Or straight from GitHub (not on PyPI); this puts a `zip321` command on the PATH:
-  `python -m pip install git+https://github.com/waynescript1-ctrl/zip321-kit`.
+  `python -m pip install .` in the clone puts a `zip321` command on the PATH (not on PyPI). Straight from GitHub,
+  `python -m pip install git+https://github.com/waynescript1-ctrl/zip321-kit`, works only once the repository is
+  public (it is private now) or for an account with access.
 
 ## 5. Running the Project
 - Configuration requirements: none.
