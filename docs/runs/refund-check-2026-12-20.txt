@@ -1,0 +1,100 @@
+# zip321 refund-check live run, Zcash testnet, 2026-12-20 09:18 UTC
+# provider: testnet zecd wallet (z_sendmany); customer: the wallet of docs/live/refund-customer.ufvk.txt
+# lookups: python -m zip321 refund-check --txid (public lightwalletd testnet.zec.rocks, read-only)
+
+## R-1 (full): request 0.0003 ZEC to the customer, memo 'refund R-1 zip321-kit 2026-12-20'
+#   request: zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMSB6aXAzMjEta2l0IDIwMjYtMTItMjA
+#   provider pays 0.0003 ZEC to utest1slv9uq6vhr...eghz0skn  (the customer's address)
+  sent: txid 9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866
+  checked at once, before it is mined:
+$ python -m zip321 refund-check --request zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMSB6aXAzMjEta2l0IDIwMjYtMTItMjA --txid 9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866 --ufvk @docs/live/refund-customer.ufvk.txt
+  REFUND CHECK: PENDING (once confirmed: REFUNDED)
+    in the mempool, not yet mined; so far: 0.0003 ZEC arrived at the requested address
+    request:      0.0003 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-1 zip321-kit 2026-12-20'
+    transaction:  9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866 (mempool, 0 confirmation(s), 3 required)
+    received:     0.0003 ZEC by this key, 0.0003 ZEC to the requested address
+      output 0 (ironwood): 0.0003 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-1 zip321-kit 2026-12-20' -> refund to the requested address
+      output 1 (ironwood): ? to unknown -> unreadable
+    warn: UNREADABLE_OUTPUTS  some outputs no given key opens (padding, change, or payments to others) (1 output(s))
+    next step: wait about 3 block(s) (~4 min) and check again; if it is not mined by height 4765493, it expires
+  exit 3
+
+## R-2 (short): request 0.0003 ZEC to the customer, memo 'refund R-2 zip321-kit 2026-12-20'
+#   request: zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMiB6aXAzMjEta2l0IDIwMjYtMTItMjA
+#   provider pays 0.00025 ZEC to utest1slv9uq6vhr...eghz0skn  (the customer's address)
+  sent: txid 76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801
+
+## R-3 (wrong): request 0.0003 ZEC to the customer, memo 'refund R-3 zip321-kit 2026-12-20'
+#   request: zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMyB6aXAzMjEta2l0IDIwMjYtMTItMjA
+#   provider pays 0.0003 ZEC to utest1wvlgw0jwxl...0qplm7qk  (NOT the customer)
+    send attempt 1 failed ({"creation_time": 1797758291, "error": {"code": -6, "message": "Insufficient funds: 0 zatoshis spendable, 40000 required (including fee)"}, "finished": true, "id": "opid-d49e111b-508b-40bb-90f5-bd739a46f775", "method": "z_sendmany", "params": {"amounts": [{"address": "utest1wvlgw0jwxl9czx3p9dqt8zr6c); waiting 90 s for the wallet
+  sent: txid 05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63
+
+## waiting for 3 confirmations of every refund
+  tip 4765381, heights [4765374, 4765374, 4765379]
+
+## R-1 (full) after confirmation
+$ python -m zip321 refund-check --request zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMSB6aXAzMjEta2l0IDIwMjYtMTItMjA --txid 9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866 --ufvk @docs/live/refund-customer.ufvk.txt
+  REFUND CHECK: REFUNDED
+    0.0003 ZEC arrived at the requested address
+    request:      0.0003 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-1 zip321-kit 2026-12-20'
+    transaction:  9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866 (block 4765374, 8 confirmation(s), 3 required)
+    received:     0.0003 ZEC by this key, 0.0003 ZEC to the requested address
+      output 0 (ironwood): 0.0003 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-1 zip321-kit 2026-12-20' -> refund to the requested address
+      output 1 (ironwood): ? to unknown -> unreadable
+    warn: UNREADABLE_OUTPUTS  some outputs no given key opens (padding, change, or payments to others) (1 output(s))
+    next step: close the case; keep the txid, the block height and this report
+  exit 0
+  explorer: https://testnet.cipherscan.app/tx/9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866
+
+## R-2 (short) after confirmation
+$ python -m zip321 refund-check --request zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMiB6aXAzMjEta2l0IDIwMjYtMTItMjA --txid 76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801 --ufvk @docs/live/refund-customer.ufvk.txt
+  REFUND CHECK: SHORT
+    0.00025 ZEC of 0.0003 ZEC arrived: 0.00005 ZEC (16.7 %) missing
+    request:      0.0003 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-2 zip321-kit 2026-12-20'
+    transaction:  76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801 (block 4765374, 8 confirmation(s), 3 required)
+    received:     0.00025 ZEC by this key, 0.00025 ZEC to the requested address
+    difference:   short by 0.00005 ZEC
+      output 0 (ironwood): ? to unknown -> unreadable
+      output 1 (ironwood): 0.00025 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-2 zip321-kit 2026-12-20' -> refund to the requested address
+    warn: UNREADABLE_OUTPUTS  some outputs no given key opens (padding, change, or payments to others) (1 output(s))
+    next step: partly refunded: keep the case open for the difference
+    ask the provider:
+      1. why 0.00005 ZEC was deducted (the transaction's own fee is 0.0001 ZEC); which fee or rate their terms allow
+      2. the missing 0.00005 ZEC to utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn with memo 'refund R-2 zip321-kit 2026-12-20', and its txid
+  exit 1
+  explorer: https://testnet.cipherscan.app/tx/76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801
+
+## R-3 (wrong) after confirmation
+$ python -m zip321 refund-check --request zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMyB6aXAzMjEta2l0IDIwMjYtMTItMjA --txid 05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63 --ufvk @docs/live/refund-customer.ufvk.txt
+  REFUND CHECK: NOT_FOUND
+    the transaction exists but pays nothing this viewing key can read
+    request:      0.0003 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-3 zip321-kit 2026-12-20'
+    transaction:  05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63 (block 4765379, 3 confirmation(s), 3 required)
+    received:     0 ZEC by this key, 0 ZEC to the requested address
+      output 0 (ironwood): ? to unknown -> unreadable
+      output 1 (ironwood): ? to unknown -> unreadable
+    warn: UNREADABLE_OUTPUTS  some outputs no given key opens (padding, change, or payments to others) (2 output(s))
+    next step: the refund is not in this wallet: keep the case open
+    ask the provider:
+      1. the address they paid in 05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63; the refund address on the request is utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn
+      2. their outgoing viewing key, or a payment disclosure, for this transaction: it shows where a shielded output went (zip321 refund-check --provider-ufvk)
+      3. if the txid is of another order: the txid of this refund
+  exit 1
+  the same check with the provider's viewing key (its OVK opens what it paid):
+$ python -m zip321 refund-check --request zcash:utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn?amount=0.0003&memo=cmVmdW5kIFItMyB6aXAzMjEta2l0IDIwMjYtMTItMjA --txid 05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63 --ufvk @docs/live/refund-customer.ufvk.txt --provider-ufvk @docs/live/refund-provider.ufvk.txt
+  REFUND CHECK: WRONG_ADDRESS
+    nothing reaches this key; the transaction pays 0.0003 ZEC to utest1wvlgw0jwxl9czx3p9dqt8zr6cwcy404mmupcultz267evaz8v0hesgh8gz04a88adk2xudz6y5tyr4jyupzs52f2nlrzexed0qplm7qk
+    request:      0.0003 ZEC to utest1slv9uq6vhr...eghz0skn, memo 'refund R-3 zip321-kit 2026-12-20'
+    transaction:  05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63 (block 4765379, 3 confirmation(s), 3 required)
+    received:     0 ZEC by this key, 0 ZEC to the requested address
+      output 0 (ironwood): 0.00855 ZEC to utest1jasw8g22t4...zqzd78ss -> provider's change
+      output 1 (ironwood): 0.0003 ZEC to utest1wvlgw0jwxl...0qplm7qk, memo 'refund R-3 zip321-kit 2026-12-20' -> paid to someone else
+    next step: the refund went to the wrong address: keep the case open
+    ask the provider:
+      1. why the refund was sent to utest1wvlgw0jwxl9czx3p9dqt8zr6cwcy404mmupcultz267evaz8v0hesgh8gz04a88adk2xudz6y5tyr4jyupzs52f2nlrzexed0qplm7qk and not to the refund address on the request, utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn
+      2. the refund address they have on file for this order (a screenshot or export)
+      3. a new refund of 0.0003 ZEC to utest1slv9uq6vhrcg6ry25m8j4en6zuzx540kanjg4k3sjkd986uwqq9h9smgyvd2qn9nla5w5nzlgsxl736wl6m2fzc7jz7ve5jxeghz0skn, and its txid
+  exit 1
+  explorer: https://testnet.cipherscan.app/tx/05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63
+

@@ -1,15 +1,17 @@
-"""A Model Context Protocol server (stdio) with two tools: ``check_payment_request`` and ``check_transaction``.
+"""A Model Context Protocol server (stdio) with three tools: ``check_payment_request``, ``check_transaction``, ``check_refund``.
 
 Run by the agent host, not by the model: ``python -m zip321 mcp --policy policy.json --ufvk payer.ufvk.txt``.
 The policy, the state file and the payer's viewing key are fixed on the command line, so nothing
 the model writes into a tool call can change who may be paid, how much, or which key checks the
 transaction. ``check_payment_request`` reads the link before paying (zip321/guard.py);
 ``check_transaction`` reads the transaction the wallet built from it, before it is broadcast
-(zip321/txcheck.py). Each tool is listed only when the host gave what it needs. Standard library only.
+(zip321/txcheck.py); ``check_refund`` reads a refund the customer is owed, with the customer's viewing key
+(zip321/refund.py). Each tool is listed only when the host gave what it needs. Standard library only.
 
 Transport: MCP stdio, one JSON-RPC 2.0 message per line on stdin, replies on stdout,
 logs on stderr. Methods: ``initialize``, ``notifications/initialized``, ``ping``,
-``tools/list``, ``tools/call``. No network access, no API keys.
+``tools/list``, ``tools/call``. No API keys. The only network access: ``check_refund`` given a txid reads that
+transaction from a lightwalletd server (read-only; only the txid is sent, never a key).
 """
 
 from __future__ import annotations
@@ -70,16 +72,44 @@ TX_TOOL = {
 }
 
 
+REFUND_TOOL = {
+    "name": "check_refund",
+    "title": "Check that a Zcash refund arrived",
+    "description": (
+        "Call this when a provider (swap, exchange, shop) says it sent a refund. Give the refund request (a zcash: link with "
+        "the refund address, amount and memo) and the refund txid (or the raw transaction hex). Opens the outputs with the "
+        "customer's viewing key (fixed by the owner) and returns REFUNDED, SHORT, WRONG_ADDRESS, NOT_FOUND or PENDING, the "
+        "amount received, the difference, and support.ask_provider: what to ask the provider. Only REFUNDED closes the case."
+    ),
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "uri": {"type": "string", "description": "the refund request: zcash: link with the refund address, amount, memo"},
+            "txid": {"type": "string", "description": "the refund txid the provider gave (looked up on lightwalletd)"},
+            "tx_hex": {"type": "string", "description": "the raw refund transaction instead of a lookup"},
+            "confirmations": {"type": "integer", "minimum": 0, "description": "with tx_hex: its confirmations"},
+        },
+        "required": ["uri"],
+        "additionalProperties": False,
+    },
+    "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": True},
+}
+
+
 def _error(id_, code: int, message: str) -> dict:
     return {"jsonrpc": "2.0", "id": id_, "error": {"code": code, "message": message}}
 
 
 class Server:
-    def __init__(self, guard: Guard | None, ufvk: str | None = None, own_addresses: tuple[str, ...] = ()):
+    def __init__(self, guard: Guard | None, ufvk: str | None = None, own_addresses: tuple[str, ...] = (),
+                 refund_ufvk: str | None = None, lightwalletd: str | None = None, fetch=None):
         self.guard = guard
         self.ufvk = ufvk
         self.own_addresses = tuple(own_addresses)
-        self.tools = ([TOOL] if guard is not None else []) + ([TX_TOOL] if ufvk else [])
+        self.refund_ufvk = refund_ufvk
+        self.lightwalletd = lightwalletd
+        self._fetch = fetch
+        self.tools = ([TOOL] if guard is not None else []) + ([TX_TOOL] if ufvk else []) + ([REFUND_TOOL] if refund_ufvk else [])
 
     def handle(self, msg) -> dict | None:
         """One JSON-RPC message in, the reply out (None for a notification)."""
@@ -98,7 +128,8 @@ class Server:
                 "serverInfo": {"name": "zip321-guard", "version": __version__},
                 "instructions": " ".join(x for x in (
                     "Check every zcash: payment link with check_payment_request before paying it." if self.guard else "",
-                    "Check every built transaction with check_transaction before broadcasting it." if self.ufvk else "") if x),
+                    "Check every built transaction with check_transaction before broadcasting it." if self.ufvk else "",
+                    "Check a refund a provider says it sent with check_refund; only REFUNDED closes the case." if self.refund_ufvk else "") if x),
             }}
         if method == "ping":
             return {"jsonrpc": "2.0", "id": id_, "result": {}}
@@ -110,6 +141,8 @@ class Server:
                 return _error(id_, -32602, "unknown tool")
             if name == TX_TOOL["name"]:
                 return self._check_transaction(id_, params.get("arguments") or {})
+            if name == REFUND_TOOL["name"]:
+                return self._check_refund(id_, params.get("arguments") or {})
             args = params.get("arguments") or {}
             uri = args.get("uri") if isinstance(args, dict) else None
             record = args.get("record", True) if isinstance(args, dict) else True
@@ -145,6 +178,45 @@ class Server:
             "isError": False,
         }}
 
+    def _check_refund(self, id_, args) -> dict:
+        from .refund import DEFAULT_LIGHTWALLETD, RefundInputError, check_refund, fetch
+        from .txcheck import parse_ufvk
+
+        def bad(text: str) -> dict:
+            return {"jsonrpc": "2.0", "id": id_, "result": {"content": [{"type": "text", "text": text}], "isError": True}}
+
+        props = REFUND_TOOL["inputSchema"]["properties"]
+        if not (isinstance(args, dict) and set(args) <= set(props) and isinstance(args.get("uri"), str)
+                and all(args.get(k) is None or isinstance(args[k], str) for k in ("txid", "tx_hex"))
+                and (args.get("confirmations") is None or (isinstance(args["confirmations"], int)
+                                                           and not isinstance(args["confirmations"], bool) and args["confirmations"] >= 0))
+                and (args.get("txid") or args.get("tx_hex"))):
+            return bad("arguments must be {\"uri\": string, \"txid\"?: string, \"tx_hex\"?: string, \"confirmations\"?: integer}, "
+                       "with txid or tx_hex")
+        txid, tx_hex, height, tip, source = args.get("txid"), args.get("tx_hex"), None, None, "tx_hex"
+        if txid is not None and (len(txid) != 64 or any(c not in "0123456789abcdefABCDEF" for c in txid)):
+            return bad("txid must be 64 hex characters")
+        try:
+            if tx_hex is None:
+                from .monitor import Endpoint
+
+                net = parse_ufvk(self.refund_ufvk).network
+                ep = Endpoint.parse(self.lightwalletd) if self.lightwalletd else Endpoint(*DEFAULT_LIGHTWALLETD[net], net)
+                tx_hex, height, tip = (self._fetch or fetch)(txid.lower(), ep.host, ep.port, ep.tls)
+                source = f"lightwalletd {ep.name}"
+            rep = check_refund(args["uri"], self.refund_ufvk, tx_hex=tx_hex, txid=txid and txid.lower(), height=height,
+                               tip=tip, confirmations=args.get("confirmations"), source=source)
+        except RefundInputError as exc:
+            return bad(f"no verdict: {exc}")
+        except Exception as exc:  # a failed lookup is no verdict, never REFUNDED
+            return bad(f"no verdict: the lookup failed ({type(exc).__name__}: {exc})")
+        out = rep.to_json()
+        return {"jsonrpc": "2.0", "id": id_, "result": {
+            "content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
+            "structuredContent": out,
+            "isError": False,
+        }}
+
     def serve(self, stdin: IO[str], stdout: IO[str]) -> None:
         for line in stdin:
             line = line.strip()
@@ -166,7 +238,7 @@ class Server:
 
 
 def main(policy_path: str | None, state_path: str | None = None, ufvk: str | None = None,
-         own_addresses: tuple[str, ...] = ()) -> int:
+         own_addresses: tuple[str, ...] = (), refund_ufvk: str | None = None, lightwalletd: str | None = None) -> int:
     for stream in (sys.stdin, sys.stdout):
         try:
             stream.reconfigure(encoding="utf-8")
@@ -182,5 +254,10 @@ def main(policy_path: str | None, state_path: str | None = None, ufvk: str | Non
 
         keys = parse_ufvk(ufvk)  # ValueError: refuse to start with an unusable key
         print(f"zip321-guard: check_transaction with a {keys.network} viewing key", file=sys.stderr)
-    Server(guard, ufvk, own_addresses).serve(sys.stdin, sys.stdout)
+    if refund_ufvk:
+        from .txcheck import parse_ufvk
+
+        keys = parse_ufvk(refund_ufvk)
+        print(f"zip321-guard: check_refund with a {keys.network} viewing key", file=sys.stderr)
+    Server(guard, ufvk, own_addresses, refund_ufvk, lightwalletd).serve(sys.stdin, sys.stdout)
     return 0

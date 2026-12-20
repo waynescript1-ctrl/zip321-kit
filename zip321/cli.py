@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,frost-check,recovery-check,address,memo,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,frost-check,recovery-check,refund-check,address,memo,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -234,12 +234,13 @@ def _cmd_mcp(args) -> int:
     from . import mcp
     from .guard import PolicyError
 
-    if not args.policy and not args.ufvk:
-        print("give --policy (check_payment_request), --ufvk (check_transaction), or both", file=sys.stderr)
+    if not args.policy and not args.ufvk and not args.refund_ufvk:
+        print("give --policy (check_payment_request), --ufvk (check_transaction), --refund-ufvk (check_refund)", file=sys.stderr)
         return 2
     try:
         ufvk = _read_arg(args.ufvk).strip() if args.ufvk else None
-        return mcp.main(args.policy, args.state, ufvk, tuple(args.own_address or ()))
+        refund_ufvk = _read_arg(args.refund_ufvk).strip() if args.refund_ufvk else None
+        return mcp.main(args.policy, args.state, ufvk, tuple(args.own_address or ()), refund_ufvk, args.lightwalletd)
     except PolicyError as exc:
         print(f"policy error: {exc}", file=sys.stderr)
         return 2
@@ -260,6 +261,52 @@ def _cmd_txcheck(args) -> int:
                             own_addresses=tuple(args.own_address or ()), max_fee_zat=args.max_fee_zat)
     print(json.dumps(rep.to_json(), ensure_ascii=False, indent=2) if args.json else rep.format())
     return 0 if rep.matched else 1
+
+
+def _cmd_refund_check(args) -> int:
+    from .monitor import Endpoint, ProbeError
+    from .refund import DEFAULT_LIGHTWALLETD, RefundInputError, check_refund, fetch
+
+    try:
+        ufvk = _read_arg(args.ufvk).strip()
+        provider = _read_arg(args.provider_ufvk).strip() if args.provider_ufvk else None
+        uri = _read_arg(args.request).strip()
+        tx_hex = _read_arg(args.tx).strip() if args.tx else None
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    txid = args.txid.lower() if args.txid else None
+    if txid is not None and (len(txid) != 64 or any(c not in "0123456789abcdef" for c in txid)):
+        print("error: a txid is 64 hex characters", file=sys.stderr)
+        return 2
+    height = tip = None
+    source = "offline (--tx)"
+    if tx_hex is None:
+        if txid is None:
+            print("error: give --txid (looked up on lightwalletd) or --tx (raw hex, offline)", file=sys.stderr)
+            return 2
+        try:
+            from .txcheck import parse_ufvk
+
+            net = parse_ufvk(ufvk).network
+        except ValueError as exc:
+            print(f"error: the customer's viewing key: {exc}", file=sys.stderr)
+            return 2
+        try:
+            ep = Endpoint.parse(args.lightwalletd) if args.lightwalletd else Endpoint(*DEFAULT_LIGHTWALLETD.get(net, ("", 0)), net)
+            tx_hex, height, tip = fetch(txid, ep.host, ep.port, ep.tls, args.timeout)
+        except (ProbeError, OSError, ValueError) as exc:
+            print(f"error: lightwalletd lookup failed, no verdict: {exc}", file=sys.stderr)
+            return 2
+        source = f"lightwalletd {ep.name}"
+    try:
+        rep = check_refund(uri, ufvk, tx_hex=tx_hex, txid=txid, height=height, tip=tip, confirmations=args.confirmations,
+                           min_confirmations=args.min_confirmations, provider_ufvk=provider, source=source)
+    except RefundInputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(rep.to_json(), ensure_ascii=False, indent=2) if args.json else rep.format())
+    return rep.exit_code
 
 
 def _cmd_scan(args) -> int:
@@ -610,11 +657,13 @@ def main(argv: list[str] | None = None) -> int:
     gd.add_argument("--json", action="store_true")
     gd.set_defaults(func=_cmd_guard)
 
-    mc = sub.add_parser("mcp", help="run the guard as an MCP server on stdio (tools: check_payment_request, check_transaction)")
+    mc = sub.add_parser("mcp", help="run the guard as an MCP server on stdio (tools: check_payment_request, check_transaction, check_refund)")
     mc.add_argument("--policy", help="policy JSON, fixed for the whole session (enables check_payment_request)")
     mc.add_argument("--state", help="state file (default: the policy's state_file, else memory)")
     mc.add_argument("--ufvk", help="the payer's Unified Full Viewing Key, inline or @file (enables check_transaction)")
     mc.add_argument("--own-address", action="append", help="an address of the payer: outputs to it count as change (repeatable)")
+    mc.add_argument("--refund-ufvk", help="the refund receiver's UFVK, inline or @file (enables check_refund)")
+    mc.add_argument("--lightwalletd", metavar="HOST[:PORT[:NET]]", help="server check_refund reads a txid from (default: zec.rocks / testnet.zec.rocks)")
     mc.set_defaults(func=_cmd_mcp)
 
     tc = sub.add_parser(
@@ -633,6 +682,25 @@ def main(argv: list[str] | None = None) -> int:
     tc.add_argument("--max-fee-zat", type=int, help="accept a fee up to this (default: the ZIP 317 conventional fee)")
     tc.add_argument("--json", action="store_true")
     tc.set_defaults(func=_cmd_txcheck)
+
+    rf = sub.add_parser(
+        "refund-check",
+        help="did a refund arrive? the refund transaction against the refund request, with the receiver's viewing key",
+        description="Verdicts: REFUNDED (exit 0), SHORT / WRONG_ADDRESS / NOT_FOUND (exit 1), PENDING (exit 3: fewer "
+                    "confirmations than required), bad input (exit 2). The transaction is looked up on lightwalletd by txid "
+                    "(read-only, only the txid is sent) or given as raw hex. See docs/REFUND.md.",
+    )
+    rf.add_argument("--request", required=True, help="the refund request: a zcash: link with the refund address, amount, memo (inline or @file)")
+    rf.add_argument("--txid", help="the refund txid the provider gave")
+    rf.add_argument("--ufvk", required=True, help="the refund receiver's Unified Full Viewing Key, inline or @file")
+    rf.add_argument("--provider-ufvk", help="the provider's UFVK (optional): its outgoing key shows where a shielded refund went")
+    rf.add_argument("--tx", help="raw transaction hex instead of a lookup (inline, @file or -)")
+    rf.add_argument("--confirmations", type=int, help="with --tx: its confirmation count (default 0 = unconfirmed)")
+    rf.add_argument("--min-confirmations", type=int, default=3, help="confirmations before REFUNDED/SHORT is final (default 3)")
+    rf.add_argument("--lightwalletd", metavar="HOST[:PORT[:NET]]", help="server for the lookup (default: zec.rocks / testnet.zec.rocks)")
+    rf.add_argument("--timeout", type=float, default=15.0)
+    rf.add_argument("--json", action="store_true")
+    rf.set_defaults(func=_cmd_refund_check)
 
     sc = sub.add_parser(
         "scan",
