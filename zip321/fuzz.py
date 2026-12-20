@@ -352,6 +352,8 @@ async function load(req, jsDir, name, sub) {
 """
 
 # Fields a parser does not report are not compared.
+NPM_PARSERS = ("zcash-zip321 0.1.1 (npm)", "@z-labs/zip321 0.1.1 (npm)",
+               "@zcash-app/sdk 0.1.0-alpha.12 (npm)")
 NOT_REPORTED = {"@zcash-app/sdk 0.1.0-alpha.12 (npm)": {"message"}}
 # Parsers that return a list without the payment indexes of the link: their payments are
 # compared with the reference's as a set (by address, amount, memo, label, message).
@@ -573,8 +575,10 @@ def run(n: int = 10_000, seed: int = 321, node: str | None = None, js_dir: str |
         "findings_by_impact": dict(collections.Counter(f["impact"] for f in findings)),
         "kit_findings": sorted(ours),
         "findings": findings,
-        "not_run": ([] if any(".js" in p or "(npm)" in p for p in parsers)
-                    else ["JavaScript parsers (node or tools/conformance/js/node_modules not found)"])
+        "not_run": ([] if any(".js" in p for p in parsers)
+                    else ["JavaScript parsers (node not found)"])
+        + [f"{n} (tools/conformance/js/node_modules not installed, see docs/CONFORMANCE.md)"
+           for n in NPM_PARSERS if n not in parsers]
         + skipped
         + ["Unstoppable Wallet AddressUriParser: one URI per JVM start only; its vector results are in "
            "tools/conformance/results"],

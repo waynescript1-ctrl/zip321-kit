@@ -92,7 +92,7 @@ the reference `zip321` crate 0.11.0 from librustzcash ([`tools/oracles/rust-zip3
 ([`tools/oracles/kotlin-zip321`](tools/oracles/kotlin-zip321), `python tools/oracles/kotlin-zip321/build.py`).
 A parser that is not built is skipped and named under `not run`. Every disagreement becomes a finding with its
 shortest link, each parser's answer and the impact (wrong amount, wrong recipient, accepted invalid, ...).
-Same seed, same file. Run of 2026-12-20 ([txt](docs/runs/fuzz-2026-12-20.txt)):
+A fresh clone runs the Python and JavaScript copies of zip321-kit; the three npm parsers need `npm ci` in `tools/conformance/js`, the Rust and Kotlin oracles need their toolchains (`tools/oracles/`). Whatever is missing is listed under "not run". Same seed, same file. Run of 2026-12-20 ([txt](docs/runs/fuzz-2026-12-20.txt)):
 
 ```
 fuzz: 10000 cases (7483 distinct), seed 321, 7 parsers
