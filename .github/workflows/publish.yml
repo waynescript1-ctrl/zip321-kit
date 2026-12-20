@@ -14,11 +14,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade build
-      - run: python -m build
+      - run: python -m build --outdir pkg/
       - uses: actions/upload-artifact@v4
         with:
-          name: dist
-          path: dist/
+          name: pkg
+          path: pkg/
 
   publish:
     needs: build
@@ -29,6 +29,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
-          path: dist/
+          name: pkg
+          path: pkg/
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: pkg/

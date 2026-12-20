@@ -10,3 +10,4 @@ infra/secrets/
 build/
 node_modules/
 target/
+pkg/
