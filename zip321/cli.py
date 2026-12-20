@@ -381,6 +381,14 @@ def _cmd_monitor(args) -> int:
         explorers[net] = tmpl
     try:
         while True:
+            if args.consensus and args.txid:
+                try:
+                    report = monitor.tx_consensus(endpoints, args.txid, args.timeout)
+                except ValueError as exc:
+                    print(f"error: --txid: {exc}", file=sys.stderr)
+                    return 2
+                print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else monitor.format_tx_consensus(report))
+                return 0 if report["ok"] else 1
             if args.consensus:
                 report = monitor.consensus_once(endpoints, args.timeout, args.max_lag, args.depth, explorers)
                 code = 0 if report["ok"] else 1
@@ -759,6 +767,8 @@ def main(argv: list[str] | None = None) -> int:
                          "different hash (fork or stale branch), a stalled server, or a single operator")
     mo.add_argument("--depth", type=int, default=2, help="with --consensus: compare this many blocks below the "
                     "lowest tip within --max-lag (default 2)")
+    mo.add_argument("--txid", help="with --consensus: compare one transaction (GetTransaction) across the servers instead "
+                    "of a block: same bytes, same height (use --network main or test)")
     mo.add_argument("--explorer", action="append", metavar="NET=URL",
                     help="with --consensus: a block explorer as one more source, URL with {height} returning JSON "
                          "with 'hash', e.g. test=https://api.testnet.cipherscan.app/api/block/{height}")

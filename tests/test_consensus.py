@@ -138,3 +138,53 @@ def test_window_update_is_sent_for_long_replies():
 
     assert read_reply(recv, sent.append) == body
     assert sent and sent[0][3] == monitor.WINDOW_UPDATE
+
+
+# --- one transaction across servers (--consensus --txid) ---------------------------------------------
+
+TXID = "ab" * 32
+
+
+def fake_tx(answers):
+    """answers: host -> (raw bytes, height) | None (not found) ; a host missing from it is down."""
+    def call(host, port, path, msg, timeout, tls):
+        assert path.endswith("GetTransaction") and msg == monitor.tx_filter(TXID)
+        if host not in answers:
+            raise OSError("connection refused")
+        if answers[host] is None:
+            raise monitor.ProbeError("reply is not a gRPC message")
+        raw, h = answers[host]
+        return b"\x0a" + monitor._pb_varint(len(raw)) + raw + b"\x10" + monitor._pb_varint(h)
+    return call
+
+
+def test_tx_all_agree():
+    rep = monitor.tx_consensus(EPS, TXID, call=fake_tx({e.host: (b"tx", 900) for e in EPS}))
+    assert rep["ok"] and rep["agree"] == 4 and rep["height"] == 900 and len(rep["operators"]) == 3
+    assert "4 of 4 endpoints agree" in monitor.format_tx_consensus(rep)
+
+
+def test_tx_hidden_other_bytes_other_height():
+    ans = {"zec.rocks": (b"tx", 900), "eu.zec.rocks": (b"tx", 900), "us.zec.stardust.rest": (b"tx", 901),
+           "zcash.mysideoftheweb.com": None}
+    rep = monitor.tx_consensus(EPS, TXID, call=fake_tx(ans))
+    assert not rep["ok"] and rep["agree"] == 2 and rep["operators"] == ["zec.rocks"]
+    probs = {r["endpoint"]: r["problems"] for r in rep["endpoints"]}
+    assert probs["us.zec.stardust.rest:443"] == ["other height (901 vs 900)"]
+    assert probs["zcash.mysideoftheweb.com:9067"] == ["does not have the transaction the others have"]
+    assert any("only 1 operator" in p for p in rep["problems"])
+    ans["us.zec.stardust.rest"] = (b"forged", 900)
+    rep = monitor.tx_consensus(EPS, TXID, call=fake_tx(ans))
+    assert [r["problems"] for r in rep["endpoints"] if r["endpoint"].startswith("us.")] == [["other bytes"]]
+
+
+def test_tx_nowhere_and_down():
+    rep = monitor.tx_consensus(EPS[:2], TXID, call=fake_tx({"zec.rocks": None}))
+    assert not rep["ok"] and rep["problems"] == ["no endpoint has the transaction"]
+    assert [r["problems"] for r in rep["endpoints"]] == [["not found"], ["down"]]
+    with pytest.raises(ValueError):
+        monitor.tx_consensus(EPS, "zz", call=fake_tx({}))
+
+
+def test_cli_txid_bad(capsys):
+    assert cli.main(["monitor", "--consensus", "--txid", "12", "--endpoint", "zec.rocks"]) == 2

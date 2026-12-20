@@ -92,6 +92,18 @@ height, so it is on the same chain, only stalled. Testnet: one lightwalletd oper
 (testnet.zec.rocks); with the explorer as second source the hashes agree, without it the check reports
 no independent confirmation.
 
+Mainnet, read-only, a second time and for transactions:
+[docs/runs/consensus-mainnet-2026-12-20.txt](runs/consensus-mainnet-2026-12-20.txt). Of the eight default
+mainnet endpoints, 7 of 8 gave one hash at block 3696269, from 2 lightwalletd operators (zec.rocks, stardust.rest),
+3 sources with the explorer; the eighth is the stalled `zcash.mysideoftheweb.com`. Seven other mainnet hosts that
+wallets used to list did not answer (no DNS or timeout).
+
+`--consensus --txid TXID` asks every server for one transaction (`GetTransaction`, the lookup refund-check uses) and
+compares the raw bytes (SHA-256) and the mined height: "N of M endpoints agree". A server that does not have a
+transaction the others have, returns other bytes or another height is a problem (exit 1); fewer than two operators
+is no independent confirmation. On mainnet: a recent shielded transaction 7 of 8 (2 operators; the stalled server
+does not have it), an older one 8 of 8 (3 operators).
+
 What this is and is not, for decentralization: it measures how many independent operators serve the
 chain and whether they agree. It does not add one: no node or lightwalletd was deployed for this
 repository (in Kazakhstan or elsewhere). The operator grouping is by domain name; two domains run by one

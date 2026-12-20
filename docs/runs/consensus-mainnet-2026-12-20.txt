@@ -1,0 +1,69 @@
+zip321 monitor --consensus on Zcash MAINNET, read-only, 2026-12-20T09:40Z
+Host: Windows 11, Python 3.13.5, no third-party packages. Only GetLatestBlock, GetBlock and
+GetTransaction (by txid) are sent, plus one GET to the cipherscan mainnet explorer API. No keys, no wallet, nothing spent.
+
+Mainnet lightwalletd servers tried: the eight defaults (zec.rocks and its four regional mirrors, eu/us.zec.stardust.rest,
+zcash.mysideoftheweb.com:9067). Also tried and not answering today: zec.leoninedao.org, lwd1.zcash-infra.com,
+mainnet.lightwalletd.com, lwd.zecwallet.co, zaino.zec.rocks, api.zcash-infra.com (no DNS), lightwalletd.zecpages.com (timeout).
+
+## 1. Block hash at one common height
+$ python -m zip321 monitor --consensus --network main --timeout 20 --explorer "main=https://api.mainnet.cipherscan.app/api/block/{height}"
+zip321 monitor --consensus  2026-12-20T09:40:35Z  max lag 3, compared 2 blocks below the lowest near tip
+[main] block 3696269: 3 independent source(s), one hash
+  endpoint                         operator                     tip  hash at 3696269
+  zec.rocks:443                    zec.rocks                3696271  000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+  na.zec.rocks:443                 zec.rocks                3696271  000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+  eu.zec.rocks:443                 zec.rocks                3696271  000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+  ap.zec.rocks:443                 zec.rocks                3696271  000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+  sa.zec.rocks:443                 zec.rocks                3696271  000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+  zcash.mysideoftheweb.com:9067    mysideoftheweb.com       3684999  -
+      problem: 11272 blocks behind the highest tip: stalled or withholding blocks
+      checked: its tip block 3684999 is 000000000070aaef…, zec.rocks:443 has the same: same chain, only behind
+  eu.zec.stardust.rest:443         stardust.rest            3696271  000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+  us.zec.stardust.rest:443         stardust.rest            3696271  000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+  explorer api.mainnet.cipherscan.app                                000000000064968bdb8ecdcf303d38616d0c4f9632c763b836214d8f04975b3e
+PROBLEM: see above (exit 1)
+(exit 1)
+
+## 2. One recent shielded transaction (v6, 4 Ironwood/Orchard actions), the lookup refund-check uses
+$ python -m zip321 monitor --consensus --network main --timeout 20 --txid 669e64a6fd29a719a5019b03f204e7ebc038fca6a64be97cb3454298a195646d
+zip321 monitor --consensus --txid 669e64a6fd29a719a5019b03f204e7ebc038fca6a64be97cb3454298a195646d  2026-12-20T09:40:46Z
+  endpoint                         operator                  height   size  sha256 of the raw transaction
+  zec.rocks:443                    zec.rocks                3696250  15512  2ae78114ac988cabbd1f820ab84e27a23eccd654e9b0a8aa1c30b6a1fb2f131f
+  na.zec.rocks:443                 zec.rocks                3696250  15512  2ae78114ac988cabbd1f820ab84e27a23eccd654e9b0a8aa1c30b6a1fb2f131f
+  eu.zec.rocks:443                 zec.rocks                3696250  15512  2ae78114ac988cabbd1f820ab84e27a23eccd654e9b0a8aa1c30b6a1fb2f131f
+  ap.zec.rocks:443                 zec.rocks                3696250  15512  2ae78114ac988cabbd1f820ab84e27a23eccd654e9b0a8aa1c30b6a1fb2f131f
+  sa.zec.rocks:443                 zec.rocks                3696250  15512  2ae78114ac988cabbd1f820ab84e27a23eccd654e9b0a8aa1c30b6a1fb2f131f
+  zcash.mysideoftheweb.com:9067    mysideoftheweb.com             -      -  -  (not found)
+      problem: does not have the transaction the others have
+  eu.zec.stardust.rest:443         stardust.rest            3696250  15512  2ae78114ac988cabbd1f820ab84e27a23eccd654e9b0a8aa1c30b6a1fb2f131f
+  us.zec.stardust.rest:443         stardust.rest            3696250  15512  2ae78114ac988cabbd1f820ab84e27a23eccd654e9b0a8aa1c30b6a1fb2f131f
+7 of 8 endpoints agree (8 answered; operators: stardust.rest, zec.rocks)
+PROBLEM: see above (exit 1)
+(exit 1)
+
+## 3. An older shielded transaction (block 3684963, below the height where zcash.mysideoftheweb.com stopped)
+$ python -m zip321 monitor --consensus --network main --timeout 20 --txid c81c79724e187322e7bc18c085f962945d896288ee03c0495c422eed02edb92e
+zip321 monitor --consensus --txid c81c79724e187322e7bc18c085f962945d896288ee03c0495c422eed02edb92e  2026-12-20T09:40:48Z
+  endpoint                         operator                  height   size  sha256 of the raw transaction
+  zec.rocks:443                    zec.rocks                3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+  na.zec.rocks:443                 zec.rocks                3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+  eu.zec.rocks:443                 zec.rocks                3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+  ap.zec.rocks:443                 zec.rocks                3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+  sa.zec.rocks:443                 zec.rocks                3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+  zcash.mysideoftheweb.com:9067    mysideoftheweb.com       3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+  eu.zec.stardust.rest:443         stardust.rest            3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+  us.zec.stardust.rest:443         stardust.rest            3684963   9166  dd34ad2d1e0589947b457fd677f0b7426b32dc5040244658c77761b9a9d6a77f
+8 of 8 endpoints agree (8 answered; operators: mysideoftheweb.com, stardust.rest, zec.rocks)
+AGREE: every answering server returns the same transaction at the same height
+(exit 0)
+
+## Result
+- Block hash: 3 independent sources agree (zec.rocks, stardust.rest, the cipherscan explorer); 7 of 8 lightwalletd
+  endpoints gave the hash, the 8th (zcash.mysideoftheweb.com) is 11272 blocks behind but on the same chain (its tip
+  block is the block zec.rocks has at that height). Exit 1 because of that stalled server, as designed.
+- Recent transaction: 7 of 8 endpoints return the same bytes at the same height, 2 operators; the stalled server
+  does not have it (it stopped before block 3696250).
+- Older transaction: 8 of 8 endpoints, 3 operators, the same bytes and height.
+- The 8 endpoints are 3 operators: five are zec.rocks, two stardust.rest. Independent confirmation on mainnet today is
+  2 lightwalletd operators for recent blocks (3 with the explorer), not 8.

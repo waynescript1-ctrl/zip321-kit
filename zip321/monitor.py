@@ -542,6 +542,83 @@ def consensus_once(endpoints: list[Endpoint], timeout: float = 10.0, max_lag: in
             "depth": depth, "ok": ok, "networks": nets}
 
 
+def tx_consensus(endpoints: list[Endpoint], txid: str, timeout: float = 10.0, call=None) -> dict:
+    """Ask every endpoint for one transaction (GetTransaction) and compare: the same raw bytes and the same height?
+
+    This is the lookup refund-check and the live txcheck rely on. A server that does not have a transaction the
+    others have (hiding it), returns other bytes, or another mined height is a problem. Agreement needs answers
+    from two operators or more; "N of M agree" counts the endpoints that gave the majority answer."""
+    import hashlib
+
+    tx_filter(txid)  # a bad txid is a ValueError before anything is sent
+
+    def one(ep):
+        try:
+            f = pb_fields((call or grpc_call)(ep.host, ep.port, RPC + "GetTransaction", tx_filter(txid), timeout, ep.tls))
+        except ProbeError as exc:
+            if "not a gRPC message" in str(exc):  # lightwalletd's NotFound is a trailers-only reply
+                return ep, None, None
+            return ep, None, f"ProbeError: {exc}"
+        except (OSError, ValueError) as exc:
+            return ep, None, f"{type(exc).__name__}: {exc or type(exc).__name__}"
+        data = f.get(1, [b""])[0]
+        if not data:
+            return ep, None, None
+        height = f.get(2, [0])[0]
+        return ep, {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data),
+                    "height": 0 if height >= 2 ** 63 else height}, None
+
+    with ThreadPoolExecutor(max_workers=max(1, len(endpoints))) as pool:
+        got = list(pool.map(one, endpoints))
+    rows, votes = [], {}
+    for ep, ans, err in got:
+        row = {"endpoint": ep.name, "network": ep.network, "operator": operator_of(ep.host), "error": err,
+               "found": ans is not None, **(ans or {"sha256": None, "size": None, "height": None}), "problems": []}
+        if err:
+            row["problems"].append("down")
+        elif ans is not None:
+            votes.setdefault((ans["sha256"], ans["height"]), []).append(row)
+        rows.append(row)
+    majority = max(votes, key=lambda k: (len({r["operator"] for r in votes[k]}), len(votes[k]))) if votes else None
+    agree = votes.get(majority, [])
+    for r in rows:
+        if r["error"]:
+            continue
+        if not r["found"]:
+            r["problems"].append("does not have the transaction the others have" if votes else "not found")
+        elif (r["sha256"], r["height"]) != majority:
+            r["problems"].append("other bytes" if r["sha256"] != majority[0] else f"other height ({r['height']} vs {majority[1]})")
+    answered = [r for r in rows if not r["error"]]
+    ops = sorted({r["operator"] for r in agree})
+    problems = []
+    if not votes:
+        problems.append("no endpoint has the transaction")
+    elif len(ops) < 2:
+        problems.append(f"only {len(ops)} operator has it: no independent confirmation")
+    ok = not problems and not any(r["problems"] for r in rows)
+    return {"checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "txid": txid, "ok": ok,
+            "agree": len(agree), "answered": len(answered), "asked": len(rows), "operators": ops,
+            "height": majority[1] if majority else None, "sha256": majority[0] if majority else None,
+            "problems": problems, "endpoints": rows}
+
+
+def format_tx_consensus(rep: dict) -> str:
+    lines = [f"zip321 monitor --consensus --txid {rep['txid']}  {rep['checked_at']}",
+             f"  {'endpoint':32} {'operator':22} {'height':>9} {'size':>6}  sha256 of the raw transaction"]
+    for r in rep["endpoints"]:
+        lines.append(f"  {r['endpoint']:32} {r['operator']:22} {str(r['height'] if r['height'] is not None else '-'):>9} "
+                     f"{str(r['size'] or '-'):>6}  {r['sha256'] or ('-  (' + r['error'] + ')' if r['error'] else '-  (not found)')}")
+        for p in r["problems"]:
+            lines.append(f"      problem: {p}")
+    for p in rep["problems"]:
+        lines.append(f"  problem: {p}")
+    lines.append(f"{rep['agree']} of {rep['asked']} endpoints agree ({rep['answered']} answered; operators: "
+                 f"{', '.join(rep['operators']) or 'none'})")
+    lines.append("AGREE: every answering server returns the same transaction at the same height" if rep["ok"]
+                 else "PROBLEM: see above (exit 1)")
+    return "\n".join(lines)
+
+
 def _fetch_json(url: str, timeout: float) -> dict:
     import urllib.request
 
@@ -576,5 +653,5 @@ def format_consensus(rep: dict) -> str:
 
 
 __all__ = ["DEFAULT_ENDPOINTS", "Endpoint", "ProbeError", "Result", "assess", "consensus_once", "decode_lightd_info",
-           "format_consensus", "format_report", "get_block", "get_latest_block", "get_lightd_info", "get_transaction",
+           "format_consensus", "format_tx_consensus", "tx_consensus", "format_report", "get_block", "get_latest_block", "get_lightd_info", "get_transaction",
            "grpc_call", "operator_of", "probe", "run_once"]
