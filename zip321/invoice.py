@@ -27,6 +27,10 @@ its own receivers, or to another Unified Address that shares a receiver: anyone
 can build a Unified Address from a merchant's receiver plus their own Orchard
 receiver, and a wallet pays the receiver it prefers. Such pairs are reported as
 ``ADDRESS_DIFFERS`` with a ``SHARES_RECEIVER`` note that names the shared receiver.
+
+Two checks look at the link alone, with the invoice and the payer's saved addresses as the trusted
+side: ``LOOKALIKE_ADDRESS`` (a different address that starts or ends like an invoice or saved
+address: address poisoning) and ``MEMO_SECRET`` (a memo that carries a seed phrase or a key).
 """
 
 from __future__ import annotations
@@ -273,8 +277,31 @@ def invoice_messages() -> dict[str, dict[str, str]]:
     return json.loads(resources.files("zip321").joinpath("messages.json").read_text(encoding="utf-8"))["invoice"]
 
 
+# findings of the link alone; the web page does not raise them, so their text lives here
+LINK_MESSAGES = {
+    "LOOKALIKE_ADDRESS": {
+        "en": "Payment {payment}: {got_full} looks like your saved address {known_full} (same {same}) but is a different address. "
+              "This is address poisoning: do not pay it.",
+        "ru": "Платёж {payment}: {got_full} похож на ваш сохранённый адрес {known_full} (совпадают {same}), но это другой адрес. "
+              "Это подмена адреса (address poisoning): не платите.",
+        "kk": "{payment}-төлем: {got_full} сіздің сақталған {known_full} мекенжайыңызға ұқсайды ({same} бірдей), бірақ бұл басқа мекенжай. "
+              "Бұл мекенжайды алмастыру (address poisoning): төлемеңіз.",
+    },
+    "MEMO_SECRET": {
+        "en": "Payment {payment}: the memo carries {what}. Whoever reads the memo can take the wallet's funds: do not pay this link.",
+        "ru": "Платёж {payment}: в мемо {what}. Кто прочитает мемо, заберёт средства кошелька: не платите по этой ссылке.",
+        "kk": "{payment}-төлем: мемода {what} бар. Мемоны оқыған адам әмияндағы қаражатты алады: бұл сілтеме бойынша төлемеңіз.",
+    },
+}
+_SAME = {
+    "en": ("first {lead} characters after '{prefix}'", "last {trail} characters", " and "),
+    "ru": ("первые {lead} символов после '{prefix}'", "последние {trail} символов", " и "),
+    "kk": ("'{prefix}' кейінгі алғашқы {lead} таңба", "соңғы {trail} таңба", " және "),
+}
+
+
 def render(code: str, values: dict[str, str], lang: str = "en") -> str:
-    msgs = invoice_messages()
+    msgs = {**invoice_messages(), **LINK_MESSAGES}
     tr = msgs[code + "_LESS"] if code == "AMOUNT_DECIMAL_SHIFT" and values.get("dir") == "less" else msgs[code]
     text = tr.get(lang) or tr["en"]
     vals = dict(values)
@@ -283,6 +310,10 @@ def render(code: str, values: dict[str, str], lang: str = "en") -> str:
             vals[k] = short(vals[k])
     if code == "LINK_INVALID":
         vals["reason"] = explain_error(values["error"], lang)
+    if code == "LOOKALIKE_ADDRESS":
+        first, last, join = _SAME.get(lang, _SAME["en"])
+        parts = [first.format(**values) if values["lead"] != "0" else "", last.format(**values) if values["trail"] != "0" else ""]
+        vals["same"] = join.join(x for x in parts if x)
     if code == "NETWORK_DIFFERS":
         vals["exp"], vals["got"] = NETWORK_NAMES[vals["exp"]], NETWORK_NAMES[vals["got"]]
     for k, v in vals.items():
@@ -317,8 +348,11 @@ def decimal_shift(expected: int, got: int) -> tuple[int, str] | None:
     return factor, ("more" if got > expected else "less")
 
 
-def check_invoice(uri: str, invoice) -> InvoiceReport:
+def check_invoice(uri: str, invoice, known: list[str] | tuple[str, ...] = ()) -> InvoiceReport:
     """Compare ``uri`` with ``invoice`` (anything :func:`load_invoice` accepts, or its result).
+
+    ``known`` are addresses the payer trusts besides the invoice (an address book); a link
+    address that imitates one of them, or an invoice address, is reported as ``LOOKALIKE_ADDRESS``.
 
     Raises :class:`InvoiceError` if the invoice is unusable. An invalid link is
     not an exception: it is reported as a ``LINK_INVALID`` finding.
@@ -403,6 +437,7 @@ def check_invoice(uri: str, invoice) -> InvoiceReport:
             findings.append(Finding("EXTRA_RECIPIENT", payment=pi + 1, values={"addr": p.address, "got": _amt(p.amount_zat)}))
             rows.append(Row(None, pi + 1, None, None, p.address, _amt(p.amount_zat), "extra"))
 
+    findings += _link_alone(pays, ids, lines, known)
     differs = any(not f.ok for f in findings)
     money = any(f.code in MONEY_CODES for f in findings)
     if all(ln.amount_zat is not None for ln in lines) and all(p.amount_zat is not None for p in pays):
@@ -417,6 +452,34 @@ def check_invoice(uri: str, invoice) -> InvoiceReport:
     elif not differs:
         findings.insert(0, Finding("ALL_MATCH", values={"n": str(len(lines)), "total": NONE}))
     return InvoiceReport(findings, rows, text_safety_issues(req))
+
+
+def _link_alone(pays: list[Payment], ids: list[tuple], lines: list[InvoiceLine], known) -> list[Finding]:
+    """LOOKALIKE_ADDRESS and MEMO_SECRET: what the link carries, whatever the invoice says."""
+    from .guard import _visible_parts, looks_like, memo_secret
+    from .textsafety import memo_text
+
+    trusted = list(dict.fromkeys([ln.address for ln in lines] + list(known)))
+    trusted_ids = {ln.identity for ln in lines}
+    for k in known:
+        try:
+            trusted_ids.add(address_identity(k))
+        except ValueError:
+            pass
+    out: list[Finding] = []
+    for pos, (p, ident) in enumerate(zip(pays, ids), 1):
+        if ident not in trusted_ids:
+            hit = looks_like(p.address, trusted)
+            if hit:
+                saved, lead, trail = hit
+                out.append(Finding("LOOKALIKE_ADDRESS", payment=pos, values={
+                    "payment": str(pos), "got_full": p.address, "known_full": saved,
+                    "lead": str(lead), "trail": str(trail), "prefix": _visible_parts(p.address)[0]}))
+        text = memo_text(p.memo) if p.memo is not None else None
+        what = memo_secret(text) if text else None
+        if what:
+            out.append(Finding("MEMO_SECRET", payment=pos, values={"payment": str(pos), "what": what}))
+    return out
 
 
 def format_report(report: InvoiceReport, lang: str = "en") -> str:

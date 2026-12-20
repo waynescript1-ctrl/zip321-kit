@@ -264,6 +264,49 @@ def _unwrapped(text: str) -> list[str]:
     return out
 
 
+def memo_secret(text: str, seed_words: int = 12) -> str | None:
+    """What secret ``text`` carries, in words ("12 BIP 39 seed words in a row", "a spending key ..."), or None.
+
+    The same scan as the guard's MEMO_SEED_PHRASE and MEMO_KEY_MATERIAL, offline, for any caller.
+    """
+    for t in _unwrapped(text):
+        run = seed_run(t)
+        if run >= seed_words:
+            return f"{run} BIP 39 seed words in a row" + ("" if t is text else " (after decoding base64/hex)")
+    for t in _unwrapped(text):
+        m = _KEY_RE.search(_clean(t))
+        if m:
+            return f"a spending, viewing or private key ({m.group(0)[:16]}...)"
+    return None
+
+
+def looks_like(candidate: str, saved, prefix: int = 4, suffix: int = 4) -> tuple[str, int, int] | None:
+    """(saved address, shared leading, shared trailing) for the saved address ``candidate`` imitates best, or None.
+
+    ``candidate`` is a different address that starts or ends like one of ``saved`` (address poisoning:
+    a person checks the first and last characters). An address equal to a saved one is not a lookalike.
+    A saved Unified Address is also compared through its Sapling and transparent receivers written alone.
+    """
+    try:
+        cand_recv = receivers(candidate)
+    except Zip321Error:
+        return None
+    best = None
+    for known in saved:
+        try:
+            info = decode_address(known)
+            recv = receivers(known)
+        except Zip321Error:
+            continue
+        if cand_recv == recv:
+            return None
+        for spelling in _spellings(known, recv, info.network):
+            lead, trail = lookalike(candidate, spelling)
+            if (lead >= prefix or trail >= suffix) and (best is None or lead + trail > best[1] + best[2]):
+                best = (known, lead, trail)
+    return best
+
+
 # ---------------------------------------------------------------- policy
 
 
@@ -711,4 +754,4 @@ def check(uri: str, policy: Policy | dict | str | os.PathLike, *, state_path: st
 
 
 __all__ = ["ALLOW", "DENY", "Finding", "Guard", "Policy", "PolicyError", "REASONS", "State", "Verdict", "WARNINGS",
-           "bip39_words", "check", "lookalike", "pool_of", "receivers", "seed_run"]
+           "bip39_words", "check", "lookalike", "looks_like", "memo_secret", "pool_of", "receivers", "seed_run"]
