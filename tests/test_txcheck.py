@@ -189,8 +189,10 @@ def test_mcp_refuses_a_bad_key_and_no_tools():
 
 def test_vectors_are_reproducible(tmp_path):
     """The generator is deterministic: running it again gives the same synthetic vectors."""
-    proc = subprocess.run([sys.executable, str(ROOT / "tools" / "make_txcheck_vectors.py")], capture_output=True, text=True,
-                          cwd=ROOT, timeout=300)
+    out = tmp_path / "txcheck-vectors.json"
+    proc = subprocess.run([sys.executable, str(ROOT / "tools" / "make_txcheck_vectors.py"), str(out)],
+                          capture_output=True, text=True, cwd=ROOT, timeout=300)
     assert proc.returncode == 0, proc.stderr
-    again = json.loads((ROOT / "tests" / "data" / "txcheck-vectors.json").read_text(encoding="utf-8"))
+    assert out.read_bytes() == (ROOT / "tests" / "data" / "txcheck-vectors.json").read_bytes()
+    again = json.loads(out.read_text(encoding="utf-8"))
     assert again["vectors"] == VECTORS and again.get("live", []) == LIVE

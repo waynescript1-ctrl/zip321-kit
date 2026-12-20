@@ -10,6 +10,7 @@ signatures are random bytes (txcheck does not verify them; see docs/TXCHECK.md).
 The live transactions (built by zcash-devtool on testnet) are added by hand from the run log.
 
     python tools/make_txcheck_vectors.py          # rewrite the synthetic vectors
+    python tools/make_txcheck_vectors.py OUT.json # write them elsewhere (the tests do), the tracked file untouched
 """
 
 from __future__ import annotations
@@ -215,8 +216,10 @@ def main() -> None:
     if OUT.exists():
         old = json.loads(OUT.read_text(encoding="utf-8"))
         doc["live"] = old.get("live", [])
-    OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
-    print(f"{len(V)} vectors -> {OUT.relative_to(ROOT)}")
+    out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else OUT
+    # LF on every system, so a rewrite on Windows leaves the tracked file byte for byte as it was
+    out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(V)} vectors -> {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
 
 
 if __name__ == "__main__":
