@@ -249,13 +249,15 @@ def _cmd_mcp(args) -> int:
     from . import mcp
     from .guard import PolicyError
 
-    if not args.policy and not args.ufvk and not args.refund_ufvk:
-        print("give --policy (check_payment_request), --ufvk (check_transaction), --refund-ufvk (check_refund)", file=sys.stderr)
+    if not args.policy and not args.ufvk and not args.refund_ufvk and not args.keyscan_root:
+        print("give --policy (check_payment_request), --ufvk (check_transaction), --refund-ufvk (check_refund), "
+              "--keyscan-root (keyscan)", file=sys.stderr)
         return 2
     try:
         ufvk = _read_arg(args.ufvk).strip() if args.ufvk else None
         refund_ufvk = _read_arg(args.refund_ufvk).strip() if args.refund_ufvk else None
-        return mcp.main(args.policy, args.state, ufvk, tuple(args.own_address or ()), refund_ufvk, args.lightwalletd)
+        return mcp.main(args.policy, args.state, ufvk, tuple(args.own_address or ()), refund_ufvk, args.lightwalletd,
+                        args.keyscan_root)
     except PolicyError as exc:
         print(f"policy error: {exc}", file=sys.stderr)
         return 2
@@ -352,7 +354,7 @@ def _cmd_scan(args) -> int:
 def _cmd_keyscan(args) -> int:
     import subprocess as _sp
 
-    from .keyscan import ALLOW_FILE, keyscan
+    from .keyscan import ALLOW_FILE, format_github, keyscan, to_sarif
 
     try:
         hits, allowed = keyscan(args.path, args.history, args.seed_words)
@@ -362,11 +364,30 @@ def _cmd_keyscan(args) -> int:
     except (_sp.CalledProcessError, OSError) as exc:
         print(f"error: git history unreadable ({exc})", file=sys.stderr)
         return 2
-    for h in hits:
-        print(h.format())
     scope = "working tree and git history" if args.history else "working tree"
-    print(f"{len(hits)} finding(s) in the {scope}, {allowed} allowlisted in {ALLOW_FILE}")
+    summary = f"{len(hits)} finding(s) in the {scope}, {allowed} allowlisted in {ALLOW_FILE}"
+    if args.format == "github":
+        for line in format_github(hits, args.path_prefix or ""):
+            print(line)
+        print(summary)
+    elif args.format == "sarif":
+        print(json.dumps(to_sarif(hits, args.path_prefix or ""), indent=2))
+        print(summary, file=sys.stderr)
+    else:
+        for h in hits:
+            print(h.format())
+        print(summary)
     return 1 if hits else 0
+
+
+def _cmd_keyscan_bench(args) -> int:
+    from .keyscan_bench import run_bench, write_report
+
+    report = run_bench(seed=args.seed)
+    if args.out:
+        write_report(report, args.out)
+    print(report["text"])
+    return 0 if report["keyscan"]["false_positives"] == 0 and report["keyscan"]["missed"] == 0 else 1
 
 
 def _cmd_privacy(args) -> int:
@@ -716,13 +737,14 @@ def main(argv: list[str] | None = None) -> int:
     gd.add_argument("--json", action="store_true")
     gd.set_defaults(func=_cmd_guard)
 
-    mc = sub.add_parser("mcp", help="run the guard as an MCP server on stdio (tools: check_payment_request, check_transaction, check_refund)")
+    mc = sub.add_parser("mcp", help="run the guard as an MCP server on stdio (tools: check_payment_request, check_transaction, check_refund, keyscan)")
     mc.add_argument("--policy", help="policy JSON, fixed for the whole session (enables check_payment_request)")
     mc.add_argument("--state", help="state file (default: the policy's state_file, else memory)")
     mc.add_argument("--ufvk", help="the payer's Unified Full Viewing Key, inline or @file (enables check_transaction)")
     mc.add_argument("--own-address", action="append", help="an address of the payer: outputs to it count as change (repeatable)")
     mc.add_argument("--refund-ufvk", help="the refund receiver's UFVK, inline or @file (enables check_refund)")
     mc.add_argument("--lightwalletd", metavar="HOST[:PORT[:NET]]", help="server check_refund reads a txid from (default: zec.rocks / testnet.zec.rocks)")
+    mc.add_argument("--keyscan-root", metavar="DIR", help="project directory the keyscan tool may read (enables keyscan; paths outside are refused)")
     mc.set_defaults(func=_cmd_mcp)
 
     tc = sub.add_parser(
@@ -787,7 +809,20 @@ def main(argv: list[str] | None = None) -> int:
     ks.add_argument("path", nargs="?", default=".", help="directory or file (default .)")
     ks.add_argument("--history", action="store_true", help="also scan every blob reachable in git history")
     ks.add_argument("--seed-words", type=int, default=12, help="BIP 39 words in a row that count as a seed phrase (default 12)")
+    ks.add_argument("--format", choices=("text", "github", "sarif"), default="text",
+                    help="text (default); github: ::error annotations on the PR lines; sarif: SARIF 2.1.0 on stdout")
+    ks.add_argument("--path-prefix", help="with --format github/sarif: prepend this to paths (PATH relative to the repository root)")
     ks.set_defaults(func=_cmd_keyscan)
+
+    kb = sub.add_parser(
+        "keyscan-bench",
+        help="generate leak and look-alike cases from a fixed seed and report keyscan's recall and false positives",
+        description="Exit codes: 0 every leak found and no false positive, 1 otherwise. "
+                    "Uses gitleaks/trufflehog on the same cases only if already installed (nothing is downloaded).",
+    )
+    kb.add_argument("--seed", type=int, default=20261220, help="random seed for the generated cases (default 20261220)")
+    kb.add_argument("--out", metavar="PREFIX", help="also write PREFIX.json and PREFIX.txt")
+    kb.set_defaults(func=_cmd_keyscan_bench)
 
     pv = sub.add_parser("privacy", help="what a payment link reveals, to whoever sees it and on chain")
     pv.add_argument("uri")

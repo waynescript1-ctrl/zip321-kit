@@ -1,4 +1,4 @@
-"""A Model Context Protocol server (stdio) with three tools: ``check_payment_request``, ``check_transaction``, ``check_refund``.
+"""A Model Context Protocol server (stdio) with four tools: ``check_payment_request``, ``check_transaction``, ``check_refund``, ``keyscan``.
 
 Run by the agent host, not by the model: ``python -m zip321 mcp --policy policy.json --ufvk payer.ufvk.txt``.
 The policy, the state file and the payer's viewing key are fixed on the command line, so nothing
@@ -6,7 +6,9 @@ the model writes into a tool call can change who may be paid, how much, or which
 transaction. ``check_payment_request`` reads the link before paying (zip321/guard.py);
 ``check_transaction`` reads the transaction the wallet built from it, before it is broadcast
 (zip321/txcheck.py); ``check_refund`` reads a refund the customer is owed, with the customer's viewing key
-(zip321/refund.py). Each tool is listed only when the host gave what it needs. Standard library only.
+(zip321/refund.py); ``keyscan`` lets a coding agent check a file, a directory or a snippet for Zcash seed phrases and
+keys before it commits or pastes them (zip321/keyscan.py), confined to the directory the host gave with
+``--keyscan-root``. Each tool is listed only when the host gave what it needs. Standard library only.
 
 Transport: MCP stdio, one JSON-RPC 2.0 message per line on stdin, replies on stdout,
 logs on stderr. Methods: ``initialize``, ``notifications/initialized``, ``ping``,
@@ -96,20 +98,47 @@ REFUND_TOOL = {
 }
 
 
+KEYSCAN_TOOL = {
+    "name": "keyscan",
+    "title": "Find Zcash seed phrases and keys before they are committed",
+    "description": (
+        "Call this BEFORE committing, pushing, pasting into an issue or sending a file or snippet that may hold wallet "
+        "material. Give a path (relative to the project root the owner fixed) or the text itself. Finds BIP 39 seed "
+        "phrases (checksum checked), Sapling spending keys, Unified/Sapling viewing keys, xprv/tprv, WIF and Sprout keys "
+        "(checksums checked), the same wrapped in base64 or hex, and wallet files; with history=true also every blob in "
+        "git history. Returns verdict CLEAN or LEAKS and, per finding, file, line, kind and a fingerprint; the key itself "
+        "is never returned. On LEAKS do not commit or send, remove the secret and tell the owner (a key already pushed "
+        "must be treated as spent: move the funds)."
+    ),
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "path": {"type": "string", "description": "file or directory relative to the project root (default: the root)"},
+            "text": {"type": "string", "description": "scan this text instead of files (a snippet, a diff, a message)"},
+            "history": {"type": "boolean", "description": "with a path in a git repository: also scan every blob in its history"},
+        },
+        "additionalProperties": False,
+    },
+    "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
+}
+
+
 def _error(id_, code: int, message: str) -> dict:
     return {"jsonrpc": "2.0", "id": id_, "error": {"code": code, "message": message}}
 
 
 class Server:
     def __init__(self, guard: Guard | None, ufvk: str | None = None, own_addresses: tuple[str, ...] = (),
-                 refund_ufvk: str | None = None, lightwalletd: str | None = None, fetch=None):
+                 refund_ufvk: str | None = None, lightwalletd: str | None = None, fetch=None, keyscan_root: str | None = None):
         self.guard = guard
         self.ufvk = ufvk
         self.own_addresses = tuple(own_addresses)
         self.refund_ufvk = refund_ufvk
         self.lightwalletd = lightwalletd
         self._fetch = fetch
-        self.tools = ([TOOL] if guard is not None else []) + ([TX_TOOL] if ufvk else []) + ([REFUND_TOOL] if refund_ufvk else [])
+        self.keyscan_root = keyscan_root
+        self.tools = (([TOOL] if guard is not None else []) + ([TX_TOOL] if ufvk else []) + ([REFUND_TOOL] if refund_ufvk else [])
+                      + ([KEYSCAN_TOOL] if keyscan_root else []))
 
     def handle(self, msg) -> dict | None:
         """One JSON-RPC message in, the reply out (None for a notification)."""
@@ -129,7 +158,8 @@ class Server:
                 "instructions": " ".join(x for x in (
                     "Check every zcash: payment link with check_payment_request before paying it." if self.guard else "",
                     "Check every built transaction with check_transaction before broadcasting it." if self.ufvk else "",
-                    "Check a refund a provider says it sent with check_refund; only REFUNDED closes the case." if self.refund_ufvk else "") if x),
+                    "Check a refund a provider says it sent with check_refund; only REFUNDED closes the case." if self.refund_ufvk else "",
+                    "Run keyscan on files or text before committing or sending them; on LEAKS do not." if self.keyscan_root else "") if x),
             }}
         if method == "ping":
             return {"jsonrpc": "2.0", "id": id_, "result": {}}
@@ -143,6 +173,8 @@ class Server:
                 return self._check_transaction(id_, params.get("arguments") or {})
             if name == REFUND_TOOL["name"]:
                 return self._check_refund(id_, params.get("arguments") or {})
+            if name == KEYSCAN_TOOL["name"]:
+                return self._keyscan(id_, params.get("arguments") or {})
             args = params.get("arguments") or {}
             uri = args.get("uri") if isinstance(args, dict) else None
             record = args.get("record", True) if isinstance(args, dict) else True
@@ -217,6 +249,51 @@ class Server:
             "isError": False,
         }}
 
+    def _keyscan(self, id_, args) -> dict:
+        import subprocess
+        from pathlib import Path
+
+        from .keyscan import keyscan, load_allow, scan_blob
+
+        def bad(text: str) -> dict:
+            return {"jsonrpc": "2.0", "id": id_, "result": {"content": [{"type": "text", "text": text}], "isError": True}}
+
+        props = KEYSCAN_TOOL["inputSchema"]["properties"]
+        if not (isinstance(args, dict) and set(args) <= set(props)
+                and all(args.get(k) is None or isinstance(args[k], str) for k in ("path", "text"))
+                and (args.get("history") is None or isinstance(args["history"], bool))
+                and not (args.get("path") is not None and args.get("text") is not None)):
+            return bad("arguments must be {\"path\"?: string, \"text\"?: string, \"history\"?: boolean}, not both path and text")
+        root = Path(self.keyscan_root).resolve()
+        if args.get("text") is not None:
+            hits = scan_blob(args["text"].encode("utf-8"), "<text>")
+            allow = load_allow(root)
+            kept = [h for h in hits if h.fingerprint not in allow and h.fingerprint.rsplit(":", 1)[-1] not in allow]
+            allowed, hits, scope = len(hits) - len(kept), kept, "text"
+        else:
+            target = (root / (args.get("path") or ".")).resolve()
+            if target != root and root not in target.parents:
+                return bad("no verdict: path is outside the project root the owner fixed")
+            if not target.exists():
+                return bad(f"no verdict: no such file or directory: {args.get('path')}")
+            try:
+                hits, allowed = keyscan(str(target), bool(args.get("history")))
+            except (OSError, subprocess.CalledProcessError) as exc:
+                return bad(f"no verdict: git history unreadable ({type(exc).__name__})")
+            scope = "working tree and git history" if args.get("history") else "working tree"
+        out = {
+            "verdict": "LEAKS" if hits else "CLEAN",
+            "scope": scope,
+            "findings": [{"path": h.path, "line": h.line, "kind": h.kind, "fingerprint": h.fingerprint,
+                          **({"commit": h.commit} if h.commit else {})} for h in hits],
+            "allowlisted": allowed,
+        }
+        return {"jsonrpc": "2.0", "id": id_, "result": {
+            "content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
+            "structuredContent": out,
+            "isError": False,
+        }}
+
     def serve(self, stdin: IO[str], stdout: IO[str]) -> None:
         for line in stdin:
             line = line.strip()
@@ -238,7 +315,8 @@ class Server:
 
 
 def main(policy_path: str | None, state_path: str | None = None, ufvk: str | None = None,
-         own_addresses: tuple[str, ...] = (), refund_ufvk: str | None = None, lightwalletd: str | None = None) -> int:
+         own_addresses: tuple[str, ...] = (), refund_ufvk: str | None = None, lightwalletd: str | None = None,
+         keyscan_root: str | None = None) -> int:
     for stream in (sys.stdin, sys.stdout):
         try:
             stream.reconfigure(encoding="utf-8")
@@ -259,5 +337,11 @@ def main(policy_path: str | None, state_path: str | None = None, ufvk: str | Non
 
         keys = parse_ufvk(refund_ufvk)
         print(f"zip321-guard: check_refund with a {keys.network} viewing key", file=sys.stderr)
-    Server(guard, ufvk, own_addresses, refund_ufvk, lightwalletd).serve(sys.stdin, sys.stdout)
+    if keyscan_root:
+        import os
+
+        if not os.path.isdir(keyscan_root):
+            raise ValueError(f"--keyscan-root is not a directory: {keyscan_root}")
+        print(f"zip321-guard: keyscan confined to {os.path.abspath(keyscan_root)}", file=sys.stderr)
+    Server(guard, ufvk, own_addresses, refund_ufvk, lightwalletd, keyscan_root=keyscan_root).serve(sys.stdin, sys.stdout)
     return 0

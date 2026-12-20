@@ -109,3 +109,56 @@ python -m zip321 keyscan . --history
 
 `tests/test_ci_doc.py` runs the commands above on the example files, the passing case and the
 10 ZEC case, so this page does not drift from the command line.
+
+#### Annotate the pull request lines: `--format github` and `--format sarif`
+
+`--format github` prints one GitHub Actions workflow command per finding,
+`::error file=PATH,line=N,title=zip321 keyscan::KIND FINGERPRINT`, so the run fails and the line shows the
+finding in the pull request diff (a finding only in history names its commit). `--format sarif` prints SARIF 2.1.0
+for code scanning. Neither ever holds the key. When PATH is not the repository root, `--path-prefix DIR` makes the
+paths repository-relative.
+
+```yaml
+# .github/workflows/keyscan.yml
+name: keyscan
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write   # only for the SARIF upload
+jobs:
+  keyscan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the whole history: a deleted key is still in every clone
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/waynescript1-ctrl/zip321-kit.git"
+      - name: Zcash keys in the tree and history (annotates PR lines)
+        run: python -m zip321 keyscan . --history --format github
+      - name: Same findings as SARIF for the Security tab
+        if: always()
+        run: python -m zip321 keyscan . --history --format sarif > keyscan.sarif || true
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: keyscan.sarif
+```
+
+How well the detectors hold up on generated leaks and look-alikes: `python -m zip321 keyscan-bench`
+([docs/runs/keyscan-bench-2026-12-20.txt](runs/keyscan-bench-2026-12-20.txt)).
+
+#### For AI coding agents: the `keyscan` MCP tool
+
+`python -m zip321 mcp --keyscan-root .` serves a `keyscan` tool over MCP stdio (standard library only). The agent
+passes `{"path": "src/"}`, `{"text": "..."}` (a snippet or diff before it pastes or commits it) or
+`{"history": true}`, and gets `CLEAN` or `LEAKS` with file, line, kind and fingerprint, never the key. Paths
+outside `--keyscan-root` are refused. Host configuration (Claude Code, Cursor and other MCP clients):
+
+```json
+{"mcpServers": {"zcash-keyscan": {"command": "python", "args": ["-m", "zip321", "mcp", "--keyscan-root", "."]}}}
+```
+
+`tests/test_keyscan_bench.py` drives it over stdio.
