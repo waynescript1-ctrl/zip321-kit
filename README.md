@@ -142,9 +142,8 @@ zip321 conformance --json -- node my_adapter.mjs > my-parser.json
 
 Start from [`adapters/naive_adapter.mjs`](adapters/naive_adapter.mjs) (replace `naiveParse()` with a call to your
 parser) or [`adapters/python_adapter.py`](adapters/python_adapter.py). Real adapters for Rust, Kotlin and npm
-parsers are in [`tools/conformance/`](tools/conformance/). The repository is private for now, so
-`pip install git+https://github.com/waynescript1-ctrl/zip321-kit` works only for accounts with access; once it is
-public, that line installs the same `zip321` command without a clone.
+parsers are in [`tools/conformance/`](tools/conformance/).
+`pip install git+https://github.com/waynescript1-ctrl/zip321-kit` installs the same `zip321` command without a clone.
 
 ## For AI agents
 
@@ -500,8 +499,7 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m pip install -e ".[test]"
   ```
   `python -m pip install .` in the clone puts a `zip321` command on the PATH (not on PyPI). Straight from GitHub,
-  `python -m pip install git+https://github.com/waynescript1-ctrl/zip321-kit`, works only once the repository is
-  public (it is private now) or for an account with access.
+  `python -m pip install git+https://github.com/waynescript1-ctrl/zip321-kit`, works without a clone.
 
 ## 5. Running the Project
 - Configuration requirements: none.
