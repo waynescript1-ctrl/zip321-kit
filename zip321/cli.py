@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,address,memo,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,frost-check,recovery-check,address,memo,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -288,8 +288,25 @@ def _cmd_monitor(args) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     code, runs, watch = 0, 0, args.watch is not None
+    explorers = {}
+    for spec in args.explorer or []:
+        net, _, tmpl = spec.partition("=")
+        if net not in ("main", "test", "regtest") or "{height}" not in tmpl:
+            print(f"error: --explorer {spec!r}: NET=URL with {{height}}", file=sys.stderr)
+            return 2
+        explorers[net] = tmpl
     try:
         while True:
+            if args.consensus:
+                report = monitor.consensus_once(endpoints, args.timeout, args.max_lag, args.depth, explorers)
+                code = 0 if report["ok"] else 1
+                print(json.dumps(report, ensure_ascii=False, indent=None if watch else 2) if args.json
+                      else monitor.format_consensus(report) + ("\n" if watch else ""), flush=True)
+                runs += 1
+                if args.watch is None or (args.count and runs >= args.count):
+                    return code
+                time.sleep(args.watch)
+                continue
             report = monitor.run_once(endpoints, args.timeout, args.max_lag)
             code = 0 if report["ok"] else 1
             if args.json:
@@ -302,6 +319,113 @@ def _cmd_monitor(args) -> int:
             time.sleep(args.watch)
     except KeyboardInterrupt:
         return code
+
+
+def _endpoint_for(spec: str | None, network: str):
+    from . import monitor
+
+    if spec:
+        return monitor.Endpoint.parse(spec)
+    host, port, net = next(e for e in monitor.DEFAULT_ENDPOINTS if e[2] == network)
+    return monitor.Endpoint(host, port, net)
+
+
+def _cmd_frost_check(args) -> int:
+    from . import frost
+
+    try:
+        request = Path(args.request_file).read_text(encoding="utf-8").strip() if args.request_file else args.request
+        group = frost.load_group(frost.read_json(args.group))
+        if args.auth:
+            auths = frost.load_authorizations(frost.read_json(args.auth))
+        else:
+            if not (args.message_file and args.signature):
+                raise frost.FormatError("give --auth FILE, or --message-file with --signature (and --randomizer)")
+            auths = [frost.raw_authorization(Path(args.message_file).read_bytes(), args.signature, args.randomizer)]
+        row, rows = None, None
+        if args.payment:
+            row = frost.read_json(args.payment)
+        elif args.export:
+            rows = frost.read_json(args.export).get("rows", [])
+        if args.auth_id:
+            auths = [a for a in auths if a.auth_id == args.auth_id]
+        if not auths:
+            raise frost.FormatError("no authorization" + (f" with id {args.auth_id}" if args.auth_id else ""))
+        if len(auths) > 1 and rows is None:
+            raise frost.FormatError(f"{len(auths)} authorizations in the file: pick one with --auth-id")
+        if rows is not None:
+            pairs = [(a, frost.find_row(rows, a, args.txid)) for a in auths]
+            pairs = [(a, r) for a, r in pairs if r is not None]
+            if not pairs:
+                raise frost.FormatError("no row of the export names this authorization (FROST:<id>) or --txid")
+            auth, row = pairs[0]
+        else:
+            auth = auths[0]
+        endpoint = None
+        if args.live:
+            text = request or auth.message.decode("utf-8", "replace")
+            net = args.network or ("test" if text.startswith(("zcash:utest", "zcash:ztestsapling", "zcash:tm"))
+                                   or "network: testnet" in text else "main")
+            endpoint = _endpoint_for(args.lightwalletd, net)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if (args.live or args.explorer) and row is None:
+        print("error: --live and --explorer check a payment row: give --payment or --export", file=sys.stderr)
+        return 2
+    rep = frost.run(request, group, auth, row, endpoint, args.explorer, args.timeout)
+    if args.json:
+        print(json.dumps(rep.to_json(), ensure_ascii=False, indent=2))
+    else:
+        print(f"zip321 frost-check: authorization FROST:{auth.auth_id} ({auth.source})")
+        print(rep.format())
+    return 0 if rep.ok else 1
+
+
+def _cmd_recovery_check(args) -> int:
+    from . import monitor, recovery
+
+    res = recovery.Result()
+    phrase = None
+    if args.phrase_file == "-":
+        phrase = sys.stdin.read()
+    elif args.phrase_file:
+        try:
+            phrase = Path(args.phrase_file).read_text(encoding="utf-8")
+        except OSError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+    elif args.ask:
+        import getpass
+
+        phrase = getpass.getpass("backup words (not shown): ")
+    if phrase is not None:
+        recovery.check_phrase(phrase, res)
+        phrase = None  # noqa: F841 - drop the reference as soon as it is checked
+    tip, first_rx = args.tip, None
+    if args.live or args.first_txid:
+        ep = _endpoint_for(args.lightwalletd, args.network)
+        try:
+            if args.live and tip is None:
+                tip = monitor.get_latest_block(ep.host, ep.port, args.timeout, ep.tls)["height"]
+                res.add("INFO", "tip", f"{tip} from {ep.name} (read-only GetLatestBlock)")
+            if args.first_txid:
+                first_rx = monitor.get_transaction(ep.host, ep.port, args.first_txid, args.timeout, ep.tls)["height"]
+                res.add("INFO", "first payment", f"tx {args.first_txid[:16]}… mined at {first_rx} ({ep.name})")
+        except (OSError, monitor.ProbeError, ValueError) as exc:
+            res.add("WARN", "live", f"{ep.name}: {type(exc).__name__}: {exc}")
+    if args.birthday is not None or args.no_birthday:
+        recovery.check_birthday(args.birthday, args.network, tip, first_rx, res)
+    if not res.checks:
+        print("error: nothing to check: give --phrase-file FILE|-, --ask, --birthday N or --no-birthday",
+              file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(res.to_json(), ensure_ascii=False, indent=2))
+    else:
+        print("zip321 recovery-check (no word of the phrase is printed)")
+        print(res.format())
+    return 0 if res.ok else 1
 
 
 def _cmd_address(args) -> int:
@@ -501,7 +625,65 @@ def main(argv: list[str] | None = None) -> int:
     mo.add_argument("--count", type=int, default=0, help="with --watch: stop after this many runs (0 = no limit)")
     mo.add_argument("--lang", choices=list(LANGS), default="en", help="language of the table (JSON stays English)")
     mo.add_argument("--json", action="store_true")
+    mo.add_argument("--consensus", action="store_true",
+                    help="compare the block hash at one common height across servers and operators; exit 1 on a "
+                         "different hash (fork or stale branch), a stalled server, or a single operator")
+    mo.add_argument("--depth", type=int, default=2, help="with --consensus: compare this many blocks below the "
+                    "lowest tip within --max-lag (default 2)")
+    mo.add_argument("--explorer", action="append", metavar="NET=URL",
+                    help="with --consensus: a block explorer as one more source, URL with {height} returning JSON "
+                         "with 'hash', e.g. test=https://api.testnet.cipherscan.app/api/block/{height}")
     mo.set_defaults(func=_cmd_monitor)
+
+    fc = sub.add_parser(
+        "frost-check",
+        help="check a FROST (RedPallas, t of n) authorization against a ZIP 321 request, and the paid row",
+        description="Signature under the group key (re-randomized FROST), what was signed vs the request "
+                    "(address, amount, memo), the payment row vs the request, and with --live the txid in its "
+                    "block on lightwalletd. Exit 0 no failure, 1 a check failed, 2 bad input. See docs/FROST.md.",
+    )
+    fc.add_argument("--request", help="the ZIP 321 URI (default: the signed message, if it is one)")
+    fc.add_argument("--request-file", help="file holding the ZIP 321 URI")
+    fc.add_argument("--group", required=True, help="group public key: ashyq-frost-group/1, a fund file with 'frost', "
+                    "or a frost-core PublicKeyPackage JSON")
+    fc.add_argument("--auth", help="ashyq-frost-auth/1 JSON, or a fund file listing authorizations")
+    fc.add_argument("--auth-id", help="pick the authorization FROST:<id> (16 hex) from a file with several")
+    fc.add_argument("--message-file", help="raw signed message (instead of --auth)")
+    fc.add_argument("--signature", help="64-byte signature, hex (with --message-file)")
+    fc.add_argument("--randomizer", help="32-byte randomizer, hex (re-randomized FROST; with --message-file)")
+    fc.add_argument("--payment", help="JSON row: txid, block_height, amount_zat, memo_raw, direction, address (optional)")
+    fc.add_argument("--export", help="a viewing-key export with 'rows'; the row is found by --txid or by FROST:<id> in its memo")
+    fc.add_argument("--txid", help="with --export: the row of this txid")
+    fc.add_argument("--live", action="store_true", help="look the txid up on lightwalletd (read-only)")
+    fc.add_argument("--lightwalletd", metavar="HOST[:PORT[:NET]]", help="server for --live (default: the first default "
+                    "server of the request's network)")
+    fc.add_argument("--network", choices=["main", "test"], help="network for --live (default: from the request)")
+    fc.add_argument("--explorer", metavar="URL", help="explorer URL with {txid} returning JSON with blockHash/blockHeight, "
+                    "e.g. https://api.testnet.cipherscan.app/api/tx/{txid}")
+    fc.add_argument("--timeout", type=float, default=15.0)
+    fc.add_argument("--json", action="store_true")
+    fc.set_defaults(func=_cmd_frost_check)
+
+    rc = sub.add_parser(
+        "recovery-check",
+        help="check a wallet backup without showing it: BIP 39 words, checksum, length, birthday height",
+        description="The phrase is read from a file, stdin (-) or a hidden prompt (--ask), never from the command "
+                    "line, and no word of it is printed. Exit 0 well formed, 1 a check failed, 2 bad input. "
+                    "See docs/RECOVERY.md.",
+    )
+    rc.add_argument("--phrase-file", metavar="FILE|-", help="file with the words, or - for stdin")
+    rc.add_argument("--ask", action="store_true", help="type the words at a hidden prompt")
+    rc.add_argument("--birthday", type=int, help="the birthday height written with the backup")
+    rc.add_argument("--no-birthday", action="store_true", help="the backup has no birthday height (say what that costs)")
+    rc.add_argument("--network", choices=["main", "test"], default="main")
+    rc.add_argument("--tip", type=int, help="current chain height (instead of --live)")
+    rc.add_argument("--live", action="store_true", help="ask a lightwalletd server for the tip (read-only)")
+    rc.add_argument("--first-txid", help="txid of the wallet's first incoming payment: the birthday must not be after it "
+                    "(height looked up on lightwalletd, read-only)")
+    rc.add_argument("--lightwalletd", metavar="HOST[:PORT[:NET]]", help="server for --live / --first-txid")
+    rc.add_argument("--timeout", type=float, default=15.0)
+    rc.add_argument("--json", action="store_true")
+    rc.set_defaults(func=_cmd_recovery_check)
 
     a = sub.add_parser("address", help="validate an address and show its kind and receivers")
     a.add_argument("address")

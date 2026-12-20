@@ -1,0 +1,43 @@
+zip321 recovery-check, live run, 2026-12-20 (UTC 06:53)
+Host: Windows 11, Python 3.13.5, no third-party packages. Read-only: GetLatestBlock and GetTransaction on
+testnet.zec.rocks. The phrases are official BIP 39 test vectors (tests/data/bip39-vectors-english.json),
+never a real wallet's. The words go in on stdin; the output holds positions and counts only.
+
+1. The kit's own receiving wallet (docs/LIVE_PAYMENT.md): birthday 4762577 from docs/live/kitrecv.birthday.txt,
+   first payment tx 37dad241...0019. A test-vector phrase stands in for its words.
+$ python -m zip321 recovery-check --phrase-file - --network test --birthday 4762577 --live \
+      --first-txid 37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019   < (12 words, vector 3)
+zip321 recovery-check (no word of the phrase is printed)
+  PASS  length: 12 words (BIP 39 allows it; Zcash wallets write 24, check your wallet accepts 12)
+  PASS  words: all 12 in the BIP 39 English list
+  PASS  checksum: valid (a wrong word passes this by chance about 1 time in 16)
+  INFO  tip: 4765026 from testnet.zec.rocks:443 (read-only GetLatestBlock)
+  INFO  first payment: tx 37dad24120f0c131… mined at 4763020 (testnet.zec.rocks:443)
+  PASS  birthday: 4762577 is at or after Sapling activation 280000
+  PASS  birthday vs tip: 2449 blocks before the tip 4765026 (about 2 days of blocks to scan)
+  PASS  birthday vs first payment: the first payment at 4763020 is after the birthday
+PASS: the backup is well formed
+(exit 0)
+
+2. The same wallet with a birthday written 100 blocks too late: the first payment would never be found.
+$ python -m zip321 recovery-check --network test --birthday 4763120 --live --first-txid 37dad241...0019
+zip321 recovery-check (no word of the phrase is printed)
+  INFO  tip: 4765026 from testnet.zec.rocks:443 (read-only GetLatestBlock)
+  INFO  first payment: tx 37dad24120f0c131… mined at 4763020 (testnet.zec.rocks:443)
+  PASS  birthday: 4763120 is at or after Sapling activation 280000
+  PASS  birthday vs tip: 1906 blocks before the tip 4765026 (about 2 days of blocks to scan)
+  FAIL  birthday vs first payment: the first payment is at block 4763020, 100 blocks before the birthday: a restore with this birthday never sees it
+FAIL: fix the backup before relying on it
+(exit 1)
+
+3. Two adjacent words swapped (vector 21 with words 7 and 8 exchanged), birthday in the future on mainnet:
+$ python -m zip321 recovery-check --phrase-file - --birthday 4000000 --live   < (24 words, 7 and 8 swapped)
+zip321 recovery-check (no word of the phrase is printed)
+  PASS  length: 24 words
+  PASS  words: all 24 in the BIP 39 English list
+  FAIL  checksum: invalid: a word is wrong or words are out of order; swapping adjacent positions 7-8 would give a valid checksum
+  INFO  tip: 3695883 from zec.rocks:443 (read-only GetLatestBlock)
+  PASS  birthday: 4000000 is at or after Sapling activation 419200
+  FAIL  birthday vs tip: 4000000 is 304117 blocks after the current tip 3695883: a restore finds nothing until the chain gets there; wrong network or a typo
+FAIL: fix the backup before relying on it
+(exit 1)
