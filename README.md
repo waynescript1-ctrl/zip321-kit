@@ -1,8 +1,25 @@
 # zip321-kit
 
-![Looping preview: the offline page refuses a dangerous zcash: payment link and says why, the payment guard for AI agents answers DENY to poisoned requests and ALLOW to the honest invoice, and the Chrome extension marks each zcash: link on a page OK or BAD](docs/screens/preview.gif)
-
 [![tests](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml)
+
+**For wallet developers, shops and AI agents that pay or get paid in Zcash: check a payment before the money moves, and after.** A café's payment link is swapped for an address that starts with the same characters; a provider says "refund sent", and it never arrives, or arrives short. zip321-kit is a strict ZIP 321 toolkit (Python library and CLI, an offline page in kk / ru / en, an MCP server for agents) that refuses the bad link, checks the transaction the wallet built against it, and reads from the chain whether the refund really came.
+
+**Three things you can check today**
+- **Refunds read from the chain, live on testnet:** `refund-check` with the customer's viewing key answered `REFUNDED` for [`9be9a2a6…8866`](https://testnet.cipherscan.app/tx/9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866), `SHORT` for [`76c5f488…0801`](https://testnet.cipherscan.app/tx/76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801) and `WRONG_ADDRESS` for [`05c4a723…2f63`](https://testnet.cipherscan.app/tx/05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63) ([log](docs/runs/refund-check-2026-12-20.txt)). A code agent going through the MCP server (tools `check_payment_request`, `check_transaction`, `check_refund`) took 14 payment requests, refused 10 and paid 4 with real TAZ ([log](docs/runs/mcp-agent-x10-2026-12-20.txt)).
+- **Mainnet, read-only:** `python -m zip321 monitor --consensus --network main` asked the eight default public lightwalletd servers and the CipherScan mainnet API for block 3696269: 3 independent sources, one hash, and one server flagged as 11,272 blocks behind ([log](docs/runs/consensus-mainnet-2026-12-20.txt)).
+- **Conformance for any wallet's parser:** 147 vectors, one command per parser; the kit's own: `passed 145/145, failed 0, skipped 2`. They found 17 broken ZIP 321 MUST rules in Unstoppable Wallet's parser, 0 after our fix ([PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), open), and a malformed value in the ZIP itself ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604)); [every parser we ran](#what-the-vectors-found-in-real-parsers).
+
+**Check it yourself in 1 command** (Python 3.11+, no dependencies, works offline):
+```
+python -m zip321 scenarios
+```
+15 attacks on a payment flow (a lookalike or homoglyph address, the amount twice, a hidden second recipient, a seed phrase in the memo, a transaction built for another payee, a short refund, a refund sent to someone else), each run on saved real testnet transactions; the last line is `15/15 PASS`.
+
+**Live:** [zip321-kit.pages.dev](https://zip321-kit.pages.dev/) · one offline file [`dist/zip321-kit.html`](dist/zip321-kit.html) · **Category:** VI Developer Tools & Infrastructure ([what the category asks and where it is](#category-vi-what-the-category-asks-and-where-it-is)) · [Existing work and AI assistance](#8-existing-work-and-ai-assistance) · Docs: [FINDINGS](docs/FINDINGS.md) · [CONFORMANCE](docs/CONFORMANCE.md) · [GUARD](docs/GUARD.md) · [TXCHECK](docs/TXCHECK.md) · [REFUND](docs/REFUND.md)
+
+---
+
+![Looping preview: the offline page refuses a dangerous zcash: payment link and says why, the payment guard for AI agents answers DENY to poisoned requests and ALLOW to the honest invoice, and the Chrome extension marks each zcash: link on a page OK or BAD](docs/screens/preview.gif)
 
 **Check a Zcash payment link before anyone pays.** A strict ZIP 321 toolkit: build and check `zcash:` payment
 links and QR codes (Python library and CLI, an offline web page in kk / ru / en), and a conformance suite of
