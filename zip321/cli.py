@@ -220,15 +220,46 @@ def _cmd_guard(args) -> int:
     return code
 
 
+def _read_arg(value: str) -> str:
+    """A value given inline, as @file, or as '-' (stdin)."""
+    if value == "-":
+        return sys.stdin.read()
+    if value.startswith("@"):
+        with open(value[1:], encoding="utf-8-sig") as f:
+            return f.read()
+    return value
+
+
 def _cmd_mcp(args) -> int:
     from . import mcp
     from .guard import PolicyError
 
+    if not args.policy and not args.ufvk:
+        print("give --policy (check_payment_request), --ufvk (check_transaction), or both", file=sys.stderr)
+        return 2
     try:
-        return mcp.main(args.policy, args.state)
+        ufvk = _read_arg(args.ufvk).strip() if args.ufvk else None
+        return mcp.main(args.policy, args.state, ufvk, tuple(args.own_address or ()))
     except PolicyError as exc:
         print(f"policy error: {exc}", file=sys.stderr)
         return 2
+    except (OSError, ValueError) as exc:
+        print(f"viewing key error: {exc}", file=sys.stderr)
+        return 2
+
+
+def _cmd_txcheck(args) -> int:
+    from .txcheck import check_transaction
+
+    try:
+        tx_hex, ufvk = _read_arg(args.tx).strip(), _read_arg(args.ufvk).strip()
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    rep = check_transaction(tx_hex, args.uri, ufvk, spent_zat=args.spent_zat, transparent_in_zat=args.transparent_in_zat,
+                            own_addresses=tuple(args.own_address or ()), max_fee_zat=args.max_fee_zat)
+    print(json.dumps(rep.to_json(), ensure_ascii=False, indent=2) if args.json else rep.format())
+    return 0 if rep.matched else 1
 
 
 def _cmd_scan(args) -> int:
@@ -579,10 +610,29 @@ def main(argv: list[str] | None = None) -> int:
     gd.add_argument("--json", action="store_true")
     gd.set_defaults(func=_cmd_guard)
 
-    mc = sub.add_parser("mcp", help="run the guard as an MCP server on stdio (tool: check_payment_request)")
-    mc.add_argument("--policy", required=True, help="policy JSON, fixed for the whole session")
+    mc = sub.add_parser("mcp", help="run the guard as an MCP server on stdio (tools: check_payment_request, check_transaction)")
+    mc.add_argument("--policy", help="policy JSON, fixed for the whole session (enables check_payment_request)")
     mc.add_argument("--state", help="state file (default: the policy's state_file, else memory)")
+    mc.add_argument("--ufvk", help="the payer's Unified Full Viewing Key, inline or @file (enables check_transaction)")
+    mc.add_argument("--own-address", action="append", help="an address of the payer: outputs to it count as change (repeatable)")
     mc.set_defaults(func=_cmd_mcp)
+
+    tc = sub.add_parser(
+        "txcheck",
+        help="check a built transaction against the payment request before broadcasting it (MATCH / MISMATCH)",
+        description="Opens the outputs of a raw v5/v6 transaction with the payer's viewing keys (IVK, OVK), recomputes note commitments and compares them "
+                    "with the request: recipients, amounts, memos, extra outputs, network, ZIP 317 fee. "
+                    "Exit codes: 0 MATCH, 1 MISMATCH (also anything unreadable), 2 a file cannot be read. See docs/TXCHECK.md.",
+    )
+    tc.add_argument("--tx", required=True, help="raw transaction hex, inline, @file or - (stdin)")
+    tc.add_argument("--uri", required=True, help="the zcash: payment request the transaction should pay")
+    tc.add_argument("--ufvk", required=True, help="the payer's Unified Full Viewing Key, inline or @file")
+    tc.add_argument("--spent-zat", type=int, help="total value of the shielded notes spent (proves unreadable outputs carry 0)")
+    tc.add_argument("--transparent-in-zat", type=int, help="total value of the transparent inputs, if any")
+    tc.add_argument("--own-address", action="append", help="an address of the payer: outputs to it count as change (repeatable)")
+    tc.add_argument("--max-fee-zat", type=int, help="accept a fee up to this (default: the ZIP 317 conventional fee)")
+    tc.add_argument("--json", action="store_true")
+    tc.set_defaults(func=_cmd_txcheck)
 
     sc = sub.add_parser(
         "scan",

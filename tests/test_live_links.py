@@ -33,8 +33,9 @@ def test_every_txid_in_the_docs_links_to_a_block_explorer():
             "9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817",
             "91132231df275e12088b81ac406b4391cb3d42567185a3b602a2454b125c93ff",
             "4677ae4c0742176cd2d75ac8eea28f8af516d003139a6c215bb0ecb9cfab0b2a",
-            "1aca7bf3ca5cd67c44e5b1812caa5db7128714680b03b08b6c0f162da0267518"}
-    for name in ("README.md", "docs/LIVE_PAYMENT.md", "docs/DEVTOOL.md"):
+            "1aca7bf3ca5cd67c44e5b1812caa5db7128714680b03b08b6c0f162da0267518",
+            "39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421"}
+    for name in ("README.md", "docs/LIVE_PAYMENT.md", "docs/DEVTOOL.md", "docs/TXCHECK.md"):
         text = (root / name).read_text(encoding="utf-8")
         for short in re.findall(r"`([0-9a-f]{8})…([0-9a-f]{4})`", text):
             txid = next(t for t in full if t.startswith(short[0]) and t.endswith(short[1]))

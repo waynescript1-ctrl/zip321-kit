@@ -83,8 +83,15 @@ de-shielding, hidden extra recipients, limits per payment and per day, seed phra
 `python -m zip321 mcp --policy policy.json` offers the same as an MCP tool, `check_payment_request`, for Claude Code or
 Claude Desktop (standard library only, no API key). `python tools/guard_demo.py` runs a poisoned café invoice through
 it: lookalike address, hidden second recipient, seed phrase in the memo and de-shielding are denied, the honest link
-(the one paid on testnet in [LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §1) is allowed. It checks the request, not the
-transaction the wallet builds: no PCZT read-back. Rules, wiring and limits: [docs/GUARD.md](docs/GUARD.md).
+(the one paid on testnet in [LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §1) is allowed. Rules, wiring and limits: [docs/GUARD.md](docs/GUARD.md).
+
+`python -m zip321 txcheck --tx @tx.hex --uri "<zcash: link>" --ufvk @wallet.ufvk.txt` then checks the transaction the
+wallet built from that request, before broadcast: it opens each Orchard/Ironwood output with the payer's viewing keys,
+recomputes its note commitment, and answers **MATCH** or **MISMATCH** on recipients, amounts, memos, extra outputs,
+network and the ZIP 317 fee (MCP tool `check_transaction`). Live on testnet a transaction built for another payee was
+refused and never sent; the one built for the request was checked and sent
+([`39e73c6f…9421`](https://testnet.cipherscan.app/tx/39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421)).
+Sapling outputs are not read. How, evidence, limits: [docs/TXCHECK.md](docs/TXCHECK.md).
 Live on testnet: `python tools/mcp_agent.py`, a code agent (deterministic, no model), took 14 payment requests through
 the MCP server and refused 10 (not allowlisted, lookalike, over the limit, hidden second recipient, address in the
 memo, mainnet address, replay, seed phrase, de-shielding, broken link) and paid 4 with real TAZ, each txid confirmed:
@@ -458,10 +465,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1034 tests** and ends with no failures: 1034 passed with every optional part present
+  - `pytest` collects **1076 tests** and ends with no failures: 1076 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1031 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1028 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1073 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1070 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

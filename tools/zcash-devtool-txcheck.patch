@@ -1,0 +1,45 @@
+diff --git a/src/commands/pczt/extract.rs b/src/commands/pczt/extract.rs
+index c4d322c..0064be0 100644
+--- a/src/commands/pczt/extract.rs
++++ b/src/commands/pczt/extract.rs
+@@ -31,6 +31,12 @@ impl Command {
+             .extract(UnwrapErr(SysRng))
+             .map_err(|e| anyhow!("Failed to extract transaction from PCZT: {e:?}"))?;
+         let txid = tx.txid();
++        // Local addition: write the raw transaction (hex) to a file, so it can be checked before broadcast.
++        if let Ok(path) = std::env::var("PCZT_EXTRACT_HEX") {
++            let mut raw = vec![];
++            tx.write(&mut raw)?;
++            std::fs::write(&path, hex::encode(&raw))?;
++        }
+         println!("{txid}");
+         Ok(())
+     }
+diff --git a/src/commands/pczt/sign.rs b/src/commands/pczt/sign.rs
+index 4732011..b49e246 100644
+--- a/src/commands/pczt/sign.rs
++++ b/src/commands/pczt/sign.rs
+@@ -254,6 +254,23 @@ impl Command {
+             }
+         }
+ 
++        // Local addition: Ironwood spends. This devtool version collects Orchard, Sapling and
++        // transparent spends only; try the account-0 Orchard key on every Ironwood action (the
++        // signer refuses a key that does not match the spend, so other actions are left alone).
++        {
++            let usk = UnifiedSpendingKey::from_seed(&params, seed.expose_secret(), zip32::AccountId::ZERO)?;
++            if let Some(sk) = usk.orchard() {
++                let ask = orchard::keys::SpendAuthorizingKey::from(sk);
++                let mut signed = 0usize;
++                for index in 0..256 {
++                    if signer.sign_ironwood(UnwrapErr(SysRng), index, &ask).is_ok() {
++                        signed += 1;
++                    }
++                }
++                eprintln!("ironwood spends signed: {signed}");
++            }
++        }
++
+         // Sign each post-quantum input with each key whose origin names this wallet's seed.
+         // The signer derives each key from the seed and checks it against the PCZT.
+         if !pq_origins.is_empty() {
