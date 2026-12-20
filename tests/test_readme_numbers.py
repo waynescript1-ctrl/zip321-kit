@@ -68,3 +68,13 @@ def test_comparison_states_the_same_count():
     assert m
     comparison = (ROOT / "docs" / "COMPARISON.md").read_text(encoding="utf-8")
     assert f"`python -m pytest -q`: {m.group(1)} tests, all passed" in comparison
+
+
+def test_scan_docs_counts_in_readme():
+    from zip321.scan import scan_paths
+
+    found = scan_paths([str(ROOT / "docs")])
+    secrets = sum(f.severity != "exposure" for f in found)
+    stated = re.search(r"\| last line `(\d+) secret\(s\) or viewing key\(s\), (\d+) exposure\(s\)`", README)
+    assert stated, "README no longer states what scan docs finds"
+    assert (int(stated.group(1)), int(stated.group(2))) == (secrets, len(found) - secrets)

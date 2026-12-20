@@ -195,7 +195,7 @@ From the activated environment (Quickstart). Each line was run on Windows 11, Py
 | `python tools/guard_demo.py` | every step `[ok]`, last line `all verdicts as expected` [0] |
 | `python tools/conformance/tex/run_tex.py` | 35 lines, last `agree 33/33, optional 2 not counted` [0] |
 | `python -m zip321 conformance --vectors tools/conformance/zecdev/zecdev-vectors.json` | `passed 48/51, failed 3, skipped 0` [1]: the three open questions in [CONFORMANCE.md](docs/CONFORMANCE.md#an-outside-corpus-zecdev-zcash-zip321-test-vectors) |
-| `python -m zip321 scan docs` | `VIEWING KEY: Unified full viewing key` in `docs/live/kitrecv.ufvk.txt` (the testnet wallet's key, published on purpose so anyone can check the live payment) and `SECRET: seed phrase in a payment link's memo` in the poisoned demo invoice; neither is printed [1] |
+| `python -m zip321 scan docs` | last line `10 secret(s) or viewing key(s), 107 exposure(s)` [1]; no key or phrase is printed back. The 10: four `VIEWING KEY` findings, the testnet viewing keys in `docs/live/` (`kitrecv`, `refund-customer`, `refund-provider`, `txcheck-payer`), published on purpose so anyone can check the live payments; four `SECRET: seed phrase in a payment link's memo`, the planted attack memo of the guard demo in `docs/guard/poisoned-invoice.json`, `docs/guard/agent-requests.json`, its run log `docs/runs/mcp-agent-x10-2026-12-20.json` and scenario S08 of `docs/SCENARIOS.md` (made-up words, not a valid BIP 39 phrase, no wallet behind them); and two false positives in `docs/runs/zlens-2026-12-20.txt`, where result lines such as PASS amount-valid-50 are runs of BIP 39 words. The 107 exposures are the addresses and readable memos of the examples |
 | `python -m zip321 privacy "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"` | `transparent address: once paid, the address, the amount and the sender's transparent inputs are public on chain` [0] |
 | `python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"` | JSON with `"method": "zcash_transfer"`, `"to"`, `"amount": "0.1"` [0] |
 | `python -m zip321 scenarios` | 15 tricky questions (swapped address, homoglyph, amount twice, negative or huge amount, other network, hidden recipient, seed in the memo, paid twice, transaction not matching the link, unconfirmed, short or misdirected refund), each `PASS`, last line `15/15 PASS` [0] |
@@ -481,10 +481,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1126 tests** and ends with no failures: 1126 passed with every optional part present
+  - `pytest` collects **1127 tests** and ends with no failures: 1127 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1123 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1120 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1124 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1121 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
