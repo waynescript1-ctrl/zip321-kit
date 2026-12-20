@@ -36,15 +36,28 @@ async function scanTab(tabId) {
 }
 
 /** Register or remove the "every page" content script so it follows the permission. */
-async function syncAuto() {
+async function syncAutoOnce() {
   const has = await chrome.permissions.contains(EVERY_PAGE);
   const registered = (await chrome.scripting.getRegisteredContentScripts({ ids: [AUTO_ID] })).length > 0;
-  if (has && !registered) {
-    await chrome.scripting.registerContentScripts([{ id: AUTO_ID, matches: ["<all_urls>"], js: CONTENT_FILES, runAt: "document_idle" }]);
-  } else if (!has && registered) {
-    await chrome.scripting.unregisterContentScripts({ ids: [AUTO_ID] });
+  try {
+    if (has && !registered) {
+      await chrome.scripting.registerContentScripts([{ id: AUTO_ID, matches: ["<all_urls>"], js: CONTENT_FILES, runAt: "document_idle" }]);
+    } else if (!has && registered) {
+      await chrome.scripting.unregisterContentScripts({ ids: [AUTO_ID] });
+    }
+  } catch (e) {
+    // Another caller got there first (install, permission and popup events can arrive together).
+    if (!/Duplicate script ID|Nonexistent script ID/i.test(String(e && e.message))) throw e;
   }
   return has;
+}
+
+// Calls run one after another, so two events in a row cannot both see "not registered" and both register.
+let syncQueue = Promise.resolve();
+function syncAuto() {
+  const run = syncQueue.then(syncAutoOnce, syncAutoOnce);
+  syncQueue = run.catch(() => {});
+  return run;
 }
 
 function findUri(text) {

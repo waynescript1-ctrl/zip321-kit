@@ -23,6 +23,10 @@ def report():
     return run_bench()
 
 
+# The history cases commit a key and then delete it, so they need git; without it the bench skips them.
+needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed: the bench skips its git-history cases")
+
+
 def test_cases_are_deterministic_and_large_enough():
     a, b = build_cases(DEFAULT_SEED), build_cases(DEFAULT_SEED)
     assert [(c.id, c.files) for c in a] == [(c.id, c.files) for c in b]
@@ -72,6 +76,7 @@ def test_mnemonic_generator_matches_bip39_checksum():
     assert not bip39_window(("abandon " * 12).split())
 
 
+@needs_git
 def test_bench_finds_every_leak_and_flags_no_lookalike(report):
     k = report["keyscan"]
     assert report["cases"] >= 200
@@ -89,6 +94,7 @@ def test_bench_report_holds_no_secret(report):
                 assert tok not in blob, c.id
 
 
+@needs_git
 def test_committed_bench_run_matches_a_fresh_run(report):
     stored = json.loads((ROOT / "docs" / "runs" / "keyscan-bench-2026-12-20.json").read_text(encoding="utf-8"))
     for key in ("leaks", "found", "missed", "negatives", "false_positives", "leaks_by_category", "negatives_by_category"):
@@ -99,6 +105,7 @@ def test_committed_bench_run_matches_a_fresh_run(report):
         assert "neither gitleaks nor trufflehog" in txt
 
 
+@needs_git
 def test_readme_states_the_bench_numbers(report):
     k = report["keyscan"]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
