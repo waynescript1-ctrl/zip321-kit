@@ -1,0 +1,12 @@
+[package]
+name = "zip321-oracle"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Reads ZIP 321 URIs (one per line) and prints what the zip321 crate makes of each, as JSON lines"
+
+[dependencies]
+zip321 = "=0.11.0"
+
+[profile.release]
+debug = false

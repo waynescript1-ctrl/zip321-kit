@@ -7,7 +7,9 @@
   "zip321-kit (web/zip321.js)",
   "zcash-zip321 0.1.1 (npm)",
   "@z-labs/zip321 0.1.1 (npm)",
-  "@zcash-app/sdk 0.1.0-alpha.12 (npm)"
+  "@zcash-app/sdk 0.1.0-alpha.12 (npm)",
+  "zip321 crate 0.11.0 (Rust)",
+  "org.zecdev:zip321 1.0.2 (Kotlin)"
  ],
  "classes": {
   "address with trailing slash": 53,
@@ -83,16 +85,27 @@
    "accept": 7483,
    "reject": 0,
    "crash": 0
+  },
+  "zip321 crate 0.11.0 (Rust)": {
+   "accept": 2647,
+   "reject": 4836,
+   "crash": 0
+  },
+  "org.zecdev:zip321 1.0.2 (Kotlin)": {
+   "accept": 2859,
+   "reject": 4624,
+   "crash": 0
   }
  },
- "cases_with_disagreement": 6923,
+ "cases_with_disagreement": 6992,
  "findings_by_impact": {
-  "wrong_amount": 4,
+  "wrong_amount": 6,
   "wrong_recipient": 13,
-  "accepted_invalid": 48,
+  "accepted_invalid": 55,
   "wrong_memo": 4,
-  "rejected_valid": 1,
-  "verdict_split": 7
+  "wrong_text": 1,
+  "rejected_valid": 3,
+  "verdict_split": 8
  },
  "kit_findings": [],
  "findings": [
@@ -153,6 +166,24 @@
        "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
     }
    },
    "id": "F01"
@@ -198,6 +229,14 @@
        "amount_zat": "9999999999999999583119736832"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=99999999999999999999\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "AmountExceededSupply"
     }
    },
    "id": "F02"
@@ -259,6 +298,24 @@
        "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
     }
    },
    "id": "F03"
@@ -303,9 +360,175 @@
        "amount_zat": "100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"%61mount=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
    "id": "F04"
+  },
+  {
+   "impact": "wrong_amount",
+   "class": "case variant of amount",
+   "parser": "org.zecdev:zip321 1.0.2 (Kotlin)",
+   "cases": 206,
+   "kit_at_fault": false,
+   "expect": "not settled by ZIP 321",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?AMOUNT=1",
+   "why": "parsers accept the same link and ask for different amounts: the payer is charged what the parser chose",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    }
+   },
+   "id": "F05"
+  },
+  {
+   "impact": "wrong_amount",
+   "class": "case variant of amount",
+   "parser": "zip321 crate 0.11.0 (Rust)",
+   "cases": 206,
+   "kit_at_fault": false,
+   "expect": "not settled by ZIP 321",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?AMOUNT=1",
+   "why": "parsers accept the same link and ask for different amounts: the payer is charged what the parser chose",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
+      }
+     ]
+    }
+   },
+   "id": "F06"
   },
   {
    "impact": "wrong_recipient",
@@ -352,9 +575,17 @@
        "amount_zat": "22415000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "RecipientMissing(2)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "RecipientMissing"
     }
    },
-   "id": "F05"
+   "id": "F07"
   },
   {
    "impact": "wrong_recipient",
@@ -397,9 +628,17 @@
        "amount_zat": "46027510"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash://t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.4602751\\\", code: MapOpt }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F06"
+   "id": "F08"
   },
   {
    "impact": "wrong_recipient",
@@ -435,9 +674,17 @@
        "address": ""
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": []
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidURI"
     }
    },
-   "id": "F07"
+   "id": "F09"
   },
   {
    "impact": "wrong_recipient",
@@ -518,9 +765,39 @@
        "amount_zat": "34896310"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "34896310"
+      },
+      {
+       "index": 7,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "34896310"
+      },
+      {
+       "index": 1,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
     }
    },
-   "id": "F08"
+   "id": "F10"
   },
   {
    "impact": "wrong_recipient",
@@ -568,9 +845,28 @@
        "amount_zat": "1998332"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "1998332"
+      },
+      {
+       "index": 1,
+       "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
     }
    },
-   "id": "F09"
+   "id": "F11"
   },
   {
    "impact": "wrong_recipient",
@@ -612,9 +908,17 @@
        "address": ""
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.0=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F10"
+   "id": "F12"
   },
   {
    "impact": "wrong_recipient",
@@ -695,9 +999,28 @@
        "amount_zat": "5785190"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "5785190"
+      },
+      {
+       "index": 9999,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TooManyPayments"
     }
    },
-   "id": "F11"
+   "id": "F13"
   },
   {
    "impact": "wrong_recipient",
@@ -745,9 +1068,17 @@
        "amount_zat": "36147040"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&address.01=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.01=2\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F12"
+   "id": "F14"
   },
   {
    "impact": "wrong_recipient",
@@ -828,9 +1159,39 @@
        "amount_zat": "89114000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "89114000"
+      },
+      {
+       "index": 1,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "89114000"
+      },
+      {
+       "index": 1,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
     }
    },
-   "id": "F13"
+   "id": "F15"
   },
   {
    "impact": "wrong_recipient",
@@ -873,9 +1234,17 @@
        "amount_zat": "7198920"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
     }
    },
-   "id": "F14"
+   "id": "F16"
   },
   {
    "impact": "wrong_recipient",
@@ -923,9 +1292,17 @@
        "amount_zat": "13602710"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-foo.1=x\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "UnknownRequiredParameter"
     }
    },
-   "id": "F15"
+   "id": "F17"
   },
   {
    "impact": "wrong_recipient",
@@ -1006,9 +1383,39 @@
        "amount_zat": "100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+       "amount_zat": "100000000"
+      },
+      {
+       "index": 1,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+       "amount_zat": "100000000"
+      },
+      {
+       "index": 1,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
     }
    },
-   "id": "F16"
+   "id": "F18"
   },
   {
    "impact": "wrong_recipient",
@@ -1069,9 +1476,29 @@
        "amount_zat": "100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
     }
    },
-   "id": "F17"
+   "id": "F19"
   },
   {
    "impact": "accepted_invalid",
@@ -1114,9 +1541,17 @@
        "amount_zat": "2100000100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=21000001\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "AmountExceededSupply"
     }
    },
-   "id": "F18"
+   "id": "F20"
   },
   {
    "impact": "accepted_invalid",
@@ -1163,9 +1598,17 @@
        "amount_zat": "22415000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "RecipientMissing(2)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "RecipientMissing"
     }
    },
-   "id": "F19"
+   "id": "F21"
   },
   {
    "impact": "accepted_invalid",
@@ -1201,9 +1644,17 @@
        "address": ""
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": []
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidURI"
     }
    },
-   "id": "F20"
+   "id": "F22"
   },
   {
    "impact": "accepted_invalid",
@@ -1246,9 +1697,17 @@
        "amount_zat": "17273960"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&_x=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F21"
+   "id": "F23"
   },
   {
    "impact": "accepted_invalid",
@@ -1293,9 +1752,17 @@
        "memo_hex": "6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&memo=bW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "MemoBytesError"
     }
    },
-   "id": "F22"
+   "id": "F24"
   },
   {
    "impact": "accepted_invalid",
@@ -1340,9 +1807,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F23"
+   "id": "F25"
   },
   {
    "impact": "accepted_invalid",
@@ -1387,9 +1862,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F24"
+   "id": "F26"
   },
   {
    "impact": "accepted_invalid",
@@ -1434,9 +1917,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F25"
+   "id": "F27"
   },
   {
    "impact": "accepted_invalid",
@@ -1484,9 +1975,28 @@
        "amount_zat": "1998332"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "1998332"
+      },
+      {
+       "index": 1,
+       "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
     }
    },
-   "id": "F26"
+   "id": "F28"
   },
   {
    "impact": "accepted_invalid",
@@ -1529,9 +2039,23 @@
        "amount_zat": "20004380"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amount=0.2000438\\\", code: MapOpt }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "20004380"
+      }
+     ]
     }
    },
-   "id": "F27"
+   "id": "F29"
   },
   {
    "impact": "accepted_invalid",
@@ -1573,9 +2097,17 @@
        "address": ""
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.0=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F28"
+   "id": "F30"
   },
   {
    "impact": "accepted_invalid",
@@ -1623,9 +2155,17 @@
        "amount_zat": "36147040"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&address.01=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.01=2\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F29"
+   "id": "F31"
   },
   {
    "impact": "accepted_invalid",
@@ -1668,9 +2208,17 @@
        "amount_zat": "7198920"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
     }
    },
-   "id": "F30"
+   "id": "F32"
   },
   {
    "impact": "accepted_invalid",
@@ -1713,9 +2261,17 @@
        "amount_zat": "1000000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=1%30\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F31"
+   "id": "F33"
   },
   {
    "impact": "accepted_invalid",
@@ -1757,9 +2313,17 @@
        "amount_zat": "100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"%61mount=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F32"
+   "id": "F34"
   },
   {
    "impact": "accepted_invalid",
@@ -1804,9 +2368,24 @@
        "label": "Coffee shop"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\" shop\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee"
+      }
+     ]
     }
    },
-   "id": "F33"
+   "id": "F35"
   },
   {
    "impact": "accepted_invalid",
@@ -1849,9 +2428,17 @@
        "amount_zat": "59716120"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-expiry=1700000000\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "UnknownRequiredParameter"
     }
    },
-   "id": "F34"
+   "id": "F36"
   },
   {
    "impact": "accepted_invalid",
@@ -1899,9 +2486,17 @@
        "amount_zat": "13602710"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-foo.1=x\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "UnknownRequiredParameter"
     }
    },
-   "id": "F35"
+   "id": "F37"
   },
   {
    "impact": "accepted_invalid",
@@ -1937,9 +2532,17 @@
        "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F36"
+   "id": "F38"
   },
   {
    "impact": "accepted_invalid",
@@ -1986,9 +2589,17 @@
        "amount_zat": "22415000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "RecipientMissing(2)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "RecipientMissing"
     }
    },
-   "id": "F37"
+   "id": "F39"
   },
   {
    "impact": "accepted_invalid",
@@ -2025,9 +2636,17 @@
        "amount_zat": "84626570"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter(Addr(ZcashAddress { net: Main, kind: P2pkh([130, 134, 191, 121, 8, 102, 128, 83, 151, 227, 169, 71, 100, 11, 119, 164, 63, 11, 67, 165]) }), 0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter"
     }
    },
-   "id": "F38"
+   "id": "F40"
   },
   {
    "impact": "accepted_invalid",
@@ -2064,9 +2683,17 @@
        "amount_zat": "100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter(Amount(Zatoshis(9900000000)), 0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter"
     }
    },
-   "id": "F39"
+   "id": "F41"
   },
   {
    "impact": "accepted_invalid",
@@ -2104,9 +2731,17 @@
        "label": "Shop"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter(Label(\"Other\"), 0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter"
     }
    },
-   "id": "F40"
+   "id": "F42"
   },
   {
    "impact": "accepted_invalid",
@@ -2144,9 +2779,17 @@
        "memo_hex": "4f726465722031"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter(Memo(MemoBytes(4f:72:64:65:72:20:32:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:0"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter"
     }
    },
-   "id": "F41"
+   "id": "F43"
   },
   {
    "impact": "accepted_invalid",
@@ -2183,9 +2826,17 @@
        "amount_zat": "51850320"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter(Other(\"foo\", \"2\"), 0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "DuplicateParameter"
     }
    },
-   "id": "F42"
+   "id": "F44"
   },
   {
    "impact": "accepted_invalid",
@@ -2221,9 +2872,17 @@
        "address": ""
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": []
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidURI"
     }
    },
-   "id": "F43"
+   "id": "F45"
   },
   {
    "impact": "accepted_invalid",
@@ -2266,9 +2925,17 @@
        "amount_zat": "17273960"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&_x=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F44"
+   "id": "F46"
   },
   {
    "impact": "accepted_invalid",
@@ -2313,9 +2980,17 @@
        "memo_hex": "6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&memo=bW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "MemoBytesError"
     }
    },
-   "id": "F45"
+   "id": "F47"
   },
   {
    "impact": "accepted_invalid",
@@ -2360,9 +3035,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F46"
+   "id": "F48"
   },
   {
    "impact": "accepted_invalid",
@@ -2407,9 +3090,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F47"
+   "id": "F49"
   },
   {
    "impact": "accepted_invalid",
@@ -2454,9 +3145,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F48"
+   "id": "F50"
   },
   {
    "impact": "accepted_invalid",
@@ -2494,9 +3193,17 @@
        "memo_hex": "efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&memo=+//+\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "MemoBytesError"
     }
    },
-   "id": "F49"
+   "id": "F51"
   },
   {
    "impact": "accepted_invalid",
@@ -2534,9 +3241,24 @@
        "memo_hex": "4f72646572"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"=\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "52729600",
+       "memo_hex": "4f72646572"
+      }
+     ]
     }
    },
-   "id": "F50"
+   "id": "F52"
   },
   {
    "impact": "accepted_invalid",
@@ -2584,9 +3306,28 @@
        "amount_zat": "1998332"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "1998332"
+      },
+      {
+       "index": 1,
+       "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
     }
    },
-   "id": "F51"
+   "id": "F53"
   },
   {
    "impact": "accepted_invalid",
@@ -2629,9 +3370,23 @@
        "amount_zat": "20004380"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amount=0.2000438\\\", code: MapOpt }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "20004380"
+      }
+     ]
     }
    },
-   "id": "F52"
+   "id": "F54"
   },
   {
    "impact": "accepted_invalid",
@@ -2668,9 +3423,17 @@
        "amount_zat": "97853570"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&address.a=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.a=2\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F53"
+   "id": "F55"
   },
   {
    "impact": "accepted_invalid",
@@ -2707,9 +3470,17 @@
        "amount_zat": "7339749"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"bitcoin:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07339749\\\", code: Tag }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidURI"
     }
    },
-   "id": "F54"
+   "id": "F56"
   },
   {
    "impact": "accepted_invalid",
@@ -2751,9 +3522,17 @@
        "address": ""
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.0=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F55"
+   "id": "F57"
   },
   {
    "impact": "accepted_invalid",
@@ -2790,9 +3569,17 @@
        "amount_zat": "30393000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&address.10000=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.10000=2\\\", code: Eof }\""
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidParamIndex"
     }
    },
-   "id": "F56"
+   "id": "F58"
   },
   {
    "impact": "accepted_invalid",
@@ -2840,9 +3627,17 @@
        "amount_zat": "36147040"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&address.01=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.01=2\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F57"
+   "id": "F59"
   },
   {
    "impact": "accepted_invalid",
@@ -2885,9 +3680,17 @@
        "amount_zat": "7198920"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
     }
    },
-   "id": "F58"
+   "id": "F60"
   },
   {
    "impact": "accepted_invalid",
@@ -2930,9 +3733,17 @@
        "amount_zat": "1000000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=1%30\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F59"
+   "id": "F61"
   },
   {
    "impact": "accepted_invalid",
@@ -2970,9 +3781,17 @@
        "memo_hex": "4f72646572"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&memo=T3JkZXI%3D\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "MemoBytesError"
     }
    },
-   "id": "F60"
+   "id": "F62"
   },
   {
    "impact": "accepted_invalid",
@@ -3014,9 +3833,17 @@
        "amount_zat": "100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"%61mount=1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F61"
+   "id": "F63"
   },
   {
    "impact": "accepted_invalid",
@@ -3061,9 +3888,24 @@
        "label": "Coffee shop"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\" shop\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee"
+      }
+     ]
     }
    },
-   "id": "F62"
+   "id": "F64"
   },
   {
    "impact": "accepted_invalid",
@@ -3101,9 +3943,24 @@
        "label": "Shop%2"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "53002910",
+       "label": "Shop%2"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F63"
+   "id": "F65"
   },
   {
    "impact": "accepted_invalid",
@@ -3146,9 +4003,17 @@
        "amount_zat": "59716120"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-expiry=1700000000\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "UnknownRequiredParameter"
     }
    },
-   "id": "F64"
+   "id": "F66"
   },
   {
    "impact": "accepted_invalid",
@@ -3196,9 +4061,416 @@
        "amount_zat": "13602710"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&req-foo.1=x\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "UnknownRequiredParameter"
     }
    },
-   "id": "F65"
+   "id": "F67"
+  },
+  {
+   "impact": "accepted_invalid",
+   "class": "amount boundary",
+   "parser": "org.zecdev:zip321 1.0.2 (Kotlin)",
+   "cases": 25,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=+1",
+   "why": "ZIP 321 requires this link to be rejected; a parser that accepts it lets a malformed or forged request reach the send screen",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "INVALID_AMOUNT"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "INVALID_AMOUNT"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "INVALID_AMOUNT"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "Error"
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"amount=+1\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    }
+   },
+   "id": "F68"
+  },
+  {
+   "impact": "accepted_invalid",
+   "class": "memo with padding",
+   "parser": "org.zecdev:zip321 1.0.2 (Kotlin)",
+   "cases": 140,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.527296&memo=T3JkZXI=",
+   "why": "ZIP 321 requires this link to be rejected; a parser that accepts it lets a malformed or forged request reach the send screen",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "INVALID_MEMO"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "INVALID_MEMO"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "INVALID_MEMO"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "Error"
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "52729600",
+       "memo_hex": "4f72646572"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"=\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "52729600",
+       "memo_hex": "4f72646572"
+      }
+     ]
+    }
+   },
+   "id": "F69"
+  },
+  {
+   "impact": "accepted_invalid",
+   "class": "mixed-case shielded address",
+   "parser": "org.zecdev:zip321 1.0.2 (Kotlin)",
+   "cases": 58,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amount=0.2000438",
+   "why": "ZIP 321 requires this link to be rejected; a parser that accepts it lets a malformed or forged request reach the send screen",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "INVALID_ADDRESS"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "INVALID_ADDRESS"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "INVALID_ADDRESS"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "20004380"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "20004380"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amount=0.2000438\\\", code: MapOpt }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "20004380"
+      }
+     ]
+    }
+   },
+   "id": "F70"
+  },
+  {
+   "impact": "accepted_invalid",
+   "class": "raw space in label",
+   "parser": "org.zecdev:zip321 1.0.2 (Kotlin)",
+   "cases": 120,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop",
+   "why": "ZIP 321 requires this link to be rejected; a parser that accepts it lets a malformed or forged request reach the send screen",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "INVALID_CHARACTER"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "INVALID_CHARACTER"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "INVALID_PARAM"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee shop"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee shop"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\" shop\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee"
+      }
+     ]
+    }
+   },
+   "id": "F71"
+  },
+  {
+   "impact": "accepted_invalid",
+   "class": "empty request",
+   "parser": "zip321 crate 0.11.0 (Rust)",
+   "cases": 2,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:",
+   "why": "ZIP 321 requires this link to be rejected; a parser that accepts it lets a malformed or forged request reach the send screen",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "EMPTY_REQUEST"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "EMPTY_REQUEST"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "INVALID_URI"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": []
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": ""
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": []
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidURI"
+    }
+   },
+   "id": "F72"
+  },
+  {
+   "impact": "accepted_invalid",
+   "class": "mixed networks",
+   "parser": "zip321 crate 0.11.0 (Rust)",
+   "cases": 60,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=1",
+   "why": "ZIP 321 requires this link to be rejected; a parser that accepts it lets a malformed or forged request reach the send screen",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "MIXED_NETWORKS"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "MIXED_NETWORKS"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "WRONG_NETWORK"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "1998332"
+      },
+      {
+       "index": 1,
+       "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "",
+       "amount_zat": "1998332"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "1998332"
+      },
+      {
+       "index": 1,
+       "address": "ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
+    }
+   },
+   "id": "F73"
+  },
+  {
+   "impact": "accepted_invalid",
+   "class": "truncated percent escape",
+   "parser": "zip321 crate 0.11.0 (Rust)",
+   "cases": 126,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5300291&label=Shop%2",
+   "why": "ZIP 321 requires this link to be rejected; a parser that accepts it lets a malformed or forged request reach the send screen",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "INVALID_PERCENT_ENCODING"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "INVALID_PERCENT_ENCODING"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "INVALID_PARAM"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "URIError"
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "53002910",
+       "label": "Shop%2"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "53002910",
+       "label": "Shop%2"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
+    }
+   },
+   "id": "F74"
   },
   {
    "impact": "wrong_memo",
@@ -3264,9 +4536,31 @@
        "memo_hex": "efbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbdefbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "15292575",
+       "memo_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "15292575",
+       "memo_hex": "9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f"
+      }
+     ]
     }
    },
-   "id": "F66"
+   "id": "F75"
   },
   {
    "impact": "wrong_memo",
@@ -3311,9 +4605,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F67"
+   "id": "F76"
   },
   {
    "impact": "wrong_memo",
@@ -3358,9 +4660,17 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F68"
+   "id": "F77"
   },
   {
    "impact": "wrong_memo",
@@ -3405,9 +4715,79 @@
        "memo_hex": "0001efbfbd"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "TransparentMemo(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TransparentMemoNotAllowed"
     }
    },
-   "id": "F69"
+   "id": "F78"
+  },
+  {
+   "impact": "wrong_text",
+   "class": "raw space in label",
+   "parser": "org.zecdev:zip321 1.0.2 (Kotlin)",
+   "cases": 120,
+   "kit_at_fault": false,
+   "expect": "reject",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop",
+   "why": "label or message differs: the payer sees a different description than another wallet shows",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "INVALID_CHARACTER"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "INVALID_CHARACTER"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "INVALID_PARAM"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee shop"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee shop"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\" shop\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "4464889",
+       "label": "Coffee"
+      }
+     ]
+    }
+   },
+   "id": "F79"
   },
   {
    "impact": "rejected_valid",
@@ -3462,9 +4842,196 @@
        "amount_zat": "80035240"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&flag\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "80035240"
+      }
+     ]
     }
    },
-   "id": "F70"
+   "id": "F80"
+  },
+  {
+   "impact": "rejected_valid",
+   "class": "param index 9999",
+   "parser": "org.zecdev:zip321 1.0.2 (Kotlin)",
+   "cases": 157,
+   "kit_at_fault": false,
+   "expect": "accept",
+   "minimal": "zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.0578519&address.9999=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn&amount.9999=2",
+   "why": "ZIP 321 allows this link; a parser that rejects it fails a payment a merchant asked for",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "5785190"
+      },
+      {
+       "index": 9999,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "5785190"
+      },
+      {
+       "index": 9999,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "5785190"
+      },
+      {
+       "index": 9999,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "5785190"
+      },
+      {
+       "index": 9999,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "",
+       "amount_zat": "5785190"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "5785190"
+      },
+      {
+       "index": 9999,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "200000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "TooManyPayments"
+    }
+   },
+   "id": "F81"
+  },
+  {
+   "impact": "rejected_valid",
+   "class": "valueless unknown param",
+   "parser": "zip321 crate 0.11.0 (Rust)",
+   "cases": 129,
+   "kit_at_fault": false,
+   "expect": "accept",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.8003524&flag",
+   "why": "ZIP 321 allows this link; a parser that rejects it fails a payment a merchant asked for",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "80035240"
+      }
+     ]
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "80035240"
+      }
+     ]
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "80035240"
+      }
+     ]
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "Error"
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "80035240"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&flag\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "80035240"
+      }
+     ]
+    }
+   },
+   "id": "F82"
   },
   {
    "impact": "verdict_split",
@@ -3507,54 +5074,17 @@
        "amount_zat": "76462790"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC/?amount=0.7646279\\\", code: MapOpt }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F71"
-  },
-  {
-   "impact": "verdict_split",
-   "class": "case variant of amount",
-   "parser": "accept: @z-labs/zip321 0.1.1 (npm), @zcash-app/sdk 0.1.0-alpha.12 (npm)",
-   "cases": 197,
-   "kit_at_fault": false,
-   "expect": "not settled by ZIP 321",
-   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&amounT=99",
-   "why": "ZIP 321 does not settle this case, and the parsers disagree on whether to accept it",
-   "results": {
-    "zip321-kit (Python)": {
-     "verdict": "reject",
-     "error": "DUPLICATE_PARAM"
-    },
-    "zip321-kit (web/zip321.js)": {
-     "verdict": "reject",
-     "error": "DUPLICATE_PARAM"
-    },
-    "zcash-zip321 0.1.1 (npm)": {
-     "verdict": "reject",
-     "error": "DUPLICATE_PARAM"
-    },
-    "@z-labs/zip321 0.1.1 (npm)": {
-     "verdict": "accept",
-     "payments": [
-      {
-       "index": 0,
-       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
-       "amount_zat": "100000000"
-      }
-     ]
-    },
-    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
-     "verdict": "accept",
-     "payments": [
-      {
-       "index": 0,
-       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
-       "amount_zat": "100000000"
-      }
-     ]
-    }
-   },
-   "id": "F72"
+   "id": "F83"
   },
   {
    "impact": "verdict_split",
@@ -3597,14 +5127,87 @@
        "amount_zat": "46027510"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"zcash://t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.4602751\\\", code: MapOpt }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "ParseError"
     }
    },
-   "id": "F73"
+   "id": "F84"
+  },
+  {
+   "impact": "verdict_split",
+   "class": "case variant of amount",
+   "parser": "accept: @z-labs/zip321 0.1.1 (npm), @zcash-app/sdk 0.1.0-alpha.12 (npm), org.zecdev:zip321 1.0.2 (Kotlin), zip321 crate 0.11.0 (Rust)",
+   "cases": 197,
+   "kit_at_fault": false,
+   "expect": "not settled by ZIP 321",
+   "minimal": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&amounT=99",
+   "why": "ZIP 321 does not settle this case, and the parsers disagree on whether to accept it",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "reject",
+     "error": "DUPLICATE_PARAM"
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "reject",
+     "error": "DUPLICATE_PARAM"
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "reject",
+     "error": "DUPLICATE_PARAM"
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
+    }
+   },
+   "id": "F85"
   },
   {
    "impact": "verdict_split",
    "class": "amount boundary",
-   "parser": "accept: @z-labs/zip321 0.1.1 (npm), @zcash-app/sdk 0.1.0-alpha.12 (npm), zip321-kit (Python), zip321-kit (web/zip321.js)",
+   "parser": "accept: @z-labs/zip321 0.1.1 (npm), @zcash-app/sdk 0.1.0-alpha.12 (npm), org.zecdev:zip321 1.0.2 (Kotlin), zip321-kit (Python), zip321-kit (web/zip321.js)",
    "cases": 3,
    "kit_at_fault": false,
    "expect": "not settled by ZIP 321",
@@ -3654,14 +5257,105 @@
        "amount_zat": "0"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ZeroValuedTransparentOutput(0)"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "0"
+      }
+     ]
     }
    },
-   "id": "F74"
+   "id": "F86"
+  },
+  {
+   "impact": "verdict_split",
+   "class": "upper-case shielded address",
+   "parser": "accept: @z-labs/zip321 0.1.1 (npm), @zcash-app/sdk 0.1.0-alpha.12 (npm), zcash-zip321 0.1.1 (npm), zip321 crate 0.11.0 (Rust), zip321-kit (Python), zip321-kit (web/zip321.js)",
+   "cases": 69,
+   "kit_at_fault": false,
+   "expect": "not settled by ZIP 321",
+   "minimal": "zcash:ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amount=0.1602133",
+   "why": "ZIP 321 does not settle this case, and the parsers disagree on whether to accept it",
+   "results": {
+    "zip321-kit (Python)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "16021330"
+      }
+     ]
+    },
+    "zip321-kit (web/zip321.js)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "16021330"
+      }
+     ]
+    },
+    "zcash-zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "16021330"
+      }
+     ]
+    },
+    "@z-labs/zip321 0.1.1 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "16021330"
+      }
+     ]
+    },
+    "@zcash-app/sdk 0.1.0-alpha.12 (npm)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "ZS1MRHC9Y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN",
+       "amount_zat": "16021330"
+      }
+     ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn",
+       "amount_zat": "16021330"
+      }
+     ]
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidAddress"
+    }
+   },
+   "id": "F87"
   },
   {
    "impact": "verdict_split",
    "class": "fragment",
-   "parser": "accept: @zcash-app/sdk 0.1.0-alpha.12 (npm)",
+   "parser": "accept: @zcash-app/sdk 0.1.0-alpha.12 (npm), org.zecdev:zip321 1.0.2 (Kotlin)",
    "cases": 5,
    "kit_at_fault": false,
    "expect": "not settled by ZIP 321",
@@ -3693,14 +5387,28 @@
        "amount_zat": "100000000"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"#amount=99\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+       "amount_zat": "100000000"
+      }
+     ]
     }
    },
-   "id": "F75"
+   "id": "F88"
   },
   {
    "impact": "verdict_split",
    "class": "invalid UTF-8 label",
-   "parser": "accept: @zcash-app/sdk 0.1.0-alpha.12 (npm)",
+   "parser": "accept: @zcash-app/sdk 0.1.0-alpha.12 (npm), org.zecdev:zip321 1.0.2 (Kotlin)",
    "cases": 146,
    "kit_at_fault": false,
    "expect": "not settled by ZIP 321",
@@ -3733,9 +5441,24 @@
        "label": "�"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing query parameters: Parsing Error: Error { input: \\\"&label=%FF\\\", code: Eof }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "accept",
+     "payments": [
+      {
+       "index": 0,
+       "address": "t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1",
+       "amount_zat": "34882000",
+       "label": "�"
+      }
+     ]
     }
    },
-   "id": "F76"
+   "id": "F89"
   },
   {
    "impact": "verdict_split",
@@ -3790,12 +5513,20 @@
        "amount_zat": "7841917"
       }
      ]
+    },
+    "zip321 crate 0.11.0 (Rust)": {
+     "verdict": "reject",
+     "error": "ParseError(\"Error parsing lead address: Parsing Error: Error { input: \\\"ZCASH:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07841917\\\", code: Tag }\")"
+    },
+    "org.zecdev:zip321 1.0.2 (Kotlin)": {
+     "verdict": "reject",
+     "error": "InvalidURI"
     }
    },
-   "id": "F77"
+   "id": "F90"
   }
  ],
  "not_run": [
-  "zip321 crate (Rust), org.zecdev:zip321 (Kotlin), Unstoppable AddressUriParser: need a local build (docs/CONFORMANCE.md); their vector results are in tools/conformance/results"
+  "Unstoppable Wallet AddressUriParser: one URI per JVM start only; its vector results are in tools/conformance/results"
  ]
 }

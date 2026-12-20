@@ -13,7 +13,13 @@ Parsers, all local and offline:
 * ``zip321-kit (Python)`` - this package, always;
 * ``zip321-kit (web/zip321.js)`` - the page's parser, if ``node`` and ``web/`` are present;
 * ``zcash-zip321``, ``@z-labs/zip321``, ``@zcash-app/sdk`` - if installed under
-  ``tools/conformance/js/node_modules`` (see docs/CONFORMANCE.md); nothing is downloaded.
+  ``tools/conformance/js/node_modules`` (see docs/CONFORMANCE.md); nothing is downloaded;
+* ``zip321 crate 0.11.0 (Rust)`` - the librustzcash reference parser, if
+  ``tools/oracles/rust-zip321`` is built (``cargo build --release``);
+* ``org.zecdev:zip321 1.0.2 (Kotlin)`` - Zodl Android's parser, if
+  ``tools/oracles/kotlin-zip321/build.py`` has been run and ``java`` is on PATH.
+
+A parser that is not built is skipped and named under ``not_run``.
 
 Every disagreement becomes a finding, grouped by generator class and outcome, with the
 shortest link of the group, what each parser returned for it, and why it matters for a
@@ -37,6 +43,9 @@ from .cli import adapter_output
 ROOT = Path(__file__).resolve().parents[1]
 JS_DIR = ROOT / "tools" / "conformance" / "js"
 WEB_JS = ROOT / "web" / "zip321.js"
+ORACLES = ROOT / "tools" / "oracles"
+RUST = "zip321 crate 0.11.0 (Rust)"
+KOTLIN = "org.zecdev:zip321 1.0.2 (Kotlin)"
 
 PYTHON = "zip321-kit (Python)"
 FIELDS = ("address", "amount_zat", "memo_hex", "label", "message")
@@ -344,6 +353,9 @@ async function load(req, jsDir, name, sub) {
 
 # Fields a parser does not report are not compared.
 NOT_REPORTED = {"@zcash-app/sdk 0.1.0-alpha.12 (npm)": {"message"}}
+# Parsers that return a list without the payment indexes of the link: their payments are
+# compared with the reference's as a set (by address, amount, memo, label, message).
+UNINDEXED = {KOTLIN}
 
 
 def run_python(uris: list[str]) -> list[dict]:
@@ -374,6 +386,47 @@ def run_node(uris: list[str], node: str | None = None, js_dir: str | None = None
     return json.loads(r.stdout)
 
 
+def _rust_cmd() -> list[str] | None:
+    if os.environ.get("ZIP321_RUST_ORACLE"):
+        return [os.environ["ZIP321_RUST_ORACLE"]]
+    rel = ORACLES / "rust-zip321" / "target" / "release"
+    for exe in (rel / "zip321-oracle.exe", rel / "zip321-oracle"):
+        if exe.is_file() and (os.name != "nt" or exe.suffix == ".exe"):
+            return [str(exe)]
+    return None
+
+
+def _kotlin_cmd() -> list[str] | None:
+    build = ORACLES / "kotlin-zip321" / "build"
+    java = shutil.which(os.environ.get("JAVA", "java"))
+    if not java or not (build / "zecdev-oracle.jar").is_file():
+        return None
+    cp = os.pathsep.join([str(build / "zecdev-oracle.jar"), str(build / "libs" / "*")])
+    return [java, "-cp", cp, "zip321kit.zecdevoracle.BatchKt"]
+
+
+def _run_lines(cmd: list[str], uris: list[str]) -> list[dict]:
+    """One URI per line in, one JSON line per URI out."""
+    r = subprocess.run(cmd, input=("\n".join(uris) + "\n").encode("utf-8"), capture_output=True, timeout=900)
+    rows = [json.loads(x) for x in r.stdout.decode("utf-8").splitlines() if x.strip()]
+    if r.returncode != 0 or len(rows) != len(uris):
+        raise RuntimeError(f"{cmd[0]}: exit {r.returncode}, {len(rows)} of {len(uris)} answers: "
+                           + r.stderr.decode(errors="replace")[-400:])
+    return rows
+
+
+def run_oracles(uris: list[str]) -> tuple[dict[str, list[dict]], list[str]]:
+    """The reference parsers that are built: ({name: rows}, [what was skipped and why])."""
+    out, skipped = {}, []
+    for name, cmd, how in ((RUST, _rust_cmd(), "cargo build --release in tools/oracles/rust-zip321"),
+                           (KOTLIN, _kotlin_cmd(), "python tools/oracles/kotlin-zip321/build.py, and java on PATH")):
+        if cmd is None:
+            skipped.append(f"{name}: not built ({how})")
+            continue
+        out[name] = _run_lines(cmd, uris)
+    return out, skipped
+
+
 # --------------------------------------------------------------------------- comparison
 IMPACT_ORDER = ("wrong_amount", "wrong_recipient", "accepted_invalid", "wrong_memo", "wrong_text",
                 "crash", "rejected_valid", "verdict_split")
@@ -393,6 +446,14 @@ def _norm_addr(a):
     if a is None:
         return None
     return a if a[:2] in ("t1", "t3", "tm", "t2") else a.lower()
+
+
+def _same_memo(ra: dict, a: dict, rb: dict, b: dict) -> bool:
+    x, y = a.get("memo_hex"), b.get("memo_hex")
+    if (ra.get("memo_padded") or rb.get("memo_padded")) and x is not None and y is not None:
+        strip = lambda h: bytes.fromhex(h).rstrip(b"\0")  # noqa: E731
+        return strip(x) == strip(y)
+    return x == y
 
 
 def _payments(res: dict) -> list[dict]:
@@ -416,12 +477,16 @@ def _impacts(case: dict, results: dict[str, dict]) -> list[tuple[str, str]]:
         found.append(("verdict_split", "accept: " + ", ".join(sorted(accepting))))
     if len(accepting) > 1:
         ref_name = PYTHON if PYTHON in accepting else sorted(accepting)[0]
-        ref = _payments(accepting[ref_name])
+        ref_sorted = _payments(accepting[ref_name])
         for name, res in accepting.items():
             if name == ref_name:
                 continue
+            ref = ref_sorted
             mine = _payments(res)
             skip = NOT_REPORTED.get(name, set())
+            if name in UNINDEXED:
+                key = lambda p: tuple(str(p.get(f)) for f in FIELDS)  # noqa: E731
+                ref, mine = sorted(ref, key=key), sorted(mine, key=key)
             if len(mine) != len(ref):
                 found.append(("wrong_recipient", name))
                 continue
@@ -430,7 +495,7 @@ def _impacts(case: dict, results: dict[str, dict]) -> list[tuple[str, str]]:
                     found.append(("wrong_recipient", name))
                 elif (a.get("amount_zat") or None) != (b.get("amount_zat") or None):
                     found.append(("wrong_amount", name))
-                elif a.get("memo_hex") != b.get("memo_hex"):
+                elif not _same_memo(accepting[ref_name], a, res, b):
                     found.append(("wrong_memo", name))
                 elif any(a.get(f) != b.get(f) for f in ("label", "message") if f not in skip):
                     found.append(("wrong_text", name))
@@ -449,13 +514,21 @@ def _brief(res: dict) -> dict:
         {k: p.get(k) for k in ("index",) + FIELDS if p.get(k) is not None} for p in _payments(res)]}
 
 
-def run(n: int = 10_000, seed: int = 321, node: str | None = None, js_dir: str | None = None) -> dict:
+def run(n: int = 10_000, seed: int = 321, node: str | None = None, js_dir: str | None = None,
+        oracles: bool = True) -> dict:
     cases = generate(n, seed)
     uris = [c["uri"] for c in cases]
     distinct = list(dict.fromkeys(uris))
     per = {PYTHON: dict(zip(distinct, run_python(distinct)))}
     for name, rows in run_node(distinct, node, js_dir).items():
         per[name] = dict(zip(distinct, rows))
+    skipped = []
+    if oracles:
+        rows_by, skipped = run_oracles(distinct)
+        for name, rows in rows_by.items():
+            per[name] = dict(zip(distinct, rows))
+    else:
+        skipped = [f"{RUST}, {KOTLIN}: oracles switched off"]
     parsers = list(per)
 
     groups: dict[tuple, list] = collections.defaultdict(list)
@@ -500,14 +573,17 @@ def run(n: int = 10_000, seed: int = 321, node: str | None = None, js_dir: str |
         "findings_by_impact": dict(collections.Counter(f["impact"] for f in findings)),
         "kit_findings": sorted(ours),
         "findings": findings,
-        "not_run": ([] if len(parsers) > 1 else ["JavaScript parsers (node or tools/conformance/js/node_modules not found)"])
-        + ["zip321 crate (Rust), org.zecdev:zip321 (Kotlin), Unstoppable AddressUriParser: need a local build "
-           "(docs/CONFORMANCE.md); their vector results are in tools/conformance/results"],
+        "not_run": ([] if any(".js" in p or "(npm)" in p for p in parsers)
+                    else ["JavaScript parsers (node or tools/conformance/js/node_modules not found)"])
+        + skipped
+        + ["Unstoppable Wallet AddressUriParser: one URI per JVM start only; its vector results are in "
+           "tools/conformance/results"],
     }
 
 
 def summary(rep: dict) -> str:
     lines = [f"fuzz: {rep['n']} cases ({rep['distinct']} distinct), seed {rep['seed']}, {len(rep['parsers'])} parsers"]
+    lines.append("ran: " + "; ".join(rep["parsers"]))
     for p, s in rep["per_parser"].items():
         lines.append(f"  {p:38} accept {s['accept']:5}  reject {s['reject']:5}  crash {s['crash']}")
     lines.append(f"cases where parsers disagree: {rep['cases_with_disagreement']}")
@@ -515,7 +591,8 @@ def summary(rep: dict) -> str:
                  + ", ".join(f"{k} {v}" for k, v in rep["findings_by_impact"].items()) + ")")
     lines.append("zip321-kit findings: " + (", ".join(rep["kit_findings"]) or "none"))
     for f in rep["findings"]:
-        if f["impact"] in ("wrong_amount", "wrong_recipient", "accepted_invalid", "crash") or f["parser"].startswith("zip321-kit"):
+        if (f["impact"] in ("wrong_amount", "wrong_recipient", "accepted_invalid", "crash")
+                or f["parser"].startswith("zip321-kit") or f["parser"] == RUST):
             lines.append(f"  {f['id']} {f['impact']:16} {f['parser']:36} {f['class']} x{f['cases']}: {f['minimal'][:90]}")
     for x in rep["not_run"]:
         lines.append("not run: " + x)

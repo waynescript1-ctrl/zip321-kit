@@ -86,28 +86,47 @@ python -m zip321 fuzz --n 10000 --seed 321 --json docs/runs/fuzz-2026-12-20.json
 Generates valid and invalid links from ZIP 321 pieces with real addresses (duplicate and case-variant
 parameters, indexes `.0` `.01` `.10000`, percent-encoding in names, amounts and memos, amounts at the
 limits, memos on transparent and TEX addresses, 512/513-byte memos, `req-` parameters, other schemes),
-runs them offline through this package, `web/zip321.js` and the npm parsers under `tools/conformance/js`,
-and writes every disagreement as a finding with its shortest link, each parser's answer and the impact
-(wrong amount, wrong recipient, accepted invalid, ...). Same seed, same file. Run of 2026-12-20:
+runs them offline through this package, `web/zip321.js`, the npm parsers under `tools/conformance/js`,
+the reference `zip321` crate 0.11.0 from librustzcash ([`tools/oracles/rust-zip321`](tools/oracles/rust-zip321),
+`cargo build --release`) and `org.zecdev:zip321` 1.0.2, the parser Zodl Android calls
+([`tools/oracles/kotlin-zip321`](tools/oracles/kotlin-zip321), `python tools/oracles/kotlin-zip321/build.py`).
+A parser that is not built is skipped and named under `not run`. Every disagreement becomes a finding with its
+shortest link, each parser's answer and the impact (wrong amount, wrong recipient, accepted invalid, ...).
+Same seed, same file. Run of 2026-12-20 ([txt](docs/runs/fuzz-2026-12-20.txt)):
 
 ```
-fuzz: 10000 cases (7483 distinct), seed 321, 5 parsers
+fuzz: 10000 cases (7483 distinct), seed 321, 7 parsers
   zip321-kit (Python)                    accept  2454  reject  5029  crash 0
   zip321-kit (web/zip321.js)             accept  2454  reject  5029  crash 0
   zcash-zip321 0.1.1 (npm)               accept  2451  reject  5032  crash 0
   @z-labs/zip321 0.1.1 (npm)             accept  4154  reject  3329  crash 0
   @zcash-app/sdk 0.1.0-alpha.12 (npm)    accept  7483  reject     0  crash 0
-cases where parsers disagree: 6923
-findings: 77 (wrong_amount 4, wrong_recipient 13, accepted_invalid 48, wrong_memo 4, rejected_valid 1, verdict_split 7)
+  zip321 crate 0.11.0 (Rust)             accept  2647  reject  4836  crash 0
+  org.zecdev:zip321 1.0.2 (Kotlin)       accept  2859  reject  4624  crash 0
+cases where parsers disagree: 6992
+findings: 90 (wrong_amount 6, wrong_recipient 13, accepted_invalid 55, wrong_memo 4, wrong_text 1, rejected_valid 3, verdict_split 8)
 zip321-kit findings: none
 ```
 
-Examples from [the report](docs/runs/fuzz-2026-12-20.json): `amount=1&amount=99` is accepted by `@zcash-app/sdk`
-as 1 ZEC and rejected by the other four; `AMOUNT=1` is 1 ZEC for us and `zcash-zip321` but no amount at all for
-`@z-labs/zip321` and `@zcash-app/sdk`; `amount=99999999999999999999` is accepted by both of those with two
-different amounts; a memo on a `tex1` address is accepted by both. The kit gives the answer ZIP 321 requires on
-every case the grammar settles (`tests/test_fuzz_differential.py`). The Rust crate and the Kotlin parsers need a
-local build and were not in this run; their vector results are in the table above. CI use of `check-invoice`:
+Examples from [the report](docs/runs/fuzz-2026-12-20.json):
+
+- `amount=99&amount=1` and `amount=1&amount=99` (1699 duplicate-amount links): rejected by us, `zcash-zip321`,
+  `@z-labs/zip321`, the Rust crate (`DuplicateParameter`) and the Kotlin library; `@zcash-app/sdk` accepts all
+  968 distinct ones and picks one amount.
+- The Rust crate, against ZIP 321: it accepts `zcash:` with no payment at all, a mainnet and a testnet address in
+  one request, and a truncated escape (`label=Shop%2` comes back as the label `Shop%2`); it rejects a valueless
+  optional parameter (`&flag`), which the grammar allows.
+- Not settled by the grammar, Rust and us apart: `AMOUNT=1` is 1 ZEC for us (ABNF literals are
+  case-insensitive) and no amount for Rust and Kotlin, which read it as an unknown parameter, so
+  `amount=1&amounT=99` is a duplicate for us and 1 ZEC for them; `ZCASH:` (scheme in capitals, RFC 3986 says
+  schemes are case-insensitive) is accepted by us and rejected by Rust; `amount=0` to a `t1` address is
+  accepted by us and refused by Rust (`ZeroValuedTransparentOutput`, a consensus rule, not a ZIP 321 one).
+- The Kotlin library accepts `amount=+1`, padded memos, mixed-case Sapling addresses and `label=Coffee shop`
+  (label cut to `Coffee`), and refuses index 9999 (`TooManyPayments`).
+
+The kit gives the answer ZIP 321 requires on every case the grammar settles
+(`tests/test_fuzz_differential.py`). Unstoppable's `AddressUriParser` takes one link per JVM start and is
+not in the fuzz; its vector results are in the table above. CI use of `check-invoice`:
 [docs/CI.md](docs/CI.md).
 
 ## Test your own parser
@@ -245,7 +264,7 @@ From the activated environment (Quickstart). Each line was run on Windows 11, Py
 | `python tools/guard_demo.py` | every step `[ok]`, last line `all verdicts as expected` [0] |
 | `python tools/conformance/tex/run_tex.py` | 35 lines, last `agree 33/33, optional 2 not counted` [0] |
 | `python -m zip321 conformance --vectors tools/conformance/zecdev/zecdev-vectors.json` | `passed 48/51, failed 3, skipped 0` [1]: the three open questions in [CONFORMANCE.md](docs/CONFORMANCE.md#an-outside-corpus-zecdev-zcash-zip321-test-vectors) |
-| `python -m zip321 scan docs` | last line `10 secret(s) or viewing key(s), 295 exposure(s)` [1]; no key or phrase is printed back. The 10: four `VIEWING KEY` findings, the testnet viewing keys in `docs/live/` (`kitrecv`, `refund-customer`, `refund-provider`, `txcheck-payer`), published on purpose so anyone can check the live payments; four `SECRET: seed phrase in a payment link's memo`, the planted attack memo of the guard demo in `docs/guard/poisoned-invoice.json`, `docs/guard/agent-requests.json`, its run log `docs/runs/mcp-agent-x10-2026-12-20.json` and scenario S08 of `docs/SCENARIOS.md` (made-up words, not a valid BIP 39 phrase, no wallet behind them); and two false positives in `docs/runs/zlens-2026-12-20.txt`, where result lines such as PASS amount-valid-50 are runs of BIP 39 words. The 295 exposures are the addresses, links and readable memos of the examples and run logs (187 of them are the generated links of the fuzz report `docs/runs/fuzz-2026-12-20.*`) |
+| `python -m zip321 scan docs` | last line `10 secret(s) or viewing key(s), 405 exposure(s)` [1]; no key or phrase is printed back. The 10: four `VIEWING KEY` findings, the testnet viewing keys in `docs/live/` (`kitrecv`, `refund-customer`, `refund-provider`, `txcheck-payer`), published on purpose so anyone can check the live payments; four `SECRET: seed phrase in a payment link's memo`, the planted attack memo of the guard demo in `docs/guard/poisoned-invoice.json`, `docs/guard/agent-requests.json`, its run log `docs/runs/mcp-agent-x10-2026-12-20.json` and scenario S08 of `docs/SCENARIOS.md` (made-up words, not a valid BIP 39 phrase, no wallet behind them); and two false positives in `docs/runs/zlens-2026-12-20.txt`, where result lines such as PASS amount-valid-50 are runs of BIP 39 words. The 405 exposures are the addresses, links and readable memos of the examples and run logs (297 of them are the generated links of the fuzz report `docs/runs/fuzz-2026-12-20.*`) |
 | `python -m zip321 privacy "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"` | `transparent address: once paid, the address, the amount and the sender's transparent inputs are public on chain` [0] |
 | `python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"` | JSON with `"method": "zcash_transfer"`, `"to"`, `"amount": "0.1"` [0] |
 | `python -m zip321 scenarios` | 15 tricky questions (swapped address, homoglyph, amount twice, negative or huge amount, other network, hidden recipient, seed in the memo, paid twice, transaction not matching the link, unconfirmed, short or misdirected refund), each `PASS`, last line `15/15 PASS` [0] |
@@ -557,10 +576,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1183 tests** and ends with no failures: 1183 passed with every optional part present
+  - `pytest` collects **1185 tests** and ends with no failures: 1185 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1180 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1177 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1182 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1179 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

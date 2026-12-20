@@ -115,5 +115,26 @@ def test_recorded_run_is_the_one_the_readme_quotes():
     assert f"fuzz: 10000 cases ({rep['distinct']} distinct), seed 321, {len(rep['parsers'])} parsers" in readme
     assert f"findings: {len(rep['findings'])} (" in readme
     # same seed, same Python answers as recorded
-    py = run(300, 321, node="no-such-node")
+    py = run(300, 321, node="no-such-node", oracles=False)
     assert py["parsers"] == [PYTHON]
+
+
+# ------------------------------------------------------------------ reference oracles (Rust crate, Kotlin library)
+
+def test_oracle_memo_padding_and_unindexed_payments_are_not_findings():
+    from zip321.fuzz import KOTLIN, RUST
+    case = {"class": "valid multi-payment", "uri": "zcash:?x", "expect": True}
+    ours = {"ok": True, "payments": [{"index": 0, "address": ZS, "amount_zat": "1", "memo_hex": "4f7200"},
+                                     {"index": 1, "address": T1, "amount_zat": "2"}]}
+    rust = {"ok": True, "memo_padded": True, "payments": [{"index": 0, "address": ZS, "amount_zat": "1", "memo_hex": "4f72"},
+                                                          {"index": 1, "address": T1, "amount_zat": "2"}]}
+    kotlin = {"ok": True, "payments": [{"index": 0, "address": T1, "amount_zat": "2"},
+                                       {"index": 1, "address": ZS, "amount_zat": "1", "memo_hex": "4f7200"}]}
+    assert _impacts(case, {PYTHON: ours, RUST: rust, KOTLIN: kotlin}) == []
+
+
+def test_recorded_run_names_the_parsers_it_ran():
+    rep = json.loads((ROOT / "docs" / "runs" / "fuzz-2026-12-20.json").read_text(encoding="utf-8"))
+    assert "zip321 crate 0.11.0 (Rust)" in rep["parsers"] and "org.zecdev:zip321 1.0.2 (Kotlin)" in rep["parsers"]
+    txt = (ROOT / "docs" / "runs" / "fuzz-2026-12-20.txt").read_text(encoding="utf-8")
+    assert txt.splitlines()[1] == "ran: " + "; ".join(rep["parsers"])
