@@ -40,6 +40,13 @@ def _cmd_adapter(args) -> int:
     return 0
 
 
+def _cmd_fuzz(args) -> int:
+    from .fuzz import main as fuzz_main
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    return fuzz_main(args)
+
+
 def _fail(exc: Zip321Error) -> int:
     print(f"error: {exc.code}" + (f" in '{exc.param}'" if exc.param else ""), file=sys.stderr)
     print(f"  {exc.explanation}", file=sys.stderr)
@@ -873,6 +880,20 @@ def main(argv: list[str] | None = None) -> int:
 
     d = sub.add_parser("adapter", help="read a URI on stdin, print JSON (the conformance adapter protocol)")
     d.set_defaults(func=_cmd_adapter)
+
+    fz = sub.add_parser(
+        "fuzz",
+        help="differential fuzz: generated ZIP 321 links through every local parser; exit 1 if this kit is at fault",
+        description="Generates valid and invalid links (seeded), runs them through this package, web/zip321.js and "
+                    "the JavaScript parsers installed under tools/conformance/js, and reports every disagreement.",
+    )
+    fz.add_argument("--n", type=int, default=10_000, help="number of cases (default 10000)")
+    fz.add_argument("--seed", type=int, default=321)
+    fz.add_argument("--json", metavar="FILE", help="write the full report (e.g. docs/runs/fuzz-<date>.json)")
+    fz.add_argument("--node", help="node executable (default: from PATH)")
+    fz.add_argument("--js-dir", help="directory with node_modules of the other JavaScript parsers "
+                                     "(default: tools/conformance/js or $ZIP321_JS_PARSERS)")
+    fz.set_defaults(func=_cmd_fuzz)
 
     args = ap.parse_args(argv)
     return args.func(args)
