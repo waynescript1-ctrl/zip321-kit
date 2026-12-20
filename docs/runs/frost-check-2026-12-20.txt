@@ -1,0 +1,51 @@
+zip321 frost-check, live run, 2026-12-20 (UTC 06:52)
+Host: Windows 11, Python 3.13.5, no third-party packages. Read-only: lightwalletd GetTransaction + GetBlock on
+testnet.zec.rocks, and the testnet explorer API of cipherscan. No keys, no wallet, nothing sent.
+
+1. ashyq-qor live run 6 (testnet): the payout P7 authorized by FROST 2 of 3, tx 1aca7bf3...7518, block 4764092.
+   Group, authorization and payout row copied unchanged into docs/runs/frost-ashyq-run6.json (sha256 of the
+   source files inside). The payout text names the recipient by label, so the address is not checkable: WARN.
+
+$ python -m zip321 frost-check --group docs/runs/frost-ashyq-run6.json --auth docs/runs/frost-ashyq-run6.json \
+      --export docs/runs/frost-ashyq-run6.json --live --explorer "https://api.testnet.cipherscan.app/api/tx/{txid}"
+zip321 frost-check: authorization FROST:b46da344a32cfc7e (ashyq-frost-auth/1)
+  INFO  request: none given: the row is checked against the signed payout (amount only)
+  PASS  signature: RedPallas signature verifies under rk = group key + randomizer·B (group 1fe63e36452a8329…, from ashyq-frost-group/1)
+  INFO  signers: the authorization lists 2 signer(s) [1, 2], the group needs 2 of 3; the signature above is what proves the threshold, not this list
+  INFO  row: tx 1aca7bf3ca5cd67c44e5b1812caa5db7128714680b03b08b6c0f162da0267518 block 4764092 out 160000 zat
+  PASS  amount: outgoing row 160000 zat = signed 150000 + fee 10000 zat (a viewing key shows a payment as amount plus fee; at most 50000 zat accepted as fee)
+  INFO  memo: no memo signed; on chain 'AQ1|klub-r6|OUT|P7|invoice 61: robot kit FROST:b46da344a32cfc7e'
+  PASS  memo names the authorization: FROST:b46da344a32cfc7e = sha256(signature)[:16]
+  WARN  address: no address to compare: the signed payout names its recipient by label, and the row has none
+  PASS  on chain: testnet.zec.rocks:443: tx 1aca7bf3ca5cd67c… (9166 bytes) in block 4764092 00000da998af93b1…
+  PASS  second source: api.testnet.cipherscan.app: block 4764092 hash 00000da998af93b1… = the server's
+  PASS  fee on chain: the transaction's value balance is 10000 zat = the fee: nothing left the shielded pools but the fee
+PASS: 10 passed or noted, 0 failed, 1 not checkable
+(exit 0)
+
+2. The same group read from a frost-core PublicKeyPackage (serde JSON, 1.x/2.x field names):
+$ python -m zip321 frost-check --group tests/data/frost/run6.public-key-package.json --auth docs/runs/frost-ashyq-run6.json --export docs/runs/frost-ashyq-run6.json
+PASS: 7 passed or noted, 0 failed, 1 not checkable
+(last line shown; exit 0)
+
+3. Treasurers sign the ZIP 321 request itself (fresh 2-of-3 DKG with the ZF crates, shares deleted after
+   signing; tests/data/frost/). Not paid on chain: this is the check a wallet runs before paying.
+$ python -m zip321 frost-check --group tests/data/frost/group.json --auth tests/data/frost/auth-23.json
+zip321 frost-check: authorization FROST:bae21d89c9672aad (ashyq-frost-auth/1)
+  INFO  request: none given: the signed message is a ZIP 321 URI and is used as the request
+  INFO  request: 1 payment(s), test network, total 0.0015 ZEC
+  PASS  signature: RedPallas signature verifies under rk = group key + randomizer·B (group cf9830bb2ab6130e…, from ashyq-frost-group/1)
+  INFO  signers: the authorization lists 2 signer(s) [2, 3], the group needs 2 of 3; the signature above is what proves the threshold, not this list
+  PASS  signed request: the signed message is this ZIP 321 request, byte for byte: address, amount and memo of every payment are bound
+PASS: 5 passed or noted, 0 failed, 0 not checkable
+(exit 0)
+
+4. Refused: one treasurer's share alone, and the signed request against a link asking 10x more.
+$ python -m zip321 frost-check --group tests/data/frost/group.json --auth tests/data/frost/auth-lone1.json
+  FAIL  signature: does not verify under rk = group key + randomizer·B: not made by the group's threshold of shares, or the message or randomizer was changed
+FAIL: 4 passed or noted, 1 failed, 0 not checkable
+(exit 1)
+$ python -m zip321 frost-check --group tests/data/frost/group.json --auth tests/data/frost/auth-12.json --request "<the same link with amount=0.015>"
+  FAIL  signed request: the signers approved another payment: payment 0: amount differ
+FAIL: 3 passed or noted, 1 failed, 0 not checkable
+(exit 1)

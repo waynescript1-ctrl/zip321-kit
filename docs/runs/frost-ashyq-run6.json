@@ -1,0 +1,54 @@
+{
+ "source": "ashyq-qor docs/runs/live-run-6.fund.json (key 'frost', unchanged) and docs/runs/live-run-6.export.json (the payout row, unchanged); public data, no keys",
+ "source_sha256": {
+  "live-run-6.fund.json": "912bb269946f15ac1138200b877f8234228bcb0b20e11fbbaec13585cfa7f53b",
+  "live-run-6.export.json": "76f6472fe1ce09afb2b77d8de6c86a4dff8499ba92465acd1f406dc76107e6e0"
+ },
+ "frost": {
+  "group": {
+   "format": "ashyq-frost-group/1",
+   "ciphersuite": "FROST(Pallas, BLAKE2b-512)",
+   "keygen": "dkg",
+   "threshold": 2,
+   "n": 3,
+   "group_vk": "1fe63e36452a8329f560973265082be6c66c0102164dd8aa2ed281755acdfe2a",
+   "verifying_shares": {
+    "1": "aa9e01d0c6219c231d38fc9ea6ec2630ad43bbc62b8043a1549e75e584a4fc00",
+    "2": "2c7aae5f5f549f2e1418d6942869bc2d8594c00ef9817b1d68b12c167e990b2b",
+    "3": "6ca511d339a952cb9b565da8fa2aa5e66855966de8d3b4b45acd120068ca82ae"
+   }
+  },
+  "campaigns": [
+   "klub-r6"
+  ],
+  "authorizations": [
+   {
+    "ciphersuite": "FROST(Pallas, BLAKE2b-512)",
+    "format": "ashyq-frost-auth/1",
+    "group_vk": "1fe63e36452a8329f560973265082be6c66c0102164dd8aa2ed281755acdfe2a",
+    "message_hex": "61736879712d716f72207061796f757420617574686f72697a6174696f6e2076310a6e6574776f726b3a20746573746e65740a66756e643a206b6c75622d72360a70726f706f73616c3a2050370a6d696c6573746f6e653a202d0a616d6f756e745f7a61743a203135303030300a726563697069656e743a20c2abd0a0d0bed0b1d0bed182c2bb20d0b4d2afd0bad0b5d0bdd1960a6465636973696f6e3a20643437656536323465363066396536663130396538303332346437363662343965653661336136313437656630663735323666326436666531376534666139650a",
+    "n": 3,
+    "randomized_vk": "1059a56b1cc2e148f3e84317069526f6f967796585a4f39ebbfcdfd28cd51c83",
+    "randomizer": "f2edf93f01f456578220503d72dba7422492a9c96c65f79f4052e2db8bfe0210",
+    "rerandomized": true,
+    "signature": "6fd188b34d93bd58b2dbd001cdcaefbf44e13e878beaa144e72baa34cf721134a81d196e3b00b7fa9019193f0d737f26d0bbee853f85263ff7b856ea4069ed2f",
+    "signed_by": "frost",
+    "signers": [
+     1,
+     2
+    ],
+    "threshold": 2
+   }
+  ]
+ },
+ "rows": [
+  {
+   "amount_zat": 160000,
+   "block_height": 4764092,
+   "direction": "out",
+   "memo_raw": "AQ1|klub-r6|OUT|P7|invoice 61: robot kit FROST:b46da344a32cfc7e",
+   "seen_at": "2026-12-20T00:21:02+00:00",
+   "txid": "1aca7bf3ca5cd67c44e5b1812caa5db7128714680b03b08b6c0f162da0267518"
+  }
+ ]
+}
