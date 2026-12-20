@@ -1,0 +1,61 @@
+# Fingerprints that `python -m zip321 keyscan --history` may find in this repository on purpose.
+# Format: first 6 characters:sha256[:12] (no key is ever written here). One per line, # comments.
+
+accoun:e35dda4f8aef  # the BIP 39 word list itself: its first words happen to form a valid 12-word checksum: dist/extension/invoice.js, dist/zip321-kit.html ...
+uviewt:9a54c94f686c  # testnet viewing key published on purpose so anyone can check the live payments: docs/live/kitrecv.ufvk.txt
+uviewt:e228ae49dd8f  # testnet viewing key published on purpose so anyone can check the live payments: docs/live/refund-customer.ufvk.txt, zip321/vectors/scenarios/customer.ufvk.txt
+uviewt:3e67e3d7f7b3  # testnet viewing key published on purpose so anyone can check the live payments: docs/live/refund-provider.ufvk.txt, zip321/vectors/scenarios/provider.ufvk.txt
+uviewt:871065abd10b  # testnet viewing key published on purpose so anyone can check the live payments: docs/live/txcheck-payer.ufvk.txt, tests/data/txcheck-vectors.json ...
+abando:c557eec878df  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json, tests/test_attacks.py ...
+xprv9s:ce0e5e2d20c0  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+legal :ecb0e7ba498c  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:611e8328b63c  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+letter:3a64bcd9cea4  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:e323adc03718  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+zoo zo:3c0949435a7e  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:28de975cba29  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+abando:29aedb051d65  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:dcc1cf7a51c3  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+legal :e770e8aa42a8  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:074587c0e30b  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+letter:15f41342748a  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:1f1c093daa59  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+zoo zo:c1db187b992c  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:5c8f411d530e  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+abando:69be79ef3c28  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:1d58019b6396  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+legal :3b1c5e021074  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:ab6852ad6a0b  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+letter:a5fe1cb4158f  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:44cd5d102d24  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+zoo zo:e96bfc1d7886  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:53679fbb8565  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+ozone :d6da54d12db9  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:a367550e2c86  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+gravit:b12ee277a669  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:911f82f81194  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+hamste:341c225b06c9  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:2408520639e5  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+scheme:6d828debd306  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:ba321754cd5c  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+horn t:cc95a8a1b5e9  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:74b9cbd15a4e  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+panda :30452ba5605d  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:315cced05b06  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+cat sw:b2e71100d10b  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:cbd4730574f2  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+light :b8ae5c991426  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:d37c86846d84  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+all ho:0f388b04e512  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:3ca76296cc49  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+vessel:b1bff22ae077  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:e59ea07fc7f1  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+scisso:662c451cc588  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:48bd75693c45  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+void c:867f9f5929a7  # mnemonic of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+xprv9s:8de4f3568631  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/data/bip39-vectors-english.json
+uviewt:a3fce7308f49  # testnet viewing key published on purpose so anyone can check the live payments: tests/data/txcheck-vectors.json
+xprv9s:2243ae4c7301  # BIP 32 root key of the official BIP 39 test vectors (no funds): tests/test_guard.py
+5HueCG:9d6a2b9d1f01  # the textbook WIF example key, a detector test: tests/test_guard.py
+empty :bdc10c739f4c  # false positive: code made of list words whose checksum happens to match: tools/conformance/split.py
+true t:4e820e900a90  # false positive: code made of list words whose checksum happens to match: zip321/fuzz.py

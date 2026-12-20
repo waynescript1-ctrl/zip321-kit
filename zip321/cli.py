@@ -349,6 +349,26 @@ def _cmd_scan(args) -> int:
     return exit_code(found, args.strict)
 
 
+def _cmd_keyscan(args) -> int:
+    import subprocess as _sp
+
+    from .keyscan import ALLOW_FILE, keyscan
+
+    try:
+        hits, allowed = keyscan(args.path, args.history, args.seed_words)
+    except FileNotFoundError as exc:
+        print(f"error: no such file or directory: {exc}", file=sys.stderr)
+        return 2
+    except (_sp.CalledProcessError, OSError) as exc:
+        print(f"error: git history unreadable ({exc})", file=sys.stderr)
+        return 2
+    for h in hits:
+        print(h.format())
+    scope = "working tree and git history" if args.history else "working tree"
+    print(f"{len(hits)} finding(s) in the {scope}, {allowed} allowlisted in {ALLOW_FILE}")
+    return 1 if hits else 0
+
+
 def _cmd_privacy(args) -> int:
     from .scan import explain_link
 
@@ -757,6 +777,17 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--strict", action="store_true", help="exit 1 on any finding, also payment links and addresses")
     sc.add_argument("--json", action="store_true")
     sc.set_defaults(func=_cmd_scan)
+
+    ks = sub.add_parser(
+        "keyscan",
+        help="pre-commit/CI gate: find seed phrases, spending and viewing keys and wallet files, also in git history",
+        description="Exit codes: 0 clean, 1 any finding not in .zip321-keyscan-allow, 2 path or git history unreadable. "
+                    "Keys are never printed: file, line, commit, kind and a fingerprint (first 6 characters:sha256[:12]).",
+    )
+    ks.add_argument("path", nargs="?", default=".", help="directory or file (default .)")
+    ks.add_argument("--history", action="store_true", help="also scan every blob reachable in git history")
+    ks.add_argument("--seed-words", type=int, default=12, help="BIP 39 words in a row that count as a seed phrase (default 12)")
+    ks.set_defaults(func=_cmd_keyscan)
 
     pv = sub.add_parser("privacy", help="what a payment link reveals, to whoever sees it and on chain")
     pv.add_argument("uri")
