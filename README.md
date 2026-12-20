@@ -192,7 +192,7 @@ If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope 
 | What is proven | What is not |
 |---|---|
 | These links mean exactly the amounts, memos and recipients shown, per ZIP 321: checked by 147 vectors and the official zcash-test-vectors (F4Jumble, Unified Addresses). | That the wallet **you** use parses a link the same way. Run the conformance against it. |
-| A link built by this kit was scanned as a QR code by a mobile wallet, Unstoppable KZ on an Android emulator, and paid on testnet: tx [`37dad241…0019`](https://testnet.cipherscan.app/tx/37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019), block 4763020, memo `AQ1\|auyl-mektep\|115X5DVS\|path live: one donation` ([docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §2; the whole path in [ashyq-qor PATH_LIVE.md](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/PATH_LIVE.md)). An earlier link was paid from a desktop wallet with the memo arriving byte for byte: tx [`9f76e7ed…3817`](https://testnet.cipherscan.app/tx/9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817), block 4762687. | A physical phone: the mobile payment ran on an emulator. Zashi and YWallet were not run. Two payments, testnet only. |
+| A link built by this kit was scanned as a QR code by a mobile wallet, Unstoppable KZ on an Android emulator, and paid on testnet: tx [`37dad241…0019`](https://testnet.cipherscan.app/tx/37dad24120f0c1317638b22f7958204b90a239588590ec3d637a3f5a96b50019), block 4763020, memo `AQ1\|auyl-mektep\|115X5DVS\|path live: one donation` ([docs/LIVE_PAYMENT.md](docs/LIVE_PAYMENT.md) §2; the whole path in [ashyq-qor PATH_LIVE.md](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/PATH_LIVE.md)). An earlier link was paid from a desktop wallet with the memo arriving byte for byte: tx [`9f76e7ed…3817`](https://testnet.cipherscan.app/tx/9f76e7ed02d46e7eb6901926d2b4aaf52960d4c2c45a2acec072cfa5bce23817), block 4762687. | A physical phone: the mobile payment ran on an emulator. Zashi and YWallet were not run. Two payments by wallet apps, testnet only; the MCP agent paid 4 more ([log](docs/runs/mcp-agent-x10-2026-12-20.txt)). |
 | Addresses are checked for encoding, length, checksum and network. | Who owns an address, or that it is a valid curve point: no network checks are made. |
 
 Pitfalls we ran into, each with a vector: [docs/GOTCHAS.md](docs/GOTCHAS.md).
@@ -314,7 +314,7 @@ developer resource (named as on the page, described in short). "Not done" means 
 | **Zcash Wallet Libraries** (librustzcash, Swift, Kotlin) | librustzcash's `zip321` crate 0.11.0 run (132/147, 3 MUST) and zcash-devtool on it; the crate builds the Kotlin and Swift SDKs pin (0.9.0, 0.9.0-rc.1) run: 130/147 each, also accept a Sprout address; the SDKs' own entry points not run (ZecDev's corpus for their ZIP 321 libraries run the other way: 48/51) |
 | **ZIP-321** (specification) | implemented from the text; every rule quoted in [CONFORMANCE.md](docs/CONFORMANCE.md#mismatches-by-what-zip-321-says); an error in its own example, fix proposed ([zcash/zips#1604](https://github.com/zcash/zips/pull/1604), open) |
 | **Nym × Zcash Integration Guide** | Not used: nothing to route; the only network call is `monitor`'s height query to public servers, which carries no user data |
-| **Zcash Testnet** | two payments of links built here, txids above |
+| **Zcash Testnet** | two payments by wallet apps of links built here, plus 4 paid by the MCP agent and the live refund checks; txids above |
 
 Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test, what is not protected).
 
@@ -528,7 +528,7 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   - Case-insensitive parameter names follow the ABNF; some wallets treat names as case-sensitive. Those vectors
     are tagged `abnf-case` (`--skip-tag abnf-case`).
   - The adapter protocol starts one process per vector (about 2-3 s for all vectors with `-j 8`).
-  - The suite has been run against the `zip321` crate 0.11.0, zcash-devtool, Unstoppable Wallet's
+  - The suite has been run against the `zip321` crate 0.11.0 and 0.9.0, `org.zecdev:zip321` (Zodl), zcash-devtool, Unstoppable Wallet's
     `AddressUriParser`, create-zcash-app's SDK and two npm packages; Zashi, YWallet, Zingo and the Swift and
     Kotlin SDKs were not run. Those runs need Rust, a wallet
     build or npm and are not part of CI (the ZecDev corpus run of our own parsers is).
@@ -536,7 +536,7 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
 ## 8. Existing work and AI assistance
 - Everything in this repository was written during the Zcash Build Weekend, with AI assistance (Claude Code) for
   code, tests and documentation; the design, the choice of checks and the review are the author's.
-- The two Unstoppable Wallet pull requests linked above are earlier work by the same author. They motivated the
+- The two Unstoppable Wallet pull requests linked above were opened by the same author on 19 Dec 2026, during the event, before this repository was published. They motivated the
   vector set; no code is shared with them.
 - Third-party code and data: the QR encoder is Project Nayuki's QR Code generator library (MIT;
   `zip321/_vendor/qrcodegen.py` and `web/qrcodegen.js`, unmodified). `tests/data/f4jumble.json` and
