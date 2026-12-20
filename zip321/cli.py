@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,frost-check,recovery-check,refund-check,scenarios,address,memo,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,attacks,guard,mcp,scan,privacy,walletconnect,monitor,frost-check,recovery-check,refund-check,scenarios,address,memo,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -195,7 +195,7 @@ def _cmd_check_invoice(args) -> int:
 
     try:
         text = sys.stdin.read() if args.invoice == "-" else Path(args.invoice).read_text(encoding="utf-8-sig")
-        report = check_invoice(args.uri, text)
+        report = check_invoice(args.uri, text, known=args.known)
     except (InvoiceError, OSError) as exc:
         print(f"invoice error: {exc}", file=sys.stderr)
         return 2
@@ -204,6 +204,14 @@ def _cmd_check_invoice(args) -> int:
     else:
         print(format_report(report, args.lang))
     return 0 if report.ok else 1
+
+
+def _cmd_attacks(args) -> int:
+    from .attacks import format_table, run
+
+    results = run()
+    print(json.dumps([r.to_json() for r in results], indent=2) if args.json else format_table(results))
+    return 0 if all(r.passed for r in results) else 1
 
 
 def _cmd_guard(args) -> int:
@@ -655,9 +663,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     ci.add_argument("uri")
     ci.add_argument("--invoice", required=True, help="invoice JSON file ('-' = stdin); see zip321/invoice.py for the format")
+    ci.add_argument("--known", action="append", default=[], metavar="ADDRESS",
+                    help="an address you trust (address book); a link address that imitates it is flagged; repeatable")
     ci.add_argument("--lang", choices=list(LANGS), default="en")
     ci.add_argument("--json", action="store_true")
     ci.set_defaults(func=_cmd_check_invoice)
+
+    at = sub.add_parser(
+        "attacks",
+        help="run named payment-request tricks and honest requests through the checks; print CAUGHT/MISSED",
+        description="Exit codes: 0 every trick is caught and no honest request is flagged, 1 otherwise.",
+    )
+    at.add_argument("--json", action="store_true")
+    at.set_defaults(func=_cmd_attacks)
 
     gd = sub.add_parser(
         "guard",

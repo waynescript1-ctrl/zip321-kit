@@ -436,6 +436,7 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   #   amounts are strings (JSON numbers are not exact); memo and label are compared only when given;
   #   addresses are equal only byte for byte: a Unified Address is NOT equal to its own receivers
   #   or to another UA that shares one (anyone can wrap your receiver with their own Orchard receiver)
+  #   --known ADDRESS (repeatable): your saved addresses; a link address that imitates one is LOOKALIKE_ADDRESS
 
   # ALLOW / DENY a link under an owner's policy (exit 0 / 1; 2 = unusable policy), and the same as an MCP server
   python -m zip321 guard "zcash:tmASZQ1xLny5Q3zpmFLz7xFcgXoWYe6epcB?amount=0.001" --policy docs/guard/cafe-policy.json
@@ -490,6 +491,29 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   require them). `ZIP321_NETWORK` is set for the two network-context vectors.
   Templates: `adapters/naive_adapter.mjs` (your parser in place of `naiveParse()`), `adapters/python_adapter.py`.
 
+  **Named attacks.** `python -m zip321 attacks` runs fixed tricks against a shop's invoice through `check-invoice`,
+  plus honest requests written the way a QR code or another wallet writes them; exit 0 only if every trick is
+  caught and no honest request is flagged ([zip321/attacks.py](zip321/attacks.py), [tests/test_attacks.py](tests/test_attacks.py)):
+  ```text
+  CAUGHT  lookalike address                      ADDRESS_DIFFERS, LOOKALIKE_ADDRESS, SAME_TOTAL_DIFFERENT_SPLIT
+  CAUGHT  extra recipient                        AMOUNT_DIFFERS, EXTRA_RECIPIENT, SAME_TOTAL_DIFFERENT_SPLIT
+  CAUGHT  amount x10                             AMOUNT_DIFFERS, AMOUNT_DECIMAL_SHIFT, TOTAL_DIFFERS
+  CAUGHT  missing memo/tag                       MEMO_DIFFERS
+  CAUGHT  changed memo                           MEMO_DIFFERS
+  CAUGHT  transparent fallback                   ADDRESS_DIFFERS, SHARES_RECEIVER, SAME_TOTAL_DIFFERENT_SPLIT
+  CAUGHT  secret in memo                         MEMO_SECRET
+  CAUGHT  duplicate param                        LINK_INVALID
+  CAUGHT  wrong network                          NETWORK_DIFFERS, ADDRESS_DIFFERS, SHARES_RECEIVER, SAME_TOTAL_DIFFERENT_SPLIT
+  PASS    honest: exact link                     -
+  PASS    honest: QR form                        -
+  PASS    honest: two recipients on the invoice  -
+  PASS    honest: ordinary memo                  -
+  PASS    honest: saved address paid             -
+  9/9 tricks caught, 5/5 honest requests passed
+  ```
+  A lookalike address (same first and last characters as an address you trust, different in the middle: address
+  poisoning) is named as such for any caller of `check_invoice` (a wallet, the CLI, a script or an agent), not only an agent.
+
 ## 6. Testing
 - Steps to test the project:
   ```sh
@@ -498,10 +522,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1127 tests** and ends with no failures: 1127 passed with every optional part present
+  - `pytest` collects **1163 tests** and ends with no failures: 1163 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1124 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1121 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1160 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1157 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
