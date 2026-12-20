@@ -1,4 +1,4 @@
-"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,frost-check,recovery-check,refund-check,address,memo,conformance,adapter}."""
+"""Command line: python -m zip321 {make,qr,parse,lint,check-invoice,guard,mcp,scan,privacy,walletconnect,monitor,frost-check,recovery-check,refund-check,scenarios,address,memo,conformance,adapter}."""
 
 from __future__ import annotations
 
@@ -307,6 +307,12 @@ def _cmd_refund_check(args) -> int:
         return 2
     print(json.dumps(rep.to_json(), ensure_ascii=False, indent=2) if args.json else rep.format())
     return rep.exit_code
+
+
+def _cmd_scenarios(args) -> int:
+    from . import scenarios
+
+    return scenarios.main((["--markdown"] if args.markdown else []) + (["--verbose"] if args.verbose else []))
 
 
 def _cmd_scan(args) -> int:
@@ -701,6 +707,11 @@ def main(argv: list[str] | None = None) -> int:
     rf.add_argument("--timeout", type=float, default=15.0)
     rf.add_argument("--json", action="store_true")
     rf.set_defaults(func=_cmd_refund_check)
+
+    sn = sub.add_parser("scenarios", help="run the tricky-question scenarios (docs/SCENARIOS.md) and print N/N PASS")
+    sn.add_argument("--markdown", action="store_true", help="print docs/SCENARIOS.md instead")
+    sn.add_argument("--verbose", action="store_true", help="show the output of every command")
+    sn.set_defaults(func=_cmd_scenarios)
 
     sc = sub.add_parser(
         "scan",

@@ -92,6 +92,13 @@ network and the ZIP 317 fee (MCP tool `check_transaction`). Live on testnet a tr
 refused and never sent; the one built for the request was checked and sent
 ([`39e73c6f…9421`](https://testnet.cipherscan.app/tx/39e73c6f7a520c3aab876b8a9c4c484bd01f3e9cf923e68cf4909028b1e69421)).
 Sapling outputs are not read. How, evidence, limits: [docs/TXCHECK.md](docs/TXCHECK.md).
+After a refund, `python -m zip321 refund-check --request "<refund link>" --txid <txid> --ufvk @customer.ufvk.txt`
+answers **REFUNDED**, **SHORT**, **WRONG_ADDRESS**, **NOT_FOUND** or **PENDING** from the chain (read by txid from a
+public lightwalletd, no node) and the customer's viewing key, with what to ask the provider (MCP tool `check_refund`).
+Live on testnet: a full refund ([`9be9a2a6…8866`](https://testnet.cipherscan.app/tx/9be9a2a6ce1ab72963431483e20614e8dc9b0de61bdb4f4063c31b813a908866), PENDING at once, then REFUNDED),
+a short one ([`76c5f488…0801`](https://testnet.cipherscan.app/tx/76c5f488b9dc46551ae79f19439c43eecf5a6797c6df8e1bdaf89385b7c00801), SHORT) and one to another wallet
+([`05c4a723…2f63`](https://testnet.cipherscan.app/tx/05c4a72385876e394e01299192fea0187b87d5569daf72d00a7074b57fc12f63), WRONG_ADDRESS with the provider's viewing key).
+Sapling refunds are not read. [docs/REFUND.md](docs/REFUND.md), with a comparison to Refund Desk.
 Live on testnet: `python tools/mcp_agent.py`, a code agent (deterministic, no model), took 14 payment requests through
 the MCP server and refused 10 (not allowlisted, lookalike, over the limit, hidden second recipient, address in the
 memo, mainnet address, replay, seed phrase, de-shielding, broken link) and paid 4 with real TAZ, each txid confirmed:
@@ -187,7 +194,11 @@ From the activated environment (Quickstart). Each line was run on Windows 11, Py
 | `python -m zip321 scan docs` | `VIEWING KEY: Unified full viewing key` in `docs/live/kitrecv.ufvk.txt` (the testnet wallet's key, published on purpose so anyone can check the live payment) and `SECRET: seed phrase in a payment link's memo` in the poisoned demo invoice; neither is printed [1] |
 | `python -m zip321 privacy "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"` | `transparent address: once paid, the address, the amount and the sender's transparent inputs are public on chain` [0] |
 | `python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"` | JSON with `"method": "zcash_transfer"`, `"to"`, `"amount": "0.1"` [0] |
+| `python -m zip321 scenarios` | 15 tricky questions (swapped address, homoglyph, amount twice, negative or huge amount, other network, hidden recipient, seed in the memo, paid twice, transaction not matching the link, unconfirmed, short or misdirected refund), each `PASS`, last line `15/15 PASS` [0] |
 | `python -m pytest -q` (after `pip install -e ".[test]"`) | the count in §6, no failures [0] |
+
+**Try to break it.** `python -m zip321 scenarios` runs 15 tricky questions as the same command lines a person would
+type, on real testnet transactions, offline. Each question, the answer and its command: [docs/SCENARIOS.md](docs/SCENARIOS.md).
 
 ## If it does not run
 
@@ -465,10 +476,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1076 tests** and ends with no failures: 1076 passed with every optional part present
+  - `pytest` collects **1114 tests** and ends with no failures: 1114 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1073 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1070 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1111 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1108 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
