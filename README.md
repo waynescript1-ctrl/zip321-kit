@@ -294,6 +294,37 @@ key in the tests, the BIP 39 word list itself (its first words happen to form a 
 two false positives in code (`zip321/fuzz.py`, `tools/conformance/split.py`) where list words happen to pass
 the 4-bit checksum. A key committed and later deleted is found only with `--history` (`tests/test_keyscan.py`).
 
+`--format github` turns each finding into an `::error` annotation on the pull request line and
+`--format sarif` feeds code scanning ([workflow](docs/CI.md#annotate-the-pull-request-lines---format-github-and---format-sarif));
+`python -m zip321 mcp --keyscan-root .` gives AI coding agents the same check as an MCP `keyscan` tool
+([docs/CI.md](docs/CI.md#for-ai-coding-agents-the-keyscan-mcp-tool)).
+
+#### How many leaks it finds: `keyscan-bench`
+
+`python -m zip321 keyscan-bench` generates 230 cases from a fixed seed (20261220) and scans each:
+111 leaks made with this package's own encoders from random bytes on mainnet and testnet prefixes (no funds):
+seed phrases of 12/15/18/21/24 words on one line, one word per line, in JSON, YAML, `.env`, a code comment,
+base64 and hex; Sapling spending keys, Unified full and incoming viewing keys, Sapling viewing keys,
+`xprv`/`tprv`, WIF (compressed and not), Sprout spending keys, in plain text, `.env`, JSON, YAML, TOML,
+comments, base64 and hex; 7 wallet file names; 4 keys committed and then deleted. And 119 look-alikes that
+must not count: every key kind with one character changed (checksum fails), list-word phrases with a failing
+BIP 39 checksum, prose, list-word runs, public addresses and payment links, txids, hashes.
+
+```
+$ python -m zip321 keyscan-bench
+zip321 keyscan-bench, seed 20261220: 230 generated cases
+keyscan: 111/111 leaks found, 0/119 look-alikes flagged (false positives)
+```
+
+Per kind and class: [docs/runs/keyscan-bench-2026-12-20.txt](docs/runs/keyscan-bench-2026-12-20.txt).
+gitleaks and trufflehog were not installed on the machine of this run, so the file has no column for them
+(the bench runs them on the same cases when they are on PATH; it downloads nothing). Limits, said plainly:
+the leaks are generated in the layouts the detectors were written for, so 111/111 shows the detectors work on
+every kind and wrapping listed, not that no real leak can slip past; a run of 12 or more list words passes the
+4-bit BIP 39 checksum by chance about once in 16 per window, which is why two such false positives in this
+repository's own code sit in the allowlist above. `tests/test_keyscan_bench.py` reruns the bench and fails if
+these numbers change.
+
 ## If it does not run
 
 | symptom | fix |
@@ -597,10 +628,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1193 tests** and ends with no failures: 1193 passed with every optional part present
+  - `pytest` collects **1208 tests** and ends with no failures: 1208 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1190 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1187 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1205 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1202 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

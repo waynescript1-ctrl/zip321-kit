@@ -1,0 +1,3448 @@
+{
+ "seed": 20261220,
+ "cases": 230,
+ "skipped_no_git": [],
+ "keyscan": {
+  "leaks": 111,
+  "found": 111,
+  "missed": 0,
+  "negatives": 119,
+  "false_positives": 0,
+  "missed_cases": [],
+  "false_positive_cases": [],
+  "leaks_by_category": {
+   "seed phrase": [
+    41,
+    41
+   ],
+   "Sapling extended spending key": [
+    11,
+    11
+   ],
+   "Sapling spending key": [
+    4,
+    4
+   ],
+   "Unified full viewing key": [
+    6,
+    6
+   ],
+   "Unified incoming viewing key": [
+    4,
+    4
+   ],
+   "Sapling extended full viewing key": [
+    4,
+    4
+   ],
+   "Sapling incoming viewing key": [
+    4,
+    4
+   ],
+   "BIP 32 extended private key": [
+    11,
+    11
+   ],
+   "transparent private key (WIF)": [
+    7,
+    7
+   ],
+   "transparent private key (WIF, uncompressed)": [
+    6,
+    6
+   ],
+   "Sprout spending key": [
+    6,
+    6
+   ],
+   "wallet file": [
+    7,
+    7
+   ]
+  },
+  "negatives_by_category": {
+   "broken checksum: Sapling extended spending key": [
+    0,
+    4
+   ],
+   "broken checksum: Sapling spending key": [
+    0,
+    4
+   ],
+   "broken checksum: Unified full viewing key": [
+    0,
+    4
+   ],
+   "broken checksum: Unified incoming viewing key": [
+    0,
+    4
+   ],
+   "broken checksum: Sapling extended full viewing key": [
+    0,
+    4
+   ],
+   "broken checksum: Sapling incoming viewing key": [
+    0,
+    4
+   ],
+   "broken checksum: BIP 32 extended private key": [
+    0,
+    4
+   ],
+   "broken checksum: transparent private key (WIF)": [
+    0,
+    4
+   ],
+   "broken checksum: transparent private key (WIF, uncompressed)": [
+    0,
+    4
+   ],
+   "broken checksum: Sprout spending key": [
+    0,
+    4
+   ],
+   "broken checksum: seed phrase": [
+    0,
+    10
+   ],
+   "prose": [
+    0,
+    20
+   ],
+   "list-word prose": [
+    0,
+    5
+   ],
+   "public address": [
+    0,
+    10
+   ],
+   "payment link": [
+    0,
+    4
+   ],
+   "txid": [
+    0,
+    10
+   ],
+   "hash": [
+    0,
+    20
+   ]
+  }
+ },
+ "other_scanners": "none installed: neither gitleaks nor trufflehog is on PATH, so none was run (nothing is downloaded)",
+ "detail": [
+  {
+   "id": "leak-001",
+   "category": "seed phrase (12 words)",
+   "layout": "plain",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "this s:a48ef29a7a80"
+    }
+   ]
+  },
+  {
+   "id": "leak-002",
+   "category": "seed phrase (12 words)",
+   "layout": "lines",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": [
+    {
+     "path": "backup.md",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "audit :0b21294952f8"
+    }
+   ]
+  },
+  {
+   "id": "leak-003",
+   "category": "seed phrase (12 words)",
+   "layout": "json",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.json"
+   ],
+   "found": [
+    {
+     "path": "seed.json",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "spoon :ae97d94cc6e3"
+    }
+   ]
+  },
+  {
+   "id": "leak-004",
+   "category": "seed phrase (12 words)",
+   "layout": "yaml",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.yaml"
+   ],
+   "found": [
+    {
+     "path": "seed.yaml",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "notabl:6dfc61125fb6"
+    }
+   ]
+  },
+  {
+   "id": "leak-005",
+   "category": "seed phrase (12 words)",
+   "layout": "env",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "allow :13082835220c"
+    }
+   ]
+  },
+  {
+   "id": "leak-006",
+   "category": "seed phrase (12 words)",
+   "layout": "comment",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet_test.go"
+   ],
+   "found": [
+    {
+     "path": "wallet_test.go",
+     "line": 3,
+     "kind": "seed phrase",
+     "fingerprint": "cannon:687f7e7a8344"
+    }
+   ]
+  },
+  {
+   "id": "leak-007",
+   "category": "seed phrase (12 words)",
+   "layout": "base64",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "cannon:fbf087a205f1"
+    }
+   ]
+  },
+  {
+   "id": "leak-008",
+   "category": "seed phrase (12 words)",
+   "layout": "hex",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "anchor:5dc445c884a0"
+    }
+   ]
+  },
+  {
+   "id": "leak-009",
+   "category": "seed phrase (15 words)",
+   "layout": "plain",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "this s:60bb540e8ce7"
+    }
+   ]
+  },
+  {
+   "id": "leak-010",
+   "category": "seed phrase (15 words)",
+   "layout": "lines",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": [
+    {
+     "path": "backup.md",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "avocad:96509952924f"
+    }
+   ]
+  },
+  {
+   "id": "leak-011",
+   "category": "seed phrase (15 words)",
+   "layout": "json",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.json"
+   ],
+   "found": [
+    {
+     "path": "seed.json",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "swing :2fd0f8f495f2"
+    }
+   ]
+  },
+  {
+   "id": "leak-012",
+   "category": "seed phrase (15 words)",
+   "layout": "yaml",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.yaml"
+   ],
+   "found": [
+    {
+     "path": "seed.yaml",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "decrea:d63e3ca5d3db"
+    }
+   ]
+  },
+  {
+   "id": "leak-013",
+   "category": "seed phrase (15 words)",
+   "layout": "env",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "centur:82f9bb2afde0"
+    }
+   ]
+  },
+  {
+   "id": "leak-014",
+   "category": "seed phrase (15 words)",
+   "layout": "comment",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet_test.go"
+   ],
+   "found": [
+    {
+     "path": "wallet_test.go",
+     "line": 3,
+     "kind": "seed phrase",
+     "fingerprint": "salad :5599d020ed59"
+    }
+   ]
+  },
+  {
+   "id": "leak-015",
+   "category": "seed phrase (15 words)",
+   "layout": "base64",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "transf:e2bb8385fb11"
+    }
+   ]
+  },
+  {
+   "id": "leak-016",
+   "category": "seed phrase (15 words)",
+   "layout": "hex",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "harsh :37cfed7c4f6c"
+    }
+   ]
+  },
+  {
+   "id": "leak-017",
+   "category": "seed phrase (18 words)",
+   "layout": "plain",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "safe s:37da25e30746"
+    }
+   ]
+  },
+  {
+   "id": "leak-018",
+   "category": "seed phrase (18 words)",
+   "layout": "lines",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": [
+    {
+     "path": "backup.md",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "depend:565dcba5d57f"
+    }
+   ]
+  },
+  {
+   "id": "leak-019",
+   "category": "seed phrase (18 words)",
+   "layout": "json",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.json"
+   ],
+   "found": [
+    {
+     "path": "seed.json",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "filter:3f6ef30838fa"
+    }
+   ]
+  },
+  {
+   "id": "leak-020",
+   "category": "seed phrase (18 words)",
+   "layout": "yaml",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.yaml"
+   ],
+   "found": [
+    {
+     "path": "seed.yaml",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "output:7ded650dedcb"
+    }
+   ]
+  },
+  {
+   "id": "leak-021",
+   "category": "seed phrase (18 words)",
+   "layout": "env",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "unknow:94a87bf7bb58"
+    }
+   ]
+  },
+  {
+   "id": "leak-022",
+   "category": "seed phrase (18 words)",
+   "layout": "comment",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet_test.go"
+   ],
+   "found": [
+    {
+     "path": "wallet_test.go",
+     "line": 3,
+     "kind": "seed phrase",
+     "fingerprint": "gaze d:3c1eb95f503b"
+    }
+   ]
+  },
+  {
+   "id": "leak-023",
+   "category": "seed phrase (18 words)",
+   "layout": "base64",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "elevat:c67d4fda5059"
+    }
+   ]
+  },
+  {
+   "id": "leak-024",
+   "category": "seed phrase (18 words)",
+   "layout": "hex",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "clip g:b943ff9208a8"
+    }
+   ]
+  },
+  {
+   "id": "leak-025",
+   "category": "seed phrase (21 words)",
+   "layout": "plain",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "this s:ed4e785cc3d9"
+    }
+   ]
+  },
+  {
+   "id": "leak-026",
+   "category": "seed phrase (21 words)",
+   "layout": "lines",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": [
+    {
+     "path": "backup.md",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "spell :0974f942ca0e"
+    }
+   ]
+  },
+  {
+   "id": "leak-027",
+   "category": "seed phrase (21 words)",
+   "layout": "json",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.json"
+   ],
+   "found": [
+    {
+     "path": "seed.json",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "grant :f3018f29019e"
+    }
+   ]
+  },
+  {
+   "id": "leak-028",
+   "category": "seed phrase (21 words)",
+   "layout": "yaml",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.yaml"
+   ],
+   "found": [
+    {
+     "path": "seed.yaml",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "more d:25be2b404fe9"
+    }
+   ]
+  },
+  {
+   "id": "leak-029",
+   "category": "seed phrase (21 words)",
+   "layout": "env",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "burst :624a4b4dc1b0"
+    }
+   ]
+  },
+  {
+   "id": "leak-030",
+   "category": "seed phrase (21 words)",
+   "layout": "comment",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet_test.go"
+   ],
+   "found": [
+    {
+     "path": "wallet_test.go",
+     "line": 3,
+     "kind": "seed phrase",
+     "fingerprint": "desert:2eecd675b902"
+    }
+   ]
+  },
+  {
+   "id": "leak-031",
+   "category": "seed phrase (21 words)",
+   "layout": "base64",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "zoo ga:7dee031d7a89"
+    }
+   ]
+  },
+  {
+   "id": "leak-032",
+   "category": "seed phrase (21 words)",
+   "layout": "hex",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "brothe:37d7a182ade4"
+    }
+   ]
+  },
+  {
+   "id": "leak-033",
+   "category": "seed phrase (24 words)",
+   "layout": "plain",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "attend:dbf09847cff1"
+    }
+   ]
+  },
+  {
+   "id": "leak-034",
+   "category": "seed phrase (24 words)",
+   "layout": "lines",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": [
+    {
+     "path": "backup.md",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "inside:5d3f5a462d4f"
+    }
+   ]
+  },
+  {
+   "id": "leak-035",
+   "category": "seed phrase (24 words)",
+   "layout": "json",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.json"
+   ],
+   "found": [
+    {
+     "path": "seed.json",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "kick d:18178572fe8e"
+    }
+   ]
+  },
+  {
+   "id": "leak-036",
+   "category": "seed phrase (24 words)",
+   "layout": "yaml",
+   "leak": true,
+   "history": false,
+   "files": [
+    "seed.yaml"
+   ],
+   "found": [
+    {
+     "path": "seed.yaml",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "people:22140463dff7"
+    }
+   ]
+  },
+  {
+   "id": "leak-037",
+   "category": "seed phrase (24 words)",
+   "layout": "env",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 1,
+     "kind": "seed phrase",
+     "fingerprint": "art cr:7cc243ca8e1f"
+    }
+   ]
+  },
+  {
+   "id": "leak-038",
+   "category": "seed phrase (24 words)",
+   "layout": "comment",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet_test.go"
+   ],
+   "found": [
+    {
+     "path": "wallet_test.go",
+     "line": 3,
+     "kind": "seed phrase",
+     "fingerprint": "rich p:b3cc76cfb67b"
+    }
+   ]
+  },
+  {
+   "id": "leak-039",
+   "category": "seed phrase (24 words)",
+   "layout": "base64",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "small :4435d1da18a8"
+    }
+   ]
+  },
+  {
+   "id": "leak-040",
+   "category": "seed phrase (24 words)",
+   "layout": "hex",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "seed phrase (base64/hex-wrapped)",
+     "fingerprint": "studen:ce6443f96bb8"
+    }
+   ]
+  },
+  {
+   "id": "leak-041",
+   "category": "Sapling extended spending key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling extended spending key",
+     "fingerprint": "secret:e124ce63c3a5"
+    }
+   ]
+  },
+  {
+   "id": "leak-042",
+   "category": "Sapling extended spending key",
+   "layout": "env, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "Sapling extended spending key",
+     "fingerprint": "secret:08a3dd984759"
+    }
+   ]
+  },
+  {
+   "id": "leak-043",
+   "category": "Sapling extended spending key",
+   "layout": "json, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "config.json"
+   ],
+   "found": [
+    {
+     "path": "config.json",
+     "line": 4,
+     "kind": "Sapling extended spending key",
+     "fingerprint": "secret:33ad9809a695"
+    }
+   ]
+  },
+  {
+   "id": "leak-044",
+   "category": "Sapling extended spending key",
+   "layout": "base64, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "Sapling extended spending key (base64/hex-wrapped)",
+     "fingerprint": "secret:6c6e28810d71"
+    }
+   ]
+  },
+  {
+   "id": "leak-045",
+   "category": "Sapling extended spending key",
+   "layout": "hex, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "Sapling extended spending key (base64/hex-wrapped)",
+     "fingerprint": "secret:b5b6412e9716"
+    }
+   ]
+  },
+  {
+   "id": "leak-046",
+   "category": "Sapling extended spending key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling extended spending key",
+     "fingerprint": "secret:cf801dd674af"
+    }
+   ]
+  },
+  {
+   "id": "leak-047",
+   "category": "Sapling extended spending key",
+   "layout": "env, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "Sapling extended spending key",
+     "fingerprint": "secret:c1f8d7c1b274"
+    }
+   ]
+  },
+  {
+   "id": "leak-048",
+   "category": "Sapling extended spending key",
+   "layout": "json, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "config.json"
+   ],
+   "found": [
+    {
+     "path": "config.json",
+     "line": 4,
+     "kind": "Sapling extended spending key",
+     "fingerprint": "secret:7d958cc08c19"
+    }
+   ]
+  },
+  {
+   "id": "leak-049",
+   "category": "Sapling extended spending key",
+   "layout": "base64, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "Sapling extended spending key (base64/hex-wrapped)",
+     "fingerprint": "secret:a8ba36d652b6"
+    }
+   ]
+  },
+  {
+   "id": "leak-050",
+   "category": "Sapling extended spending key",
+   "layout": "hex, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "Sapling extended spending key (base64/hex-wrapped)",
+     "fingerprint": "secret:c6656f202dd3"
+    }
+   ]
+  },
+  {
+   "id": "leak-051",
+   "category": "Sapling spending key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling spending key",
+     "fingerprint": "secret:69859715ad23"
+    }
+   ]
+  },
+  {
+   "id": "leak-052",
+   "category": "Sapling spending key",
+   "layout": "yaml, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet.yml"
+   ],
+   "found": [
+    {
+     "path": "wallet.yml",
+     "line": 3,
+     "kind": "Sapling spending key",
+     "fingerprint": "secret:41e77e69c041"
+    }
+   ]
+  },
+  {
+   "id": "leak-053",
+   "category": "Sapling spending key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling spending key",
+     "fingerprint": "secret:2392478ca64e"
+    }
+   ]
+  },
+  {
+   "id": "leak-054",
+   "category": "Sapling spending key",
+   "layout": "yaml, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet.yml"
+   ],
+   "found": [
+    {
+     "path": "wallet.yml",
+     "line": 3,
+     "kind": "Sapling spending key",
+     "fingerprint": "secret:de2f51d3a0c2"
+    }
+   ]
+  },
+  {
+   "id": "leak-055",
+   "category": "Unified full viewing key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Unified full viewing key",
+     "fingerprint": "uview1:0cf47e7177c2"
+    }
+   ]
+  },
+  {
+   "id": "leak-056",
+   "category": "Unified full viewing key",
+   "layout": "json, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "config.json"
+   ],
+   "found": [
+    {
+     "path": "config.json",
+     "line": 4,
+     "kind": "Unified full viewing key",
+     "fingerprint": "uview1:a8d94c82248f"
+    }
+   ]
+  },
+  {
+   "id": "leak-057",
+   "category": "Unified full viewing key",
+   "layout": "base64, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "Unified full viewing key (base64/hex-wrapped)",
+     "fingerprint": "uview1:dfeb2b7b8cff"
+    }
+   ]
+  },
+  {
+   "id": "leak-058",
+   "category": "Unified full viewing key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Unified full viewing key",
+     "fingerprint": "uviewt:390256dda9b9"
+    }
+   ]
+  },
+  {
+   "id": "leak-059",
+   "category": "Unified full viewing key",
+   "layout": "json, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "config.json"
+   ],
+   "found": [
+    {
+     "path": "config.json",
+     "line": 4,
+     "kind": "Unified full viewing key",
+     "fingerprint": "uviewt:2e89d57c48ec"
+    }
+   ]
+  },
+  {
+   "id": "leak-060",
+   "category": "Unified full viewing key",
+   "layout": "base64, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "Unified full viewing key (base64/hex-wrapped)",
+     "fingerprint": "uviewt:1c66eda9b6bb"
+    }
+   ]
+  },
+  {
+   "id": "leak-061",
+   "category": "Unified incoming viewing key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Unified incoming viewing key",
+     "fingerprint": "uivk1c:d84d57dd3361"
+    }
+   ]
+  },
+  {
+   "id": "leak-062",
+   "category": "Unified incoming viewing key",
+   "layout": "yaml, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet.yml"
+   ],
+   "found": [
+    {
+     "path": "wallet.yml",
+     "line": 3,
+     "kind": "Unified incoming viewing key",
+     "fingerprint": "uivk10:c17145ecf386"
+    }
+   ]
+  },
+  {
+   "id": "leak-063",
+   "category": "Unified incoming viewing key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Unified incoming viewing key",
+     "fingerprint": "uivkte:12f120a64a4e"
+    }
+   ]
+  },
+  {
+   "id": "leak-064",
+   "category": "Unified incoming viewing key",
+   "layout": "yaml, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet.yml"
+   ],
+   "found": [
+    {
+     "path": "wallet.yml",
+     "line": 3,
+     "kind": "Unified incoming viewing key",
+     "fingerprint": "uivkte:f2f591f9d7bc"
+    }
+   ]
+  },
+  {
+   "id": "leak-065",
+   "category": "Sapling extended full viewing key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling extended full viewing key",
+     "fingerprint": "zxview:aff29b883918"
+    }
+   ]
+  },
+  {
+   "id": "leak-066",
+   "category": "Sapling extended full viewing key",
+   "layout": "toml, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "settings.toml"
+   ],
+   "found": [
+    {
+     "path": "settings.toml",
+     "line": 2,
+     "kind": "Sapling extended full viewing key",
+     "fingerprint": "zxview:0fa31e4cb84d"
+    }
+   ]
+  },
+  {
+   "id": "leak-067",
+   "category": "Sapling extended full viewing key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling extended full viewing key",
+     "fingerprint": "zxview:94499f32fe9a"
+    }
+   ]
+  },
+  {
+   "id": "leak-068",
+   "category": "Sapling extended full viewing key",
+   "layout": "toml, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "settings.toml"
+   ],
+   "found": [
+    {
+     "path": "settings.toml",
+     "line": 2,
+     "kind": "Sapling extended full viewing key",
+     "fingerprint": "zxview:1e07c59610b8"
+    }
+   ]
+  },
+  {
+   "id": "leak-069",
+   "category": "Sapling incoming viewing key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling incoming viewing key",
+     "fingerprint": "zivks1:f2de083e4b12"
+    }
+   ]
+  },
+  {
+   "id": "leak-070",
+   "category": "Sapling incoming viewing key",
+   "layout": "comment, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "pay.py"
+   ],
+   "found": [
+    {
+     "path": "pay.py",
+     "line": 1,
+     "kind": "Sapling incoming viewing key",
+     "fingerprint": "zivks1:b636d49b2820"
+    }
+   ]
+  },
+  {
+   "id": "leak-071",
+   "category": "Sapling incoming viewing key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sapling incoming viewing key",
+     "fingerprint": "zivkte:a5829888a5ee"
+    }
+   ]
+  },
+  {
+   "id": "leak-072",
+   "category": "Sapling incoming viewing key",
+   "layout": "comment, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "pay.py"
+   ],
+   "found": [
+    {
+     "path": "pay.py",
+     "line": 1,
+     "kind": "Sapling incoming viewing key",
+     "fingerprint": "zivkte:7e8676b72c12"
+    }
+   ]
+  },
+  {
+   "id": "leak-073",
+   "category": "BIP 32 extended private key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "BIP 32 extended private key",
+     "fingerprint": "xprv9x:99543499e23f"
+    }
+   ]
+  },
+  {
+   "id": "leak-074",
+   "category": "BIP 32 extended private key",
+   "layout": "env, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "BIP 32 extended private key",
+     "fingerprint": "xprv9x:4c9efb436ed7"
+    }
+   ]
+  },
+  {
+   "id": "leak-075",
+   "category": "BIP 32 extended private key",
+   "layout": "json, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "config.json"
+   ],
+   "found": [
+    {
+     "path": "config.json",
+     "line": 4,
+     "kind": "BIP 32 extended private key",
+     "fingerprint": "xprv9y:4dc8f786e50e"
+    }
+   ]
+  },
+  {
+   "id": "leak-076",
+   "category": "BIP 32 extended private key",
+   "layout": "base64, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "BIP 32 extended private key (base64/hex-wrapped)",
+     "fingerprint": "xprv9s:d81a4868644f"
+    }
+   ]
+  },
+  {
+   "id": "leak-077",
+   "category": "BIP 32 extended private key",
+   "layout": "hex, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "BIP 32 extended private key (base64/hex-wrapped)",
+     "fingerprint": "xprv9s:793547252ebb"
+    }
+   ]
+  },
+  {
+   "id": "leak-078",
+   "category": "BIP 32 extended private key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "BIP 32 extended private key",
+     "fingerprint": "tprv8f:10080360f546"
+    }
+   ]
+  },
+  {
+   "id": "leak-079",
+   "category": "BIP 32 extended private key",
+   "layout": "env, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "BIP 32 extended private key",
+     "fingerprint": "tprv8f:df6fcaff6263"
+    }
+   ]
+  },
+  {
+   "id": "leak-080",
+   "category": "BIP 32 extended private key",
+   "layout": "json, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "config.json"
+   ],
+   "found": [
+    {
+     "path": "config.json",
+     "line": 4,
+     "kind": "BIP 32 extended private key",
+     "fingerprint": "tprv8Z:07e7532574ca"
+    }
+   ]
+  },
+  {
+   "id": "leak-081",
+   "category": "BIP 32 extended private key",
+   "layout": "base64, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "BIP 32 extended private key (base64/hex-wrapped)",
+     "fingerprint": "tprv8c:2a0e0a52e0c9"
+    }
+   ]
+  },
+  {
+   "id": "leak-082",
+   "category": "BIP 32 extended private key",
+   "layout": "hex, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "secrets.cfg"
+   ],
+   "found": [
+    {
+     "path": "secrets.cfg",
+     "line": 1,
+     "kind": "BIP 32 extended private key (base64/hex-wrapped)",
+     "fingerprint": "tprv8e:2394a153fb67"
+    }
+   ]
+  },
+  {
+   "id": "leak-083",
+   "category": "transparent private key (WIF)",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "L4uBkH:08cd15f9d92f"
+    }
+   ]
+  },
+  {
+   "id": "leak-084",
+   "category": "transparent private key (WIF)",
+   "layout": "env, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "KzbZV4:5b6baf9df035"
+    }
+   ]
+  },
+  {
+   "id": "leak-085",
+   "category": "transparent private key (WIF)",
+   "layout": "base64, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "transparent private key (WIF) (base64/hex-wrapped)",
+     "fingerprint": "L1EfoW:150c2ff089b3"
+    }
+   ]
+  },
+  {
+   "id": "leak-086",
+   "category": "transparent private key (WIF)",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "cT9umG:98d9fcbd4b27"
+    }
+   ]
+  },
+  {
+   "id": "leak-087",
+   "category": "transparent private key (WIF)",
+   "layout": "env, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "cNT1ES:abc3352f4445"
+    }
+   ]
+  },
+  {
+   "id": "leak-088",
+   "category": "transparent private key (WIF)",
+   "layout": "base64, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "transparent private key (WIF) (base64/hex-wrapped)",
+     "fingerprint": "cUx6xa:7514313d476e"
+    }
+   ]
+  },
+  {
+   "id": "leak-089",
+   "category": "transparent private key (WIF, uncompressed)",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "5K6iNx:acf737b260db"
+    }
+   ]
+  },
+  {
+   "id": "leak-090",
+   "category": "transparent private key (WIF, uncompressed)",
+   "layout": "env, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "5Hr6Ke:240e3c74cce4"
+    }
+   ]
+  },
+  {
+   "id": "leak-091",
+   "category": "transparent private key (WIF, uncompressed)",
+   "layout": "base64, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "transparent private key (WIF) (base64/hex-wrapped)",
+     "fingerprint": "5KRusm:a75cc15cbfbf"
+    }
+   ]
+  },
+  {
+   "id": "leak-092",
+   "category": "transparent private key (WIF, uncompressed)",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "93BF8u:290da7f5c8b8"
+    }
+   ]
+  },
+  {
+   "id": "leak-093",
+   "category": "transparent private key (WIF, uncompressed)",
+   "layout": "env, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "91d835:b4a2a5b96478"
+    }
+   ]
+  },
+  {
+   "id": "leak-094",
+   "category": "transparent private key (WIF, uncompressed)",
+   "layout": "base64, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "deploy.env"
+   ],
+   "found": [
+    {
+     "path": "deploy.env",
+     "line": 1,
+     "kind": "transparent private key (WIF) (base64/hex-wrapped)",
+     "fingerprint": "92rz4X:741d1b42f6ec"
+    }
+   ]
+  },
+  {
+   "id": "leak-095",
+   "category": "Sprout spending key",
+   "layout": "plain, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sprout spending key",
+     "fingerprint": "SKxt6X:9b262b73ad52"
+    }
+   ]
+  },
+  {
+   "id": "leak-096",
+   "category": "Sprout spending key",
+   "layout": "env, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "Sprout spending key",
+     "fingerprint": "SKxpvz:6ed1e9d7fae5"
+    }
+   ]
+  },
+  {
+   "id": "leak-097",
+   "category": "Sprout spending key",
+   "layout": "yaml, mainnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet.yml"
+   ],
+   "found": [
+    {
+     "path": "wallet.yml",
+     "line": 3,
+     "kind": "Sprout spending key",
+     "fingerprint": "SKxof5:f235e66652dc"
+    }
+   ]
+  },
+  {
+   "id": "leak-098",
+   "category": "Sprout spending key",
+   "layout": "plain, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": [
+    {
+     "path": "notes.txt",
+     "line": 2,
+     "kind": "Sprout spending key",
+     "fingerprint": "ST1581:f656aa29f849"
+    }
+   ]
+  },
+  {
+   "id": "leak-099",
+   "category": "Sprout spending key",
+   "layout": "env, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "Sprout spending key",
+     "fingerprint": "ST164Q:a54fc053976d"
+    }
+   ]
+  },
+  {
+   "id": "leak-100",
+   "category": "Sprout spending key",
+   "layout": "yaml, testnet",
+   "leak": true,
+   "history": false,
+   "files": [
+    "wallet.yml"
+   ],
+   "found": [
+    {
+     "path": "wallet.yml",
+     "line": 3,
+     "kind": "Sprout spending key",
+     "fingerprint": "ST14c8:281977a80a23"
+    }
+   ]
+  },
+  {
+   "id": "leak-101",
+   "category": "wallet file",
+   "layout": "wallet.dat",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backups/wallet.dat"
+   ],
+   "found": [
+    {
+     "path": "backups/wallet.dat",
+     "line": 0,
+     "kind": "wallet file",
+     "fingerprint": "<bin>:ad93bb101f55"
+    }
+   ]
+  },
+  {
+   "id": "leak-102",
+   "category": "wallet file",
+   "layout": "ywallet.db",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backups/ywallet.db"
+   ],
+   "found": [
+    {
+     "path": "backups/ywallet.db",
+     "line": 0,
+     "kind": "wallet file",
+     "fingerprint": "<bin>:e8556f658d01"
+    }
+   ]
+  },
+  {
+   "id": "leak-103",
+   "category": "wallet file",
+   "layout": "zashi-wallet.db",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backups/zashi-wallet.db"
+   ],
+   "found": [
+    {
+     "path": "backups/zashi-wallet.db",
+     "line": 0,
+     "kind": "wallet file",
+     "fingerprint": "<bin>:28774ab12132"
+    }
+   ]
+  },
+  {
+   "id": "leak-104",
+   "category": "wallet file",
+   "layout": "zcash-wallet.dat",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backups/zcash-wallet.dat"
+   ],
+   "found": [
+    {
+     "path": "backups/zcash-wallet.dat",
+     "line": 0,
+     "kind": "wallet file",
+     "fingerprint": "<bin>:ba72773f04a9"
+    }
+   ]
+  },
+  {
+   "id": "leak-105",
+   "category": "wallet file",
+   "layout": "zecwallet-light-wallet.dat",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backups/zecwallet-light-wallet.dat"
+   ],
+   "found": [
+    {
+     "path": "backups/zecwallet-light-wallet.dat",
+     "line": 0,
+     "kind": "wallet file",
+     "fingerprint": "<bin>:a2323aeedc4a"
+    }
+   ]
+  },
+  {
+   "id": "leak-106",
+   "category": "wallet file",
+   "layout": "zecwallet-wallet.dat",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backups/zecwallet-wallet.dat"
+   ],
+   "found": [
+    {
+     "path": "backups/zecwallet-wallet.dat",
+     "line": 0,
+     "kind": "wallet file",
+     "fingerprint": "<bin>:2d06aa5c9382"
+    }
+   ]
+  },
+  {
+   "id": "leak-107",
+   "category": "wallet file",
+   "layout": "zingo-wallet.dat",
+   "leak": true,
+   "history": false,
+   "files": [
+    "backups/zingo-wallet.dat"
+   ],
+   "found": [
+    {
+     "path": "backups/zingo-wallet.dat",
+     "line": 0,
+     "kind": "wallet file",
+     "fingerprint": "<bin>:f2082f5ca6e4"
+    }
+   ]
+  },
+  {
+   "id": "leak-108",
+   "category": "Sapling extended spending key",
+   "layout": "committed then deleted",
+   "leak": true,
+   "history": true,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "Sapling extended spending key",
+     "fingerprint": "secret:32dba1a8a098",
+     "in_history": true
+    }
+   ]
+  },
+  {
+   "id": "leak-109",
+   "category": "seed phrase (24 words)",
+   "layout": "committed then deleted",
+   "leak": true,
+   "history": true,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "seed phrase",
+     "fingerprint": "key ve:68631b2ee755",
+     "in_history": true
+    }
+   ]
+  },
+  {
+   "id": "leak-110",
+   "category": "transparent private key (WIF)",
+   "layout": "committed then deleted",
+   "leak": true,
+   "history": true,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "transparent private key (WIF)",
+     "fingerprint": "L2NAPR:ebdc72d82d72",
+     "in_history": true
+    }
+   ]
+  },
+  {
+   "id": "leak-111",
+   "category": "BIP 32 extended private key",
+   "layout": "committed then deleted",
+   "leak": true,
+   "history": true,
+   "files": [
+    ".env"
+   ],
+   "found": [
+    {
+     "path": ".env",
+     "line": 2,
+     "kind": "BIP 32 extended private key",
+     "fingerprint": "tprv8Z:eb4eb30807ae",
+     "in_history": true
+    }
+   ]
+  },
+  {
+   "id": "neg-112",
+   "category": "broken checksum: Sapling extended spending key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-113",
+   "category": "broken checksum: Sapling extended spending key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-114",
+   "category": "broken checksum: Sapling extended spending key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-115",
+   "category": "broken checksum: Sapling extended spending key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-116",
+   "category": "broken checksum: Sapling spending key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-117",
+   "category": "broken checksum: Sapling spending key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-118",
+   "category": "broken checksum: Sapling spending key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-119",
+   "category": "broken checksum: Sapling spending key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-120",
+   "category": "broken checksum: Unified full viewing key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-121",
+   "category": "broken checksum: Unified full viewing key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-122",
+   "category": "broken checksum: Unified full viewing key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-123",
+   "category": "broken checksum: Unified full viewing key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-124",
+   "category": "broken checksum: Unified incoming viewing key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-125",
+   "category": "broken checksum: Unified incoming viewing key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-126",
+   "category": "broken checksum: Unified incoming viewing key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-127",
+   "category": "broken checksum: Unified incoming viewing key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-128",
+   "category": "broken checksum: Sapling extended full viewing key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-129",
+   "category": "broken checksum: Sapling extended full viewing key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-130",
+   "category": "broken checksum: Sapling extended full viewing key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-131",
+   "category": "broken checksum: Sapling extended full viewing key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-132",
+   "category": "broken checksum: Sapling incoming viewing key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-133",
+   "category": "broken checksum: Sapling incoming viewing key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-134",
+   "category": "broken checksum: Sapling incoming viewing key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-135",
+   "category": "broken checksum: Sapling incoming viewing key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-136",
+   "category": "broken checksum: BIP 32 extended private key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-137",
+   "category": "broken checksum: BIP 32 extended private key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-138",
+   "category": "broken checksum: BIP 32 extended private key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-139",
+   "category": "broken checksum: BIP 32 extended private key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-140",
+   "category": "broken checksum: transparent private key (WIF)",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-141",
+   "category": "broken checksum: transparent private key (WIF)",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-142",
+   "category": "broken checksum: transparent private key (WIF)",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-143",
+   "category": "broken checksum: transparent private key (WIF)",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-144",
+   "category": "broken checksum: transparent private key (WIF, uncompressed)",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-145",
+   "category": "broken checksum: transparent private key (WIF, uncompressed)",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-146",
+   "category": "broken checksum: transparent private key (WIF, uncompressed)",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-147",
+   "category": "broken checksum: transparent private key (WIF, uncompressed)",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-148",
+   "category": "broken checksum: Sprout spending key",
+   "layout": "last character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-149",
+   "category": "broken checksum: Sprout spending key",
+   "layout": "middle character, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-150",
+   "category": "broken checksum: Sprout spending key",
+   "layout": "last character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-151",
+   "category": "broken checksum: Sprout spending key",
+   "layout": "middle character, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    ".env"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-152",
+   "category": "broken checksum: seed phrase (12 words)",
+   "layout": "plain",
+   "leak": false,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-153",
+   "category": "broken checksum: seed phrase (12 words)",
+   "layout": "lines",
+   "leak": false,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-154",
+   "category": "broken checksum: seed phrase (15 words)",
+   "layout": "plain",
+   "leak": false,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-155",
+   "category": "broken checksum: seed phrase (15 words)",
+   "layout": "lines",
+   "leak": false,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-156",
+   "category": "broken checksum: seed phrase (18 words)",
+   "layout": "plain",
+   "leak": false,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-157",
+   "category": "broken checksum: seed phrase (18 words)",
+   "layout": "lines",
+   "leak": false,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-158",
+   "category": "broken checksum: seed phrase (21 words)",
+   "layout": "plain",
+   "leak": false,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-159",
+   "category": "broken checksum: seed phrase (21 words)",
+   "layout": "lines",
+   "leak": false,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-160",
+   "category": "broken checksum: seed phrase (24 words)",
+   "layout": "plain",
+   "leak": false,
+   "history": false,
+   "files": [
+    "notes.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-161",
+   "category": "broken checksum: seed phrase (24 words)",
+   "layout": "lines",
+   "leak": false,
+   "history": false,
+   "files": [
+    "backup.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-162",
+   "category": "prose",
+   "layout": "sentence 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-163",
+   "category": "prose",
+   "layout": "sentence 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-164",
+   "category": "prose",
+   "layout": "sentence 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-165",
+   "category": "prose",
+   "layout": "sentence 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-166",
+   "category": "prose",
+   "layout": "sentence 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-167",
+   "category": "prose",
+   "layout": "sentence 6",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-168",
+   "category": "prose",
+   "layout": "sentence 7",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-169",
+   "category": "prose",
+   "layout": "sentence 8",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-170",
+   "category": "prose",
+   "layout": "sentence 9",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-171",
+   "category": "prose",
+   "layout": "sentence 10",
+   "leak": false,
+   "history": false,
+   "files": [
+    "README.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-172",
+   "category": "list-word prose",
+   "layout": "run 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "words.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-173",
+   "category": "list-word prose",
+   "layout": "run 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "words.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-174",
+   "category": "list-word prose",
+   "layout": "run 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "words.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-175",
+   "category": "list-word prose",
+   "layout": "run 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "words.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-176",
+   "category": "list-word prose",
+   "layout": "run 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "words.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-177",
+   "category": "prose",
+   "layout": "paragraph 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-178",
+   "category": "prose",
+   "layout": "paragraph 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-179",
+   "category": "prose",
+   "layout": "paragraph 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-180",
+   "category": "prose",
+   "layout": "paragraph 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-181",
+   "category": "prose",
+   "layout": "paragraph 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-182",
+   "category": "prose",
+   "layout": "paragraph 6",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-183",
+   "category": "prose",
+   "layout": "paragraph 7",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-184",
+   "category": "prose",
+   "layout": "paragraph 8",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-185",
+   "category": "prose",
+   "layout": "paragraph 9",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-186",
+   "category": "prose",
+   "layout": "paragraph 10",
+   "leak": false,
+   "history": false,
+   "files": [
+    "doc.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-187",
+   "category": "public address",
+   "layout": "transparent P2PKH, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-188",
+   "category": "public address",
+   "layout": "transparent P2SH, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-189",
+   "category": "public address",
+   "layout": "Sapling, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-190",
+   "category": "public address",
+   "layout": "TEX, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-191",
+   "category": "public address",
+   "layout": "unified, mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-192",
+   "category": "payment link",
+   "layout": "mainnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "invoice.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-193",
+   "category": "payment link",
+   "layout": "mainnet, unified",
+   "leak": false,
+   "history": false,
+   "files": [
+    "invoice.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-194",
+   "category": "public address",
+   "layout": "transparent P2PKH, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-195",
+   "category": "public address",
+   "layout": "transparent P2SH, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-196",
+   "category": "public address",
+   "layout": "Sapling, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-197",
+   "category": "public address",
+   "layout": "TEX, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-198",
+   "category": "public address",
+   "layout": "unified, testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "PAYMENTS.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-199",
+   "category": "payment link",
+   "layout": "testnet",
+   "leak": false,
+   "history": false,
+   "files": [
+    "invoice.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-200",
+   "category": "payment link",
+   "layout": "testnet, unified",
+   "leak": false,
+   "history": false,
+   "files": [
+    "invoice.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-201",
+   "category": "txid",
+   "layout": "txid 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-202",
+   "category": "txid",
+   "layout": "txid 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-203",
+   "category": "txid",
+   "layout": "txid 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-204",
+   "category": "txid",
+   "layout": "txid 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-205",
+   "category": "txid",
+   "layout": "txid 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-206",
+   "category": "txid",
+   "layout": "txid 6",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-207",
+   "category": "txid",
+   "layout": "txid 7",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-208",
+   "category": "txid",
+   "layout": "txid 8",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-209",
+   "category": "txid",
+   "layout": "txid 9",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-210",
+   "category": "txid",
+   "layout": "txid 10",
+   "leak": false,
+   "history": false,
+   "files": [
+    "txs.log"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-211",
+   "category": "hash",
+   "layout": "sha256 hex 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "SHA256SUMS"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-212",
+   "category": "hash",
+   "layout": "sha512 base64 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "package-lock.json"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-213",
+   "category": "hash",
+   "layout": "git commit 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "CHANGELOG.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-214",
+   "category": "hash",
+   "layout": "base58 random 51 1",
+   "leak": false,
+   "history": false,
+   "files": [
+    "ids.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-215",
+   "category": "hash",
+   "layout": "sha256 hex 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "SHA256SUMS"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-216",
+   "category": "hash",
+   "layout": "sha512 base64 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "package-lock.json"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-217",
+   "category": "hash",
+   "layout": "git commit 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "CHANGELOG.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-218",
+   "category": "hash",
+   "layout": "base58 random 51 2",
+   "leak": false,
+   "history": false,
+   "files": [
+    "ids.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-219",
+   "category": "hash",
+   "layout": "sha256 hex 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "SHA256SUMS"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-220",
+   "category": "hash",
+   "layout": "sha512 base64 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "package-lock.json"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-221",
+   "category": "hash",
+   "layout": "git commit 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "CHANGELOG.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-222",
+   "category": "hash",
+   "layout": "base58 random 51 3",
+   "leak": false,
+   "history": false,
+   "files": [
+    "ids.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-223",
+   "category": "hash",
+   "layout": "sha256 hex 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "SHA256SUMS"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-224",
+   "category": "hash",
+   "layout": "sha512 base64 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "package-lock.json"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-225",
+   "category": "hash",
+   "layout": "git commit 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "CHANGELOG.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-226",
+   "category": "hash",
+   "layout": "base58 random 51 4",
+   "leak": false,
+   "history": false,
+   "files": [
+    "ids.txt"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-227",
+   "category": "hash",
+   "layout": "sha256 hex 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "SHA256SUMS"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-228",
+   "category": "hash",
+   "layout": "sha512 base64 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "package-lock.json"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-229",
+   "category": "hash",
+   "layout": "git commit 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "CHANGELOG.md"
+   ],
+   "found": []
+  },
+  {
+   "id": "neg-230",
+   "category": "hash",
+   "layout": "base58 random 51 5",
+   "leak": false,
+   "history": false,
+   "files": [
+    "ids.txt"
+   ],
+   "found": []
+  }
+ ]
+}

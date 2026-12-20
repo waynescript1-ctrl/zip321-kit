@@ -215,4 +215,58 @@ def keyscan(path: str = ".", history: bool = False, seed_words: int = SEED_WORDS
     return kept, len(hits) - len(kept)
 
 
-__all__ = ["ALLOW_FILE", "Hit", "fingerprint", "keyscan", "load_allow", "scan_blob"]
+def _gh_escape(s: str, prop: bool = False) -> str:
+    s = s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return s.replace(":", "%3A").replace(",", "%2C") if prop else s
+
+
+def format_github(hits: list[Hit], prefix: str = "") -> list[str]:
+    """GitHub Actions workflow commands: one ``::error file=...,line=...::kind fingerprint`` per finding.
+
+    ``prefix`` is prepended to each path so it is relative to the repository root (when PATH is a subdirectory).
+    A history hit names the commit in the message; a wallet file (line 0) is annotated on line 1.
+    """
+    out = []
+    for h in hits:
+        path = f"{prefix.rstrip('/')}/{h.path}" if prefix and prefix not in (".", "./") else h.path
+        msg = f"{h.kind} {h.fingerprint}" + (f" (in commit {h.commit}, still in history)" if h.commit else "")
+        out.append(f"::error file={_gh_escape(path, True)},line={max(h.line, 1)},"
+                   f"title={_gh_escape('zip321 keyscan', True)}::{_gh_escape(msg)}")
+    return out
+
+
+def to_sarif(hits: list[Hit], prefix: str = "") -> dict:
+    """SARIF 2.1.0 (GitHub code scanning, GitLab, VS Code SARIF viewer). One rule per kind; the key is never included."""
+    from . import __version__
+
+    kinds = sorted({h.kind for h in hits})
+    rule_id = {k: "zcash-" + re.sub(r"[^a-z0-9]+", "-", k.lower()).strip("-") for k in kinds}
+    results = []
+    for h in hits:
+        path = f"{prefix.rstrip('/')}/{h.path}" if prefix and prefix not in (".", "./") else h.path
+        text = f"{h.kind} {h.fingerprint}" + (f" (in commit {h.commit}, still in history)" if h.commit else "")
+        results.append({
+            "ruleId": rule_id[h.kind],
+            "level": "error",
+            "message": {"text": text},
+            "locations": [{"physicalLocation": {"artifactLocation": {"uri": path},
+                                                "region": {"startLine": max(h.line, 1)}}}],
+            "partialFingerprints": {"zip321KeyFingerprint/v1": h.fingerprint.rsplit(":", 1)[-1]},
+            **({"properties": {"commit": h.commit}} if h.commit else {}),
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "zip321 keyscan", "version": __version__,
+                "informationUri": "https://github.com/waynescript1-ctrl/zip321-kit",
+                "rules": [{"id": rule_id[k], "name": rule_id[k], "shortDescription": {"text": f"Zcash secret: {k}"},
+                           "defaultConfiguration": {"level": "error"}} for k in kinds],
+            }},
+            "results": results,
+        }],
+    }
+
+
+__all__ = ["ALLOW_FILE", "Hit", "fingerprint", "format_github", "keyscan", "load_allow", "scan_blob", "to_sarif"]

@@ -1,0 +1,37 @@
+zip321 keyscan-bench, seed 20261220: 230 generated cases
+keyscan: 111/111 leaks found, 0/119 look-alikes flagged (false positives)
+
+leaks by kind (found/total):
+  seed phrase: 41/41
+  Sapling extended spending key: 11/11
+  Sapling spending key: 4/4
+  Unified full viewing key: 6/6
+  Unified incoming viewing key: 4/4
+  Sapling extended full viewing key: 4/4
+  Sapling incoming viewing key: 4/4
+  BIP 32 extended private key: 11/11
+  transparent private key (WIF): 7/7
+  transparent private key (WIF, uncompressed): 6/6
+  Sprout spending key: 6/6
+  wallet file: 7/7
+
+look-alikes by class (flagged/total):
+  broken checksum: Sapling extended spending key: 0/4
+  broken checksum: Sapling spending key: 0/4
+  broken checksum: Unified full viewing key: 0/4
+  broken checksum: Unified incoming viewing key: 0/4
+  broken checksum: Sapling extended full viewing key: 0/4
+  broken checksum: Sapling incoming viewing key: 0/4
+  broken checksum: BIP 32 extended private key: 0/4
+  broken checksum: transparent private key (WIF): 0/4
+  broken checksum: transparent private key (WIF, uncompressed): 0/4
+  broken checksum: Sprout spending key: 0/4
+  broken checksum: seed phrase: 0/10
+  prose: 0/20
+  list-word prose: 0/5
+  public address: 0/10
+  payment link: 0/4
+  txid: 0/10
+  hash: 0/20
+
+other scanners: none installed: neither gitleaks nor trufflehog is on PATH, so none was run (nothing is downloaded)
