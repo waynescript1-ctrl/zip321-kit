@@ -1,0 +1,40 @@
+zip321 monitor --consensus, live run, 2026-12-20 (UTC times in each report)
+Host: Windows 11, Python 3.13.5, no third-party packages. Read-only: GetLatestBlock + GetBlock per server,
+one GET per network to the cipherscan explorer API. No keys, no wallet.
+
+Mainnet: three operators answer (zec.rocks and its four regional mirrors, stardust.rest with two,
+mysideoftheweb.com). Testnet: one lightwalletd operator (zec.rocks), so the explorer is the second source.
+
+$ python -m zip321 monitor --consensus --timeout 20 \
+      --explorer "main=https://api.mainnet.cipherscan.app/api/block/{height}" \
+      --explorer "test=https://api.testnet.cipherscan.app/api/block/{height}"
+zip321 monitor --consensus  2026-12-20T06:52:58Z  max lag 3, compared 2 blocks below the lowest near tip
+[main] block 3695878: 3 independent source(s), one hash
+  endpoint                         operator                     tip  hash at 3695878
+  zec.rocks:443                    zec.rocks                3695880  0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+  na.zec.rocks:443                 zec.rocks                3695881  0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+  eu.zec.rocks:443                 zec.rocks                3695881  0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+  ap.zec.rocks:443                 zec.rocks                3695881  0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+  sa.zec.rocks:443                 zec.rocks                3695880  0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+  zcash.mysideoftheweb.com:9067    mysideoftheweb.com       3684999  -
+      problem: 10882 blocks behind the highest tip: stalled or withholding blocks
+      checked: its tip block 3684999 is 000000000070aaef…, zec.rocks:443 has the same: same chain, only behind
+  eu.zec.stardust.rest:443         stardust.rest            3695881  0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+  us.zec.stardust.rest:443         stardust.rest            3695881  0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+  explorer api.mainnet.cipherscan.app                                0000000000d31401a4012c2517ee133c8c1564a43ef72d178f0853b8b54134dd
+[test] block 4765024: 2 independent source(s), one hash
+  endpoint                         operator                     tip  hash at 4765024
+  testnet.zec.rocks:443            zec.rocks                4765026  00005a1e49af983615222896d73d688e2dd6723110c3dda4652eb18577e94090
+  explorer api.testnet.cipherscan.app                                00005a1e49af983615222896d73d688e2dd6723110c3dda4652eb18577e94090
+PROBLEM: see above (exit 1)
+(exit 1)
+
+Without the explorer, testnet has a single source and the check says so:
+$ python -m zip321 monitor --consensus --network test
+zip321 monitor --consensus  2026-12-20T06:52:59Z  max lag 3, compared 2 blocks below the lowest near tip
+[test] block 4765024: 1 independent source(s), one hash
+  endpoint                         operator                     tip  hash at 4765024
+  testnet.zec.rocks:443            zec.rocks                4765026  00005a1e49af983615222896d73d688e2dd6723110c3dda4652eb18577e94090
+  problem: only 1 source answered at block 4765024: no independent confirmation (add --explorer or --endpoint)
+PROBLEM: see above (exit 1)
+(exit 1)

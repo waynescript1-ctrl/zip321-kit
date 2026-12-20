@@ -28,7 +28,8 @@ SERVICE_PATH = "/cash.z.wallet.sdk.rpc.CompactTxStreamer/GetLightdInfo"
 # regional mirrors are the ones wallets list). mainnet.lightwalletd.com, lwd1/lwd2.zcash-infra.com
 # and lightwalletd(.testnet).electriccoin.co no longer resolve in DNS; testnet.lightwalletd.com:9067
 # timed out; zaino.unsafe.zec.rocks answers HTTP/2 but with 'no available server', not gRPC.
-# Any of them can be checked with --endpoint.
+# Any of them can be checked with --endpoint. Three operators (zec.rocks, mysideoftheweb.com, stardust.rest)
+# answer on mainnet; testnet has one (zec.rocks), so `--consensus` on testnet needs an explorer as second source.
 DEFAULT_ENDPOINTS: tuple[tuple[str, int, str], ...] = (
     ("zec.rocks", 443, "main"),
     ("na.zec.rocks", 443, "main"),
@@ -36,11 +37,13 @@ DEFAULT_ENDPOINTS: tuple[tuple[str, int, str], ...] = (
     ("ap.zec.rocks", 443, "main"),
     ("sa.zec.rocks", 443, "main"),
     ("zcash.mysideoftheweb.com", 9067, "main"),
+    ("eu.zec.stardust.rest", 443, "main"),
+    ("us.zec.stardust.rest", 443, "main"),
     ("testnet.zec.rocks", 443, "test"),
 )
 
 PREFACE = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
-DATA, HEADERS, RST_STREAM, SETTINGS, PING, GOAWAY = 0x0, 0x1, 0x3, 0x4, 0x6, 0x7
+DATA, HEADERS, RST_STREAM, SETTINGS, PING, GOAWAY, WINDOW_UPDATE = 0x0, 0x1, 0x3, 0x4, 0x6, 0x7, 0x8
 END_STREAM, ACK, END_HEADERS = 0x1, 0x1, 0x4
 
 
@@ -75,15 +78,15 @@ def hpack_literal(headers: list[tuple[str, str]]) -> bytes:
     return bytes(out)
 
 
-def request_bytes(host: str, tls: bool = True) -> bytes:
-    """Everything the client sends: preface, SETTINGS, HEADERS and one DATA frame (empty message)."""
+def request_bytes(host: str, tls: bool = True, path: str = SERVICE_PATH, message: bytes = b"") -> bytes:
+    """Everything the client sends: preface, SETTINGS, HEADERS and one DATA frame (one gRPC message)."""
     block = hpack_literal([
-        (":method", "POST"), (":scheme", "https" if tls else "http"), (":path", SERVICE_PATH),
+        (":method", "POST"), (":scheme", "https" if tls else "http"), (":path", path),
         (":authority", host), ("content-type", "application/grpc"), ("te", "trailers"),
         ("user-agent", "zip321-kit-monitor"),
     ])
     return (PREFACE + frame(SETTINGS, 0, 0) + frame(HEADERS, END_HEADERS, 1, block)
-            + frame(DATA, END_STREAM, 1, b"\x00\x00\x00\x00\x00"))
+            + frame(DATA, END_STREAM, 1, b"\x00" + struct.pack(">I", len(message)) + message))
 
 
 def _varint(buf: bytes, i: int) -> tuple[int, int]:
@@ -174,12 +177,18 @@ def read_reply(recv, send) -> bytes:
             body += payload
             if flags & END_STREAM:
                 return body
+            if payload:  # give the window back, so a reply over 64 KiB is not stalled
+                inc = struct.pack(">I", len(payload))
+                try:
+                    send(frame(WINDOW_UPDATE, 0, 0, inc) + frame(WINDOW_UPDATE, 0, 1, inc))
+                except OSError:  # best effort: a server that already sent everything may have closed
+                    pass
         elif stream == 1 and ftype == HEADERS and flags & END_STREAM:
             return body
 
 
-def get_lightd_info(host: str, port: int, timeout: float = 10.0, tls: bool = True) -> dict:
-    """One GetLightdInfo call. Raises ProbeError or OSError."""
+def grpc_call(host: str, port: int, path: str, message: bytes = b"", timeout: float = 10.0, tls: bool = True) -> bytes:
+    """One unary gRPC call; returns the reply message bytes. Raises ProbeError or OSError."""
     raw = socket.create_connection((host, port), timeout=timeout)
     try:
         if tls:
@@ -191,11 +200,102 @@ def get_lightd_info(host: str, port: int, timeout: float = 10.0, tls: bool = Tru
         else:
             sock = raw
         sock.settimeout(timeout)
-        sock.sendall(request_bytes(host, tls))
+        sock.sendall(request_bytes(host, tls, path, message))
         body = read_reply(sock.recv, sock.sendall)
-        return decode_lightd_info(grpc_message(body))
+        return grpc_message(body)
     finally:
         raw.close()
+
+
+def get_lightd_info(host: str, port: int, timeout: float = 10.0, tls: bool = True) -> dict:
+    """One GetLightdInfo call. Raises ProbeError or OSError."""
+    return decode_lightd_info(grpc_call(host, port, SERVICE_PATH, b"", timeout, tls))
+
+
+# --- other read-only calls: GetLatestBlock, GetBlock, GetTransaction (service.proto) ---------------
+
+RPC = "/cash.z.wallet.sdk.rpc.CompactTxStreamer/"
+
+
+def _pb_varint(n: int) -> bytes:
+    out = bytearray()
+    while n >= 0x80:
+        out.append(n & 0x7F | 0x80)
+        n >>= 7
+    out.append(n)
+    return bytes(out)
+
+
+def pb_fields(msg: bytes) -> dict[int, list]:
+    """Every field of a protobuf message: number -> list of values (varints as int, the rest as bytes)."""
+    out: dict[int, list] = {}
+    i = 0
+    while i < len(msg):
+        key, i = _varint(msg, i)
+        num, wire = key >> 3, key & 7
+        if wire == 0:
+            val, i = _varint(msg, i)
+        elif wire == 2:
+            ln, i = _varint(msg, i)
+            if i + ln > len(msg):
+                raise ProbeError("truncated protobuf field")
+            val, i = msg[i:i + ln], i + ln
+        elif wire == 1:
+            val, i = msg[i:i + 8], i + 8
+        elif wire == 5:
+            val, i = msg[i:i + 4], i + 4
+        else:
+            raise ProbeError(f"unsupported protobuf wire type {wire}")
+        out.setdefault(num, []).append(val)
+    return out
+
+
+def block_id(height: int) -> bytes:
+    """BlockID {uint64 height = 1}."""
+    return b"\x08" + _pb_varint(height)
+
+
+def tx_filter(txid_hex: str) -> bytes:
+    """TxFilter {bytes hash = 3}: the txid in the byte order lightwalletd expects (reversed from the display hex)."""
+    raw = bytes.fromhex(txid_hex)
+    if len(raw) != 32:
+        raise ValueError("a txid is 32 bytes (64 hex)")
+    return b"\x1a\x20" + raw[::-1]
+
+
+def decode_block_id(msg: bytes) -> dict:
+    f = pb_fields(msg)
+    return {"height": f.get(1, [0])[0], "hash": f.get(2, [b""])[0][::-1].hex()}
+
+
+def decode_compact_block(msg: bytes) -> dict:
+    """CompactBlock: height (2), hash (3), prevHash (4), vtx (7, each CompactTx with hash 2); hashes as display hex."""
+    f = pb_fields(msg)
+    txids = []
+    for vtx in f.get(7, []):
+        h = pb_fields(vtx).get(2, [b""])[0]
+        txids.append(h[::-1].hex())
+    return {"height": f.get(2, [0])[0], "hash": f.get(3, [b""])[0][::-1].hex(),
+            "prev_hash": f.get(4, [b""])[0][::-1].hex(), "txids": txids}
+
+
+def get_latest_block(host: str, port: int, timeout: float = 10.0, tls: bool = True, call=None) -> dict:
+    """GetLatestBlock(ChainSpec {}) -> {height, hash}."""
+    return decode_block_id((call or grpc_call)(host, port, RPC + "GetLatestBlock", b"", timeout, tls))
+
+
+def get_block(host: str, port: int, height: int, timeout: float = 10.0, tls: bool = True, call=None) -> dict:
+    """GetBlock(BlockID {height}) -> the compact block's height, hash, previous hash and txids."""
+    return decode_compact_block((call or grpc_call)(host, port, RPC + "GetBlock", block_id(height), timeout, tls))
+
+
+def get_transaction(host: str, port: int, txid_hex: str, timeout: float = 10.0, tls: bool = True, call=None) -> dict:
+    """GetTransaction(TxFilter {hash}) -> {height, size} of the raw transaction (RawTransaction data 1, height 2)."""
+    f = pb_fields((call or grpc_call)(host, port, RPC + "GetTransaction", tx_filter(txid_hex), timeout, tls))
+    data = f.get(1, [b""])[0]
+    if not data:
+        raise ProbeError("the server returned no transaction")
+    return {"height": f.get(2, [0])[0], "size": len(data)}
 
 
 # --- monitoring ----------------------------------------------------------------------------------
@@ -331,5 +431,150 @@ def to_json(report: dict) -> str:
     return json.dumps(report, ensure_ascii=False, indent=2)
 
 
-__all__ = ["DEFAULT_ENDPOINTS", "Endpoint", "ProbeError", "Result", "assess", "decode_lightd_info",
-           "format_report", "get_lightd_info", "probe", "run_once"]
+# --- consensus across independent operators ---------------------------------------------------------
+
+def operator_of(host: str) -> str:
+    """The operator an endpoint belongs to, by registrable domain: na.zec.rocks and eu.zec.rocks are one operator."""
+    parts = host.lower().rstrip(".").split(".")
+    if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in ("co", "com", "net", "org", "ac", "gov", "edu"):
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:]) if len(parts) >= 2 else host
+
+
+def consensus_once(endpoints: list[Endpoint], timeout: float = 10.0, max_lag: int = 3, depth: int = 2,
+                   explorers: dict[str, str] | None = None, call=None, fetch=None) -> dict:
+    """Ask every endpoint for its tip, then for the block at one common height per network, and compare hashes.
+
+    The common height is the lowest tip among endpoints within ``max_lag`` of the highest, minus ``depth``
+    (so a block one server has just seen is not compared yet). Endpoints are grouped by operator
+    (registrable domain); a network is in agreement when every answering endpoint gives the same hash. A
+    different hash at the same height is a fork or a server on a stale branch; an endpoint more than
+    ``max_lag`` behind is reported as stalled (or withholding blocks). ``explorers`` maps a network to a URL
+    template with ``{height}`` that returns JSON with a ``hash`` field: a source that is not lightwalletd.
+    """
+    def tip(ep):
+        try:
+            return ep, get_latest_block(ep.host, ep.port, timeout, ep.tls, call=call), None
+        except (OSError, ProbeError, ValueError) as exc:
+            return ep, None, f"{type(exc).__name__}: {exc or type(exc).__name__}"
+
+    with ThreadPoolExecutor(max_workers=max(1, len(endpoints))) as pool:
+        tips = list(pool.map(tip, endpoints))
+    nets: dict[str, dict] = {}
+    for ep, t, err in tips:
+        n = nets.setdefault(ep.network, {"endpoints": []})
+        n["endpoints"].append({"endpoint": ep.name, "operator": operator_of(ep.host), "tip": t and t["height"],
+                               "tip_hash": t and t["hash"], "error": err, "hash": None, "problems": [],
+                               "behind_check": None})
+    for net, n in nets.items():
+        live = [e for e in n["endpoints"] if e["tip"] is not None]
+        if not live:
+            n.update(height=None, agree=False, operators=0, problems=["no endpoint answered"])
+            continue
+        top = max(e["tip"] for e in live)
+        near = [e for e in live if top - e["tip"] <= max_lag]
+        h = min(e["tip"] for e in near) - depth
+        n["height"] = h
+
+        def at(e):
+            ep = next(x for x in endpoints if x.name == e["endpoint"] and x.network == net)
+            if e["tip"] < h:
+                return e, None, "behind the compared height"
+            try:
+                return e, get_block(ep.host, ep.port, h, timeout, ep.tls, call=call)["hash"], None
+            except (OSError, ProbeError, ValueError) as exc:
+                return e, None, f"{type(exc).__name__}: {exc}"
+
+        with ThreadPoolExecutor(max_workers=max(1, len(live))) as pool:
+            for e, hsh, err in pool.map(at, live):
+                e["hash"] = hsh
+                if err and e["tip"] >= h:
+                    e["problems"].append(f"no block {h}: {err}")
+        ref = next((x for x in endpoints if x.network == net and any(
+            e["endpoint"] == x.name and e["hash"] for e in n["endpoints"])), None)
+        for e in n["endpoints"]:
+            if e["error"]:
+                e["problems"].append("down")
+            elif top - e["tip"] > max_lag:
+                e["problems"].append(f"{top - e['tip']} blocks behind the highest tip: stalled or withholding blocks")
+                if ref is not None and e["tip_hash"]:
+                    try:  # same chain, only behind? Ask a server that is up to date for the lagging one's tip block.
+                        theirs = get_block(ref.host, ref.port, e["tip"], timeout, ref.tls, call=call)["hash"]
+                    except (OSError, ProbeError, ValueError) as exc:
+                        e["behind_check"] = f"{ref.name}: {type(exc).__name__}: {exc}"
+                    else:
+                        same = theirs == e["tip_hash"]
+                        e["behind_check"] = (f"its tip block {e['tip']} is {e['tip_hash'][:16]}…, {ref.name} has "
+                                             + ("the same: same chain, only behind" if same else f"{theirs[:16]}…"))
+                        if not same:
+                            e["problems"].append(f"its tip block {e['tip']} is not the block {ref.name} has at that "
+                                                 "height: another branch")
+        if explorers and explorers.get(net):
+            url = explorers[net].format(height=h)
+            try:
+                doc = (fetch or _fetch_json)(url, timeout)
+                n["explorer"] = {"url": url, "hash": doc.get("hash") or doc.get("blockHash"), "error": None}
+            except (OSError, ValueError) as exc:
+                n["explorer"] = {"url": url, "hash": None, "error": f"{type(exc).__name__}: {exc}"}
+        votes: dict[str, set] = {}
+        for e in n["endpoints"]:
+            if e["hash"]:
+                votes.setdefault(e["hash"], set()).add(e["operator"])
+        ex = n.get("explorer")
+        if ex and ex["hash"]:
+            votes.setdefault(ex["hash"], set()).add("explorer:" + url.split("/")[2])
+        n["hashes"] = {k: sorted(v) for k, v in votes.items()}
+        majority = max(votes, key=lambda k: len(votes[k])) if votes else None
+        n["majority_hash"] = majority
+        for e in n["endpoints"]:
+            if e["hash"] and e["hash"] != majority:
+                e["problems"].append(f"block {h} hash {e['hash'][:16]}… differs from {majority[:16]}… "
+                                     f"({len(votes[majority])} operator(s)): fork or stale branch")
+        ops = set().union(*votes.values()) if votes else set()
+        n["operators"] = len(ops)
+        n["agree"] = len(votes) == 1
+        n["problems"] = [] if len(ops) >= 2 else [f"only {len(ops)} source answered at block {h}: "
+                                                  "no independent confirmation (add --explorer or --endpoint)"]
+        if len(votes) > 1:
+            n["problems"].append(f"{len(votes)} different hashes at block {h}")
+    ok = all(not n["problems"] and not any(e["problems"] for e in n["endpoints"]) for n in nets.values())
+    return {"checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "max_lag": max_lag,
+            "depth": depth, "ok": ok, "networks": nets}
+
+
+def _fetch_json(url: str, timeout: float) -> dict:
+    import urllib.request
+
+    req = urllib.request.Request(url, headers={"User-Agent": "zip321-kit", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - URL template given by the user
+        return json.loads(r.read().decode("utf-8"))
+
+
+def format_consensus(rep: dict) -> str:
+    lines = [f"zip321 monitor --consensus  {rep['checked_at']}  max lag {rep['max_lag']}, compared {rep['depth']} "
+             "blocks below the lowest near tip"]
+    for net, n in sorted(rep["networks"].items()):
+        lines.append(f"[{net}] block {n.get('height')}: {n.get('operators', 0)} independent source(s), "
+                     + ("one hash" if n.get("agree") else f"{len(n.get('hashes', {}))} hashes"))
+        lines.append(f"  {'endpoint':32} {'operator':22} {'tip':>9}  hash at {n.get('height')}")
+        for e in n["endpoints"]:
+            hsh = e["hash"] or "-"
+            lines.append(f"  {e['endpoint']:32} {e['operator']:22} {str(e['tip'] or '-'):>9}  {hsh}"
+                         + (f"  ({e['error']})" if e["error"] else ""))
+            for p in e["problems"]:
+                lines.append(f"      problem: {p}")
+            if e.get("behind_check"):
+                lines.append(f"      checked: {e['behind_check']}")
+        ex = n.get("explorer")
+        if ex:
+            lines.append(f"  {'explorer ' + ex['url'].split('/')[2]:55} {' ':>9}  {ex['hash'] or ex['error']}")
+        for p in n.get("problems", []):
+            lines.append(f"  problem: {p}")
+    lines.append("AGREE: every answering server gives the same block hash" if rep["ok"]
+                 else "PROBLEM: see above (exit 1)")
+    return "\n".join(lines)
+
+
+__all__ = ["DEFAULT_ENDPOINTS", "Endpoint", "ProbeError", "Result", "assess", "consensus_once", "decode_lightd_info",
+           "format_consensus", "format_report", "get_block", "get_latest_block", "get_lightd_info", "get_transaction",
+           "grpc_call", "operator_of", "probe", "run_once"]

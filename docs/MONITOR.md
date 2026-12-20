@@ -10,6 +10,7 @@ python -m zip321 monitor --network main --max-lag 5
 python -m zip321 monitor --endpoint testnet.zec.rocks:443:test --json
 python -m zip321 monitor --watch 60            # every 60 s until Ctrl+C; with --json one line per run
 python -m zip321 monitor --lang kk             # the table in Kazakh (or ru); JSON stays English
+python -m zip321 monitor --consensus           # same block hash on every server and operator? (below)
 ```
 
 ## What it does
@@ -41,6 +42,8 @@ Servers that answered on 2026-12-20:
 | ap.zec.rocks:443 | main |
 | sa.zec.rocks:443 | main |
 | zcash.mysideoftheweb.com:9067 | main |
+| eu.zec.stardust.rest:443 | main |
+| us.zec.stardust.rest:443 | main |
 | testnet.zec.rocks:443 | test |
 
 Checked the same day and left out of the defaults: `mainnet.lightwalletd.com`,
@@ -57,14 +60,53 @@ local lightwalletd or Zaino on regtest).
 3684999, 10708 blocks (about 9 days) behind them, in two runs 30 s apart; in an earlier run it
 timed out. A wallet configured with that server would sync to a 9-day-old chain tip.
 
+## Consensus across operators (`--consensus`)
+
+Height alone does not show a server that serves another branch (a fork it did not leave, or a chain
+someone fed it) or one that stopped passing new blocks on. `--consensus` asks each server two read-only
+questions, `GetLatestBlock` and `GetBlock` at one common height, and compares the block hashes:
+
+```
+python -m zip321 monitor --consensus
+python -m zip321 monitor --consensus --explorer "main=https://api.mainnet.cipherscan.app/api/block/{height}" \
+                                     --explorer "test=https://api.testnet.cipherscan.app/api/block/{height}"
+```
+
+* The compared height is the lowest tip among the servers within `--max-lag` of the highest, minus
+  `--depth` (default 2), so a block that one server has just seen is not compared yet.
+* Servers are grouped by **operator**, the registrable domain (`na.zec.rocks` and `eu.zec.rocks` are one
+  operator). Agreement among mirrors of one operator is not independent; the report counts independent
+  sources and fails if fewer than two answered.
+* `--explorer NET=URL` adds a source that is not lightwalletd: any URL template with `{height}` that
+  returns JSON with a `hash` field (the cipherscan API does).
+* A server more than `--max-lag` behind is reported as stalled or withholding blocks; the tool then asks
+  an up-to-date server for the block at the lagging server's tip and says whether it is the same chain,
+  only behind, or another branch.
+* Exit 1 on a different hash, a stalled or down server, or a single source. `--json` and `--watch`
+  work as above.
+
+Live run: [docs/runs/consensus-2026-12-20.txt](runs/consensus-2026-12-20.txt). Mainnet: zec.rocks (five
+servers), stardust.rest (two) and the cipherscan explorer gave the same hash at block 3695878;
+`zcash.mysideoftheweb.com` is 10882 blocks behind and its tip block is the one zec.rocks has at that
+height, so it is on the same chain, only stalled. Testnet: one lightwalletd operator answers
+(testnet.zec.rocks); with the explorer as second source the hashes agree, without it the check reports
+no independent confirmation.
+
+What this is and is not, for decentralization: it measures how many independent operators serve the
+chain and whether they agree. It does not add one: no node or lightwalletd was deployed for this
+repository (in Kazakhstan or elsewhere). The operator grouping is by domain name; two domains run by one
+party count as two.
+
 ## Limits
 
 * The reference height is the highest among the endpoints checked, not a node of your own. If every
   server is behind by the same amount the tool will not see it; add your own node with `--endpoint`.
-* It checks reachability and height only. It does not fetch blocks or check that their contents
-  are correct.
+* Without `--consensus` it checks reachability and height only. With it, block hashes at one height;
+  it does not validate block contents or proof of work.
 * Response headers and trailers are not decoded (HPACK Huffman is not implemented), so a gRPC
   error status shows as "reply is not a gRPC message" or an empty reply, not as its code.
 
 Tests (fakes, no outside network): [tests/test_monitor.py](../tests/test_monitor.py), including
-a full call over a socket to a fake server on 127.0.0.1.
+a full call over a socket to a fake server on 127.0.0.1, and [tests/test_consensus.py](../tests/test_consensus.py)
+(agreement, a fork, a lagging server on the same chain and on another branch, a single operator, an
+explorer as second source).
