@@ -1,0 +1,13 @@
+{
+  "ciphersuite": "FROST(Pallas, BLAKE2b-512)",
+  "format": "ashyq-frost-group/1",
+  "group_vk": "cf9830bb2ab6130ecf63febea4e2076cc6b87d8bdee83cbfec17cb9fa0772627",
+  "keygen": "dkg",
+  "n": 3,
+  "threshold": 2,
+  "verifying_shares": {
+    "1": "ddc9bc075581b14fc44f52117a7868914a881370391f76c72e6ebca6c5a9e1b1",
+    "2": "9c73d824dd5f0b179da6dd06876d4da938aae4a2abbce5e49beaa96a37187899",
+    "3": "9a9ac4ae47144510acc69096100aa1117aab0639c6346726baf2fc88660bb73a"
+  }
+}
