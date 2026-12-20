@@ -185,7 +185,18 @@ def keyscan(path: str = ".", history: bool = False, seed_words: int = SEED_WORDS
         raise FileNotFoundError(path)
     base = root if root.is_dir() else root.parent
     hits: list[Hit] = []
+    ignored: set[str] = set()
+    if root.is_dir():  # skip what git ignores (caches, build output) when PATH is in a repository
+        try:
+            out = _git(root, "ls-files", "-o", "-i", "--exclude-standard", "--directory", "-z")
+            ignored = {p.rstrip("/") for p in out.decode("utf-8", "replace").split("\0") if p}
+        except (OSError, subprocess.CalledProcessError):
+            ignored = set()
     for f in _files(root):
+        if ignored:
+            r = f.relative_to(root).as_posix()
+            if any(r == i or r.startswith(i + "/") for i in ignored):
+                continue
         try:
             raw = f.read_bytes()
         except OSError:
