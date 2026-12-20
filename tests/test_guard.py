@@ -217,6 +217,27 @@ def test_ua_with_transparent_receiver_is_a_warning_only():
     assert guard().check(uri(PAYEE_ORCHARD_ONLY)).warnings == []
 
 
+def test_multi_payment_warns_the_agent_about_the_hidden_payment():
+    link = build([Payment(PAYEE_ORCHARD_ONLY, 100_000, index=0), Payment(SHOP, 200_000, index=1)])
+    v = guard(limits={"max_recipients": 2}).check(link, record=False)
+    assert v.verdict == ALLOW  # a warning, never a reason to deny
+    w = {x.code: x for x in v.warnings}
+    assert {"WALLET_HIDDEN_PAYMENT", "WALLET_MULTI_PAYMENT"} <= set(w)
+    assert "Zodl Android 3.19.0-3.21.2" in w["WALLET_HIDDEN_PAYMENT"].detail
+    assert "total 0.003 ZEC" in w["WALLET_HIDDEN_PAYMENT"].detail
+    assert "confirm the total" in v.to_json()["warnings"][[x["code"] for x in v.to_json()["warnings"]].index("WALLET_HIDDEN_PAYMENT")]["message"]
+    assert "WALLET_HIDDEN_PAYMENT" in v.format()
+
+
+def test_address_parameter_and_memo_bytes_are_wallet_warnings():
+    v = guard().check(f"zcash:?address={PAYEE_ORCHARD_ONLY}&amount=0.001&memo=bGluZSAxCmxpbmUgMg", record=False)
+    assert v.verdict == ALLOW
+    w = {x.code: x for x in v.warnings}
+    assert "Unstoppable" in w["WALLET_ADDRESS_PARAM"].detail and "Edge" in w["WALLET_ADDRESS_PARAM"].detail
+    assert w["WALLET_MEMO_BYTES"].payment == 1 and "more than one line" in w["WALLET_MEMO_BYTES"].detail
+    assert "WALLET_MEMO_BYTES" not in {x.code for x in guard().check(uri(PAYEE_ORCHARD_ONLY, memo="Order 42")).warnings}
+
+
 # ---------------------------------------------------------------- lookalikes
 
 

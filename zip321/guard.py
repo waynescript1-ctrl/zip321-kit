@@ -28,6 +28,11 @@ What is checked (each a reason code, see docs/GUARD.md):
 * ``REPLAY``: the same request, or the same memo to the same payee, already allowed within the
   replay window.
 
+Warnings (never a reason to deny) also carry wallet behavior from ``zip321/wallets.py``: a
+multi-payment link that Zodl Android 3.19.0-3.21.2 reviews as one payment but pays in full
+(``WALLET_HIDDEN_PAYMENT``), wallets that read only payment 1 or refuse it, an address given only
+as a parameter, and a memo that is not one line of printable ASCII.
+
 What is NOT checked: the transaction a wallet builds from the request. This guard sees the
 request, not the PCZT; see docs/GUARD.md for what that leaves open.
 """
@@ -54,6 +59,7 @@ from .errors import Zip321Error
 from .f4jumble import f4jumble_inv
 from .textsafety import _BIDI, _INVISIBLE_RANGES, _in, memo_text, text_warnings
 from .uri import build, parse, parse_amount
+from .wallets import wallet_notes
 
 ALLOW, DENY = "ALLOW", "DENY"
 POOLS = ("orchard", "sapling", "transparent")
@@ -94,6 +100,11 @@ WARNINGS = {
     "IGNORED_PARAM": "an unknown optional parameter is ignored",
     "LABEL_TOO_LONG": "the label is long enough to push the address off a small screen",
     "MEMO_HEX_SECRET": "the memo holds 64 hex characters (the size of a private key, or a transaction id)",
+    # wallet behavior (zip321/wallets.py, appliedzcash.com, CC0): not ZIP rules, what real wallets do with the link
+    "WALLET_HIDDEN_PAYMENT": "some wallet versions show only payment 1 for review but send every payment: confirm the total",
+    "WALLET_MULTI_PAYMENT": "several wallets read only payment 1, refuse the link, or leave the recipient empty",
+    "WALLET_ADDRESS_PARAM": "no address after 'zcash:': some wallets ignore the address parameter or refuse the link",
+    "WALLET_MEMO_BYTES": "the memo is not one line of printable ASCII; some wallets change such bytes",
 }
 
 
@@ -582,6 +593,11 @@ class Guard:
             for k in p.other:
                 warn.append(Finding("IGNORED_PARAM", n, k))
             self._text(n, p, deny, warn)
+
+        for w in wallet_notes(req, uri):
+            m = re.fullmatch(r"memo\.?(\d*)", w.param or "")
+            pos = None if not m else next(i for i, p in enumerate(req.payments, 1) if p.index == int(m.group(1) or 0))
+            warn.append(Finding(w.code, pos, w.detail))
 
         total = req.total_zat
         if pol.max_per_request is not None and total > pol.max_per_request:

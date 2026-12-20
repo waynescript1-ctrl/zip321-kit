@@ -30,6 +30,7 @@ from .encoding import EncodingError, base58check_decode, bech32_decode
 from .errors import Zip321Error
 from .guard import _CONFUSABLE, bip39_words, seed_run
 from .uri import parse
+from .wallets import ATTRIBUTION, SOURCE, wallet_notes
 
 SEED_WORDS = 12
 MAX_FILE = 5 * 1024 * 1024
@@ -130,6 +131,8 @@ def explain_link(uri: str) -> list[str]:
             out.append(f"{who}: the memo is encrypted on chain but readable in the link.")
     if len(req.payments) > 1:
         out.append("Several payments in one link: whoever sees it learns that these recipients are paid together.")
+    for w in wallet_notes(req, uri):
+        out.append(f"Wallet behavior ({w.code}): {w.detail}. Source: {SOURCE}, {ATTRIBUTION}.")
     out.append("Advice: a fresh address per customer or invoice, no names or order details in label or memo, "
                "and do not log full payment links.")
     return out

@@ -97,6 +97,12 @@ and with another payee the guard said DENY NOT_ALLOWLISTED and nothing was paid
 ([buyer-guard-2026-12-20.txt](https://github.com/waynescript1-ctrl/ashyq-qor/blob/main/docs/runs/buyer-guard-2026-12-20.txt)).
 The earlier run (`91132231…`) used ashyq-qor's own checks only.
 
+**Wallet behavior (from appliedzcash.com, CC0).** `lint`, `guard` and `privacy` also say what real wallets do with a
+valid link: a multi-payment link that Zodl Android 3.19.0–3.21.2 reviews as payment 1 but sends in full
+(`WALLET_HIDDEN_PAYMENT`, a guard warning for the agent), wallets that read payment 1 only or refuse it, an address only in
+`address=` (Unstoppable ignores it, Edge refuses), a memo that is not one line of printable ASCII. Table with tested
+(Nov 2026) and source-only rows: [docs/WALLET_BEHAVIOR.md](docs/WALLET_BEHAVIOR.md).
+
 ## Quickstart (under a minute)
 
 **Get it.** Python 3.11+, nothing to install: the virtual environment only makes `python` the same command everywhere.
@@ -412,10 +418,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **912 tests** and ends with no failures: 912 passed with every optional part present
+  - `pytest` collects **930 tests** and ends with no failures: 930 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 909 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 906 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 927 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 924 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.

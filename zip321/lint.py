@@ -21,6 +21,7 @@ from importlib import resources
 from .errors import Zip321Error
 from .textsafety import text_safety_issues
 from .uri import PaymentRequest, parse
+from .wallets import WalletNote, wallet_notes
 
 LANGS = ("en", "ru", "kk")
 ZIP321 = "https://zips.z.cash/zip-0321"
@@ -152,6 +153,7 @@ class LintReport:
     warnings: list[tuple[str, str | None, str | None]] = field(default_factory=list)  # (code, param, detail)
     request: PaymentRequest | None = None
     address_checks_off: bool = False
+    wallet: list[WalletNote] = field(default_factory=list)  # wallet behavior, not ZIP rules (zip321/wallets.py)
 
     @property
     def ok(self) -> bool:
@@ -166,6 +168,7 @@ class LintReport:
                 for c, p, d in self.warnings
             ],
             "payments": None if self.request is None else self.request.to_json()["payments"],
+            "wallet_notes": [w.to_json() for w in self.wallet],
         }
 
 
@@ -228,6 +231,7 @@ def lint(uri: str, *, network: str | None = None, max_errors: int = 20) -> LintR
         break
     if report.ok:
         _warnings(report, uri, network)
+        report.wallet = wallet_notes(report.request, uri)
     return report
 
 
@@ -283,4 +287,9 @@ def format_report(report: LintReport, lang: str = "en") -> str:
         where = f" ({param})" if param else ""
         tail = f" [{detail}]" if detail else ""
         lines.append(f"{t[3]}{where}: {warning_text(code, lang)}{tail}")
+    for w in report.wallet:
+        where = f" ({w.param})" if w.param else ""
+        lines.append(f"wallet{where}: {w.code}: {w.text} [{w.detail}]")
+    if report.wallet:
+        lines.append("(wallet behavior from appliedzcash.com, CC0: tested Nov 2026, or source-only as marked)")
     return "\n".join(lines)
