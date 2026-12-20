@@ -1,5 +1,7 @@
 # zip321-kit
 
+![Looping preview: the offline page refuses a dangerous zcash: payment link and says why, the payment guard for AI agents answers DENY to poisoned requests and ALLOW to the honest invoice, and the Chrome extension marks each zcash: link on a page OK or BAD](docs/screens/preview.gif)
+
 [![tests](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/waynescript1-ctrl/zip321-kit/actions/workflows/tests.yml)
 
 **Check a Zcash payment link before anyone pays.** A strict ZIP 321 toolkit: build and check `zcash:` payment

@@ -46,7 +46,7 @@ def test_category_table_has_every_idea_and_resource_in_page_order():
 
 def test_screenshots_exist_and_have_alt_text():
     shots = re.findall(r"!\[([^\]]*)\]\((docs/screens/[^)]+)\)", README)
-    assert len(shots) == 6
+    assert len(shots) == 7
     for alt, path in shots:
         assert len(alt) > 40, path
         assert (ROOT / path).stat().st_size > 10_000, path
