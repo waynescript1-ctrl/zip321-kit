@@ -136,5 +136,39 @@ def test_oracle_memo_padding_and_unindexed_payments_are_not_findings():
 def test_recorded_run_names_the_parsers_it_ran():
     rep = json.loads((ROOT / "docs" / "runs" / "fuzz-2026-12-20.json").read_text(encoding="utf-8"))
     assert "zip321 crate 0.11.0 (Rust)" in rep["parsers"] and "org.zecdev:zip321 1.0.2 (Kotlin)" in rep["parsers"]
+    assert any(p.startswith("zingo-mobile ") and p.endswith("parseZcashURI (TypeScript)") for p in rep["parsers"])
     txt = (ROOT / "docs" / "runs" / "fuzz-2026-12-20.txt").read_text(encoding="utf-8")
     assert txt.splitlines()[1] == "ran: " + "; ".join(rep["parsers"])
+
+
+# ------------------------------------------------------------------ Zingo Mobile's parseZcashURI (TypeScript)
+
+def test_zingo_oracle_not_built_is_named_under_not_run(monkeypatch, tmp_path):
+    import zip321.fuzz as fz
+    monkeypatch.setattr(fz, "ZINGO_DIR", tmp_path / "zingo-mobile")
+    monkeypatch.setattr(fz, "_rust_cmd", lambda: None)
+    monkeypatch.setattr(fz, "_kotlin_cmd", lambda: None)
+    rows, skipped = fz.run_oracles([f"zcash:{T1}?amount=1"])
+    assert rows == {}
+    assert any(s.startswith("zingo-mobile parseZcashURI (TypeScript): not built") for s in skipped)
+
+
+ZINGO_CASES = [
+    (f"zcash:{T1}?amount=1&amount=99", False, "uris.duplicateparameter"),
+    (f"zcash:{T1}?amount=1&memo=T3JkZXI", False, "uris.memo-not-allowed"),
+    (f"zcash:{TEX}?amount=1&memo=T3JkZXI", False, "uris.memo-not-allowed"),
+    (f"zcash:?address={T1}&amount=1&address.1={ZS}&amount.1=2", False, "uris.multiple-payments"),
+    # 512 bytes: ZIP 321 allows it, Zingo caps memos at 511
+    (f"zcash:{ZS}?amount=1&memo=" + "eHh4" * 170 + "eHg", False, "uris.memo-too-long"),
+    (f"zcash:{T1}?%61mount=1", True, "100000000"),  # percent-encoded name read as amount
+    (f"zcash:{T1}?amount=1&order=42", False, "uris.noparameter"),
+]
+
+
+def test_zingo_oracle_answers_known_links():
+    from zip321.fuzz import run_zingo
+    rows = run_zingo([u for u, _, _ in ZINGO_CASES])
+    if rows is None:
+        pytest.skip("zingo-mobile oracle not built (node tools/oracles/zingo-mobile/build.js)")
+    got = [(r.get("ok"), r.get("error") or (r.get("payments") or [{}])[0].get("amount_zat")) for r in rows]
+    assert got == [(ok, want) for _, ok, want in ZINGO_CASES]

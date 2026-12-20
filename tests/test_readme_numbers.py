@@ -57,7 +57,7 @@ def test_pytest_count_in_readme(request):
     total = len(request.session.items)
     assert f"`pytest` collects **{total} tests**" in README
     assert f"{total} passed with every optional part present" in README
-    assert f"{total - 6} passed, 6 skipped" in README
+    assert f"{total - 7} passed, 7 skipped" in README
     assert f"{total - 3} passed, 3 skipped" in README
     guard_tests = sum(Path(str(item.fspath)).name == "test_guard.py" for item in request.session.items)
     assert f"{guard_tests} tests in `tests/test_guard.py`" in (ROOT / "docs" / "GUARD.md").read_text(encoding="utf-8")

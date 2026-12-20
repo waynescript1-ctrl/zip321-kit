@@ -1,5 +1,5 @@
-fuzz: 10000 cases (7483 distinct), seed 321, 7 parsers
-ran: zip321-kit (Python); zip321-kit (web/zip321.js); zcash-zip321 0.1.1 (npm); @z-labs/zip321 0.1.1 (npm); @zcash-app/sdk 0.1.0-alpha.12 (npm); zip321 crate 0.11.0 (Rust); org.zecdev:zip321 1.0.2 (Kotlin)
+fuzz: 10000 cases (7483 distinct), seed 321, 8 parsers
+ran: zip321-kit (Python); zip321-kit (web/zip321.js); zcash-zip321 0.1.1 (npm); @z-labs/zip321 0.1.1 (npm); @zcash-app/sdk 0.1.0-alpha.12 (npm); zip321 crate 0.11.0 (Rust); org.zecdev:zip321 1.0.2 (Kotlin); zingo-mobile 3.1.1 parseZcashURI (TypeScript)
   zip321-kit (Python)                    accept  2454  reject  5029  crash 0
   zip321-kit (web/zip321.js)             accept  2454  reject  5029  crash 0
   zcash-zip321 0.1.1 (npm)               accept  2451  reject  5032  crash 0
@@ -7,83 +7,89 @@ ran: zip321-kit (Python); zip321-kit (web/zip321.js); zcash-zip321 0.1.1 (npm); 
   @zcash-app/sdk 0.1.0-alpha.12 (npm)    accept  7483  reject     0  crash 0
   zip321 crate 0.11.0 (Rust)             accept  2647  reject  4836  crash 0
   org.zecdev:zip321 1.0.2 (Kotlin)       accept  2859  reject  4624  crash 0
-cases where parsers disagree: 6992
-findings: 90 (wrong_amount 6, wrong_recipient 13, accepted_invalid 55, wrong_memo 4, wrong_text 1, rejected_valid 3, verdict_split 8)
+  zingo-mobile 3.1.1 parseZcashURI (TypeScript) accept  1155  reject  6328  crash 0
+cases where parsers disagree: 7199
+findings: 103 (wrong_amount 7, wrong_recipient 13, accepted_invalid 59, wrong_memo 5, wrong_text 1, rejected_valid 10, verdict_split 8)
 zip321-kit findings: none
   F01 wrong_amount     @z-labs/zip321 0.1.1 (npm)           case variant of amount x206: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?AMOUNT=1
   F02 wrong_amount     @zcash-app/sdk 0.1.0-alpha.12 (npm)  amount boundary x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=99999999999999999999
   F03 wrong_amount     @zcash-app/sdk 0.1.0-alpha.12 (npm)  case variant of amount x206: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?AMOUNT=1
   F04 wrong_amount     @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in param name x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?%61mount=1
   F05 wrong_amount     org.zecdev:zip321 1.0.2 (Kotlin)     case variant of amount x206: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?AMOUNT=1
-  F06 wrong_amount     zip321 crate 0.11.0 (Rust)           case variant of amount x206: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?AMOUNT=1
-  F07 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  amount without address x144: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.22415&amount.2=5
-  F08 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  double slash x63: zcash://t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.4602751
-  F09 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  empty request x2: zcash:
-  F10 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  index gap x137: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3489631&address.7=zs1mrhc9y7jd
-  F11 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
-  F12 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index .0 x2: zcash:?address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ruk
-  F13 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index 9999 x157: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.0578519&address.9999=zs1mrhc9y
-  F14 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index leading zero x135: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3614704&address.01=zs1mrhc9y7j
-  F15 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  path address plus index 1 x137: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.89114&address.1=zs1mrhc9y7jdh5r9ece8u5k
-  F16 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in address x102: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892
-  F17 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  unknown req- param on payment 1 x107: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.1360271&address.1=t1VmmGiyjVNe
-  F18 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  valid multi-payment x694: zcash:?amount=1&address=t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1&address.1=t1VmmGiyjVNeCjxDZzg7
-  F19 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  valid single payment x296: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=1
-  F20 accepted_invalid @z-labs/zip321 0.1.1 (npm)           amount boundary x15: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=21000001
-  F21 accepted_invalid @z-labs/zip321 0.1.1 (npm)           amount without address x144: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.22415&amount.2=5
-  F22 accepted_invalid @z-labs/zip321 0.1.1 (npm)           empty request x2: zcash:
-  F23 accepted_invalid @z-labs/zip321 0.1.1 (npm)           invalid param name x137: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.1727396&_x=1
-  F24 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo 513 bytes x153: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F25 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo on TEX x141: zcash:tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte?amount=0.708701&memo=AAH_
-  F26 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo on TEX (testnet) x142: zcash:textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53?amount=0.04938896&memo=AAH_
-  F27 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo on transparent x135: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07760789&memo=AAH_
-  F28 accepted_invalid @z-labs/zip321 0.1.1 (npm)           mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
-  F29 accepted_invalid @z-labs/zip321 0.1.1 (npm)           mixed-case shielded address x58: zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amoun
-  F30 accepted_invalid @z-labs/zip321 0.1.1 (npm)           param index .0 x2: zcash:?address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ruk
-  F31 accepted_invalid @z-labs/zip321 0.1.1 (npm)           param index leading zero x135: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3614704&address.01=zs1mrhc9y7j
-  F32 accepted_invalid @z-labs/zip321 0.1.1 (npm)           percent in address x102: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892
-  F33 accepted_invalid @z-labs/zip321 0.1.1 (npm)           percent in amount x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1%30
-  F34 accepted_invalid @z-labs/zip321 0.1.1 (npm)           percent in param name x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?%61mount=1
-  F35 accepted_invalid @z-labs/zip321 0.1.1 (npm)           raw space in label x120: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop
-  F36 accepted_invalid @z-labs/zip321 0.1.1 (npm)           unknown req- param x113: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5971612&req-expiry=1700000000
-  F37 accepted_invalid @z-labs/zip321 0.1.1 (npm)           unknown req- param on payment 1 x107: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.1360271&address.1=t1VmmGiyjVNe
-  F38 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  amount boundary x70: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=
-  F39 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  amount without address x144: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.22415&amount.2=5
-  F40 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate address x479: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?addre
-  F41 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate amount x968: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&amount=99
-  F42 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate label x193: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F43 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate memo x225: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F44 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate unknown param x197: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F45 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  empty request x2: zcash:
-  F46 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  invalid param name x137: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.1727396&_x=1
-  F47 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo 513 bytes x153: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F48 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo on TEX x141: zcash:tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte?amount=0.708701&memo=AAH_
-  F49 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo on TEX (testnet) x142: zcash:textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53?amount=0.04938896&memo=AAH_
-  F50 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo on transparent x135: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07760789&memo=AAH_
-  F51 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo standard base64 x152: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F52 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo with padding x140: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F53 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
-  F54 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  mixed-case shielded address x58: zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amoun
-  F55 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  non-digit index x121: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.9785357&address.a=zs1mrhc9y7jd
-  F56 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  other scheme x54: bitcoin:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07339749
-  F57 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index .0 x2: zcash:?address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ruk
-  F58 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index 5 digits x133: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.30393&address.10000=zs1mrhc9y7
-  F59 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index leading zero x135: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3614704&address.01=zs1mrhc9y7j
-  F60 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in address x102: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892
-  F61 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in amount x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1%30
-  F62 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in memo x146: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F63 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in param name x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?%61mount=1
-  F64 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  raw space in label x120: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop
-  F65 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  truncated percent escape x126: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5300291&label=Shop%2
-  F66 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  unknown req- param x113: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5971612&req-expiry=1700000000
-  F67 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  unknown req- param on payment 1 x107: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.1360271&address.1=t1VmmGiyjVNe
-  F68 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     amount boundary x25: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=+1
-  F69 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     memo with padding x140: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
-  F70 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     mixed-case shielded address x58: zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amoun
-  F71 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     raw space in label x120: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop
-  F72 accepted_invalid zip321 crate 0.11.0 (Rust)           empty request x2: zcash:
-  F73 accepted_invalid zip321 crate 0.11.0 (Rust)           mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
-  F74 accepted_invalid zip321 crate 0.11.0 (Rust)           truncated percent escape x126: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5300291&label=Shop%2
-  F82 rejected_valid   zip321 crate 0.11.0 (Rust)           valueless unknown param x129: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.8003524&flag
+  F06 wrong_amount     zingo-mobile 3.1.1 parseZcashURI (TypeScript) percent in param name x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?%61mount=1
+  F07 wrong_amount     zip321 crate 0.11.0 (Rust)           case variant of amount x206: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?AMOUNT=1
+  F08 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  amount without address x144: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.22415&amount.2=5
+  F09 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  double slash x63: zcash://t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.4602751
+  F10 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  empty request x2: zcash:
+  F11 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  index gap x137: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3489631&address.7=zs1mrhc9y7jd
+  F12 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
+  F13 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index .0 x2: zcash:?address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ruk
+  F14 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index 9999 x157: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.0578519&address.9999=zs1mrhc9y
+  F15 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index leading zero x135: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3614704&address.01=zs1mrhc9y7j
+  F16 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  path address plus index 1 x137: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.89114&address.1=zs1mrhc9y7jdh5r9ece8u5k
+  F17 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in address x102: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892
+  F18 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  unknown req- param on payment 1 x107: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.1360271&address.1=t1VmmGiyjVNe
+  F19 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  valid multi-payment x694: zcash:?amount=1&address=t3VqniXEX6yvqTWuBThEpN5EgpprdEbA4m1&address.1=t1VmmGiyjVNeCjxDZzg7
+  F20 wrong_recipient  @zcash-app/sdk 0.1.0-alpha.12 (npm)  valid single payment x296: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=1
+  F21 accepted_invalid @z-labs/zip321 0.1.1 (npm)           amount boundary x15: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=21000001
+  F22 accepted_invalid @z-labs/zip321 0.1.1 (npm)           amount without address x144: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.22415&amount.2=5
+  F23 accepted_invalid @z-labs/zip321 0.1.1 (npm)           empty request x2: zcash:
+  F24 accepted_invalid @z-labs/zip321 0.1.1 (npm)           invalid param name x137: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.1727396&_x=1
+  F25 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo 513 bytes x153: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F26 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo on TEX x141: zcash:tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte?amount=0.708701&memo=AAH_
+  F27 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo on TEX (testnet) x142: zcash:textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53?amount=0.04938896&memo=AAH_
+  F28 accepted_invalid @z-labs/zip321 0.1.1 (npm)           memo on transparent x135: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07760789&memo=AAH_
+  F29 accepted_invalid @z-labs/zip321 0.1.1 (npm)           mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
+  F30 accepted_invalid @z-labs/zip321 0.1.1 (npm)           mixed-case shielded address x58: zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amoun
+  F31 accepted_invalid @z-labs/zip321 0.1.1 (npm)           param index .0 x2: zcash:?address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ruk
+  F32 accepted_invalid @z-labs/zip321 0.1.1 (npm)           param index leading zero x135: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3614704&address.01=zs1mrhc9y7j
+  F33 accepted_invalid @z-labs/zip321 0.1.1 (npm)           percent in address x102: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892
+  F34 accepted_invalid @z-labs/zip321 0.1.1 (npm)           percent in amount x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1%30
+  F35 accepted_invalid @z-labs/zip321 0.1.1 (npm)           percent in param name x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?%61mount=1
+  F36 accepted_invalid @z-labs/zip321 0.1.1 (npm)           raw space in label x120: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop
+  F37 accepted_invalid @z-labs/zip321 0.1.1 (npm)           unknown req- param x113: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5971612&req-expiry=1700000000
+  F38 accepted_invalid @z-labs/zip321 0.1.1 (npm)           unknown req- param on payment 1 x107: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.1360271&address.1=t1VmmGiyjVNe
+  F39 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  amount boundary x70: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=
+  F40 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  amount without address x144: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.22415&amount.2=5
+  F41 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate address x479: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?addre
+  F42 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate amount x968: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&amount=99
+  F43 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate label x193: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F44 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate memo x225: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F45 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  duplicate unknown param x197: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F46 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  empty request x2: zcash:
+  F47 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  invalid param name x137: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.1727396&_x=1
+  F48 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo 513 bytes x153: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F49 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo on TEX x141: zcash:tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte?amount=0.708701&memo=AAH_
+  F50 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo on TEX (testnet) x142: zcash:textest10wur2u9clts5dcpu2vc6qg93uzyj7ccangyg53?amount=0.04938896&memo=AAH_
+  F51 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo on transparent x135: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07760789&memo=AAH_
+  F52 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo standard base64 x152: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F53 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  memo with padding x140: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F54 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
+  F55 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  mixed-case shielded address x58: zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amoun
+  F56 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  non-digit index x121: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.9785357&address.a=zs1mrhc9y7jd
+  F57 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  other scheme x54: bitcoin:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.07339749
+  F58 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index .0 x2: zcash:?address.0=zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2ruk
+  F59 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index 5 digits x133: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.30393&address.10000=zs1mrhc9y7
+  F60 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  param index leading zero x135: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.3614704&address.01=zs1mrhc9y7j
+  F61 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in address x102: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892
+  F62 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in amount x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1%30
+  F63 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in memo x146: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F64 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  percent in param name x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?%61mount=1
+  F65 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  raw space in label x120: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop
+  F66 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  truncated percent escape x126: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5300291&label=Shop%2
+  F67 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  unknown req- param x113: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5971612&req-expiry=1700000000
+  F68 accepted_invalid @zcash-app/sdk 0.1.0-alpha.12 (npm)  unknown req- param on payment 1 x107: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.1360271&address.1=t1VmmGiyjVNe
+  F69 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     amount boundary x25: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=+1
+  F70 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     memo with padding x140: zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amoun
+  F71 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     mixed-case shielded address x58: zcash:zs1mrhc9y7JDH5R9ECE8U5KHGVJ9KG0ZGKXZDDUYV0WHKG7LKCRKX5XQEM3E48AVJQ9WN2RUKYDKWN?amoun
+  F72 accepted_invalid org.zecdev:zip321 1.0.2 (Kotlin)     raw space in label x120: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop
+  F73 accepted_invalid zingo-mobile 3.1.1 parseZcashURI (TypeScript) percent in address x102: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9y%43&amount=0.0719892
+  F74 accepted_invalid zingo-mobile 3.1.1 parseZcashURI (TypeScript) percent in amount x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1%30
+  F75 accepted_invalid zingo-mobile 3.1.1 parseZcashURI (TypeScript) percent in param name x5: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?%61mount=1
+  F76 accepted_invalid zingo-mobile 3.1.1 parseZcashURI (TypeScript) raw space in label x120: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.04464889&label=Coffee shop
+  F77 accepted_invalid zip321 crate 0.11.0 (Rust)           empty request x2: zcash:
+  F78 accepted_invalid zip321 crate 0.11.0 (Rust)           mixed networks x60: zcash:?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC&amount=0.01998332&address.1=ztestsaplin
+  F79 accepted_invalid zip321 crate 0.11.0 (Rust)           truncated percent escape x126: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.5300291&label=Shop%2
+  F95 rejected_valid   zip321 crate 0.11.0 (Rust)           valueless unknown param x129: zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.8003524&flag
 not run: Unstoppable Wallet AddressUriParser: one URI per JVM start only; its vector results are in tools/conformance/results
 wrote docs/runs/fuzz-2026-12-20.json

@@ -13,7 +13,7 @@ where each feature lives in this repository and which test covers it.
 | Multi-recipient payments | "Multi-recipient payments" | `paramindex` in `build` / `parse`, "Add recipient" on the page, per-recipient memos; [tests/test_uri.py](../tests/test_uri.py); link-vs-invoice check catches an added or swapped recipient: [tests/test_invoice.py](../tests/test_invoice.py) |
 | QR code and PNG export | "QR code generation and PNG export" | `zip321/qr.py`: SVG, PNG (standard library only), terminal; CLI `qr --png`, `make --png`; page buttons Download PNG / SVG, files named `zcash-payment-<hash>`; [tests/test_qr.py](../tests/test_qr.py), [tests/test_qr_png.py](../tests/test_qr_png.py) (pixels read back against the matrix, OpenCV decode), headless page check in [tools/browser_check.js](../tools/browser_check.js) |
 | Python API and CLI | "Python API and CLI" | `zip321/__init__.py`; CLI `make`, `qr`, `parse`, `lint`, `check-invoice`, `attacks`, `guard`, `mcp`, `scan`, `privacy`, `walletconnect`, `monitor`, `txcheck`, `frost-check`, `recovery-check`, `address`, `memo`, `conformance`, `adapter`; [tests/test_cli.py](../tests/test_cli.py) |
-| Automated tests | "25/25 automated tests passed" | `python -m pytest -q`: 1208 tests, all passed with every optional part present; the exact counts per system are in [README §6](../README.md#6-testing); CI on Python 3.11 to 3.13 ([.github/workflows/tests.yml](../.github/workflows/tests.yml)) |
+| Automated tests | "25/25 automated tests passed" | `python -m pytest -q`: 1210 tests, all passed with every optional part present; the exact counts per system are in [README §6](../README.md#6-testing); CI on Python 3.11 to 3.13 ([.github/workflows/tests.yml](../.github/workflows/tests.yml)) |
 | Other parsers checked | not listed | the same vectors run against the `zip321` Rust crate, Unstoppable Wallet's parser, two npm packages and `zcash-devtool`; our parser run against ZecDev's 51-vector corpus written by others (48/51, the 3 differences explained): [CONFORMANCE.md](CONFORMANCE.md) |
 | Link compared with an invoice | not listed | `check-invoice`, third tab of the page: [tests/test_invoice.py](../tests/test_invoice.py) |
 | Languages | not listed | kk / ru / en for the page, error codes and `lint`: `test_translations_complete` in [tests/test_web_js.py](../tests/test_web_js.py) |
@@ -61,7 +61,7 @@ every outcome in [`tools/conformance/results/z-lens-d72dd7a-python.json`](../too
 | Link compared with a trusted invoice | `diff` (exit 0 / 1 / 2) | `check-invoice` (exit 0 / 1 / 2) |
 | Privacy notes | privacy classification of a request | `privacy`, shielded-only and Orchard-only switches |
 | Secrets in input | heuristic seed/key detection on inputs | `scan PATH` over files and logs |
-| Wallet behaviour | heuristic wallet-compatibility notes (stated as advisory) | none as notes; instead the vectors run against 9 other parsers, including the ones wallet SDKs link |
+| Wallet behaviour | heuristic wallet-compatibility notes (stated as advisory) | none as notes; instead the vectors run against 9 other parsers, including the ones wallet SDKs link, and `python -m zip321 fuzz` runs 10 000 generated links through 8 parsers, Zingo Mobile's own `parseZcashURI` among them |
 | Guard / allowlist for AI agents | no | `guard` (ALLOW/DENY under a payee policy) |
 | MCP server | no | `mcp` |
 | Browser extension | no | Chrome extension (`extension/`) |
@@ -115,10 +115,10 @@ none of the invalid vectors about memos, amounts, percent-encoding or `req-` par
 | | zip321-gen (README claim) | zip321-kit |
 |---|---|---|
 | Build a link and QR in the browser, nothing leaves the device | yes | yes: page tab Create, one offline file `dist/zip321-kit.html` with `connect-src 'none'` |
-| Tests | 26 unit tests, 2112 JS/Python parity cases | 1193 pytest tests; 147 conformance vectors, `passed 145/145` |
+| Tests | 26 unit tests, 2112 JS/Python parity cases | 1210 pytest tests; 147 conformance vectors, `passed 145/145` |
 | Checked in a wallet | one mainnet Unified link pasted into Zkool | links paid on testnet from a wallet app, refunds read from the chain ([README](../README.md), first screen) |
 | QR scanned by a phone | "not checked yet" | scanned by Unstoppable KZ on an Android emulator and paid, tx `37dad241…0019` |
-| Other wallets' parsers | not listed | the same vectors run against seven outside parsers; 17 MUST violations found in Unstoppable Wallet, fix proposed upstream |
+| Other wallets' parsers | not listed | the same vectors run against seven outside parsers; 17 MUST violations found in Unstoppable Wallet, fix proposed upstream; a 10 000-link differential fuzz through 8 parsers, Zingo Mobile's own `parseZcashURI` among them (103 findings, none against the kit; [README](../README.md#differential-fuzz-one-generated-corpus-through-every-local-parser)) |
 | Sees the chain | "can't confirm that a payment arrived" | `txcheck`, `refund-check`, `monitor --consensus` |
 
 Where zip321-gen is simpler: one small page and no install, which is easier to embed in a shop with a few lines of JS.

@@ -17,7 +17,11 @@ Parsers, all local and offline:
 * ``zip321 crate 0.11.0 (Rust)`` - the librustzcash reference parser, if
   ``tools/oracles/rust-zip321`` is built (``cargo build --release``);
 * ``org.zecdev:zip321 1.0.2 (Kotlin)`` - Zodl Android's parser, if
-  ``tools/oracles/kotlin-zip321/build.py`` has been run and ``java`` is on PATH.
+  ``tools/oracles/kotlin-zip321/build.py`` has been run and ``java`` is on PATH;
+* ``zingo-mobile parseZcashURI (TypeScript)`` - Zingo's own link parser, if
+  ``node tools/oracles/zingo-mobile/build.js <zingo-mobile checkout>`` has been run. Its
+  address check calls zingolib natively in the app; here the same decision runs on this
+  kit's address decoder (``tools/oracles/zingo-mobile/stubs/utils.ts``).
 
 A parser that is not built is skipped and named under ``not_run``.
 
@@ -46,6 +50,15 @@ WEB_JS = ROOT / "web" / "zip321.js"
 ORACLES = ROOT / "tools" / "oracles"
 RUST = "zip321 crate 0.11.0 (Rust)"
 KOTLIN = "org.zecdev:zip321 1.0.2 (Kotlin)"
+ZINGO_DIR = ORACLES / "zingo-mobile"
+
+
+def _zingo_name() -> str:
+    try:
+        v = json.loads((ZINGO_DIR / "build" / "source.json").read_text(encoding="utf-8"))["version"]
+    except (OSError, ValueError, KeyError):
+        v = "?"
+    return f"zingo-mobile {v} parseZcashURI (TypeScript)"
 
 PYTHON = "zip321-kit (Python)"
 FIELDS = ("address", "amount_zat", "memo_hex", "label", "message")
@@ -417,7 +430,20 @@ def _run_lines(cmd: list[str], uris: list[str]) -> list[dict]:
     return rows
 
 
-def run_oracles(uris: list[str]) -> tuple[dict[str, list[dict]], list[str]]:
+def run_zingo(uris: list[str], node: str | None = None) -> list[dict] | None:
+    """Zingo Mobile's parseZcashURI on every link, or None if it is not built."""
+    node = shutil.which(node or "node")
+    if not node or not (ZINGO_DIR / "build" / "zingo-uri.cjs").is_file() or not WEB_JS.exists():
+        return None
+    r = subprocess.run([node, str(ZINGO_DIR / "batch.js"), str(WEB_JS)], input=json.dumps(uris).encode(),
+                       capture_output=True, cwd=ROOT, timeout=900)
+    rows = json.loads(r.stdout) if r.returncode == 0 else []
+    if len(rows) != len(uris):
+        raise RuntimeError("zingo batch failed: " + r.stderr.decode(errors="replace")[-400:])
+    return rows
+
+
+def run_oracles(uris: list[str], node: str | None = None) -> tuple[dict[str, list[dict]], list[str]]:
     """The reference parsers that are built: ({name: rows}, [what was skipped and why])."""
     out, skipped = {}, []
     for name, cmd, how in ((RUST, _rust_cmd(), "cargo build --release in tools/oracles/rust-zip321"),
@@ -426,6 +452,12 @@ def run_oracles(uris: list[str]) -> tuple[dict[str, list[dict]], list[str]]:
             skipped.append(f"{name}: not built ({how})")
             continue
         out[name] = _run_lines(cmd, uris)
+    rows = run_zingo(uris, node)
+    if rows is None:
+        skipped.append("zingo-mobile parseZcashURI (TypeScript): not built "
+                       "(node tools/oracles/zingo-mobile/build.js <zingo-mobile checkout>, and node on PATH)")
+    else:
+        out[_zingo_name()] = rows
     return out, skipped
 
 
@@ -526,11 +558,11 @@ def run(n: int = 10_000, seed: int = 321, node: str | None = None, js_dir: str |
         per[name] = dict(zip(distinct, rows))
     skipped = []
     if oracles:
-        rows_by, skipped = run_oracles(distinct)
+        rows_by, skipped = run_oracles(distinct, node)
         for name, rows in rows_by.items():
             per[name] = dict(zip(distinct, rows))
     else:
-        skipped = [f"{RUST}, {KOTLIN}: oracles switched off"]
+        skipped = [f"{RUST}, {KOTLIN}, zingo-mobile: oracles switched off"]
     parsers = list(per)
 
     groups: dict[tuple, list] = collections.defaultdict(list)

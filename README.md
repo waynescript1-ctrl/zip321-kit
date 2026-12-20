@@ -89,13 +89,18 @@ limits, memos on transparent and TEX addresses, 512/513-byte memos, `req-` param
 runs them offline through this package, `web/zip321.js`, the npm parsers under `tools/conformance/js`,
 the reference `zip321` crate 0.11.0 from librustzcash ([`tools/oracles/rust-zip321`](tools/oracles/rust-zip321),
 `cargo build --release`) and `org.zecdev:zip321` 1.0.2, the parser Zodl Android calls
-([`tools/oracles/kotlin-zip321`](tools/oracles/kotlin-zip321), `python tools/oracles/kotlin-zip321/build.py`).
-A parser that is not built is skipped and named under `not run`. Every disagreement becomes a finding with its
-shortest link, each parser's answer and the impact (wrong amount, wrong recipient, accepted invalid, ...).
-A fresh clone runs the Python and JavaScript copies of zip321-kit; the three npm parsers need `npm ci` in `tools/conformance/js`, the Rust and Kotlin oracles need their toolchains (`tools/oracles/`). Whatever is missing is listed under "not run". Same seed, same file. Run of 2026-12-20 ([txt](docs/runs/fuzz-2026-12-20.txt)):
+([`tools/oracles/kotlin-zip321`](tools/oracles/kotlin-zip321), `python tools/oracles/kotlin-zip321/build.py`),
+and Zingo Mobile's own link parser `parseZcashURI` (zingo-mobile 3.1.1, TypeScript,
+[`tools/oracles/zingo-mobile`](tools/oracles/zingo-mobile), `node tools/oracles/zingo-mobile/build.js <checkout>`,
+bundled from a zingo-mobile checkout with the esbuild it ships). Only two imports are replaced: the React Native
+state barrel (the three constants the parser uses come from Zingo's own files) and the address check, which in
+the app calls zingolib natively; here the same rule (decodes, on the wallet's chain, no memo to transparent or
+TEX) runs on this kit's address decoder. A parser that is not built is skipped and named under `not run`.
+Every disagreement becomes a finding with its shortest link, each parser's answer and the impact (wrong amount, wrong recipient, accepted invalid, ...).
+A fresh clone runs the Python and JavaScript copies of zip321-kit; the three npm parsers need `npm ci` in `tools/conformance/js`, the Rust and Kotlin oracles need their toolchains, the Zingo one node and a zingo-mobile checkout (`tools/oracles/`). Whatever is missing is listed under "not run". Same seed, same file. Run of 2026-12-20 ([txt](docs/runs/fuzz-2026-12-20.txt)):
 
 ```
-fuzz: 10000 cases (7483 distinct), seed 321, 7 parsers
+fuzz: 10000 cases (7483 distinct), seed 321, 8 parsers
   zip321-kit (Python)                    accept  2454  reject  5029  crash 0
   zip321-kit (web/zip321.js)             accept  2454  reject  5029  crash 0
   zcash-zip321 0.1.1 (npm)               accept  2451  reject  5032  crash 0
@@ -103,8 +108,9 @@ fuzz: 10000 cases (7483 distinct), seed 321, 7 parsers
   @zcash-app/sdk 0.1.0-alpha.12 (npm)    accept  7483  reject     0  crash 0
   zip321 crate 0.11.0 (Rust)             accept  2647  reject  4836  crash 0
   org.zecdev:zip321 1.0.2 (Kotlin)       accept  2859  reject  4624  crash 0
-cases where parsers disagree: 6992
-findings: 90 (wrong_amount 6, wrong_recipient 13, accepted_invalid 55, wrong_memo 4, wrong_text 1, rejected_valid 3, verdict_split 8)
+  zingo-mobile 3.1.1 parseZcashURI (TypeScript) accept  1155  reject  6328  crash 0
+cases where parsers disagree: 7199
+findings: 103 (wrong_amount 7, wrong_recipient 13, accepted_invalid 59, wrong_memo 5, wrong_text 1, rejected_valid 10, verdict_split 8)
 zip321-kit findings: none
 ```
 
@@ -123,6 +129,13 @@ Examples from [the report](docs/runs/fuzz-2026-12-20.json):
   accepted by us and refused by Rust (`ZeroValuedTransparentOutput`, a consensus rule, not a ZIP 321 one).
 - The Kotlin library accepts `amount=+1`, padded memos, mixed-case Sapling addresses and `label=Coffee shop`
   (label cut to `Coffee`), and refuses index 9999 (`TooManyPayments`).
+- Zingo Mobile's `parseZcashURI` rejects every duplicate parameter and every memo to a transparent or TEX
+  address. Against ZIP 321 it percent-decodes everything: `%61mount=1` is read as 1 ZEC,
+  `amount=1%30` as 10 ZEC and `t1...%43` as the address `t1...C` (112 links), and it takes
+  `label=Coffee shop` with a raw space (120). It refuses 512-byte memos (its limit is 511), unknown optional
+  parameters such as `order=42` and `&flag`, and, by design, any link with more than one payment
+  (1125 links). A memo that is not UTF-8 is turned into text, so the bytes it would send differ
+  (`wrong_memo`, 76 links). It reads `#amount=99` as a fragment and pays 1 ZEC.
 
 The kit gives the answer ZIP 321 requires on every case the grammar settles
 (`tests/test_fuzz_differential.py`). Unstoppable's `AddressUriParser` takes one link per JVM start and is
@@ -263,7 +276,7 @@ From the activated environment (Quickstart). Each line was run on Windows 11, Py
 | `python tools/guard_demo.py` | every step `[ok]`, last line `all verdicts as expected` [0] |
 | `python tools/conformance/tex/run_tex.py` | 35 lines, last `agree 33/33, optional 2 not counted` [0] |
 | `python -m zip321 conformance --vectors tools/conformance/zecdev/zecdev-vectors.json` | `passed 48/51, failed 3, skipped 0` [1]: the three open questions in [CONFORMANCE.md](docs/CONFORMANCE.md#an-outside-corpus-zecdev-zcash-zip321-test-vectors) |
-| `python -m zip321 scan docs` | last line `10 secret(s) or viewing key(s), 405 exposure(s)` [1]; no key or phrase is printed back. The 10: four `VIEWING KEY` findings, the testnet viewing keys in `docs/live/` (`kitrecv`, `refund-customer`, `refund-provider`, `txcheck-payer`), published on purpose so anyone can check the live payments; four `SECRET: seed phrase in a payment link's memo`, the planted attack memo of the guard demo in `docs/guard/poisoned-invoice.json`, `docs/guard/agent-requests.json`, its run log `docs/runs/mcp-agent-x10-2026-12-20.json` and scenario S08 of `docs/SCENARIOS.md` (made-up words, not a valid BIP 39 phrase, no wallet behind them); and two false positives in `docs/runs/zlens-2026-12-20.txt`, where result lines such as PASS amount-valid-50 are runs of BIP 39 words. The 405 exposures are the addresses, links and readable memos of the examples and run logs (297 of them are the generated links of the fuzz report `docs/runs/fuzz-2026-12-20.*`) |
+| `python -m zip321 scan docs` | last line `10 secret(s) or viewing key(s), 524 exposure(s)` [1]; no key or phrase is printed back. The 10: four `VIEWING KEY` findings, the testnet viewing keys in `docs/live/` (`kitrecv`, `refund-customer`, `refund-provider`, `txcheck-payer`), published on purpose so anyone can check the live payments; four `SECRET: seed phrase in a payment link's memo`, the planted attack memo of the guard demo in `docs/guard/poisoned-invoice.json`, `docs/guard/agent-requests.json`, its run log `docs/runs/mcp-agent-x10-2026-12-20.json` and scenario S08 of `docs/SCENARIOS.md` (made-up words, not a valid BIP 39 phrase, no wallet behind them); and two false positives in `docs/runs/zlens-2026-12-20.txt`, where result lines such as PASS amount-valid-50 are runs of BIP 39 words. The 524 exposures are the addresses, links and readable memos of the examples and run logs (416 of them are the generated links of the fuzz report `docs/runs/fuzz-2026-12-20.*`) |
 | `python -m zip321 privacy "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"` | `transparent address: once paid, the address, the amount and the sender's transparent inputs are public on chain` [0] |
 | `python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"` | JSON with `"method": "zcash_transfer"`, `"to"`, `"amount": "0.1"` [0] |
 | `python -m zip321 scenarios` | 15 tricky questions (swapped address, homoglyph, amount twice, negative or huge amount, other network, hidden recipient, seed in the memo, paid twice, transaction not matching the link, unconfirmed, short or misdirected refund), each `PASS`, last line `15/15 PASS` [0] |
@@ -389,7 +402,7 @@ developer resource (named as on the page, described in short). "Not done" means 
 
 | the page says | in this repository |
 |---|---|
-| **Wallet compatibility.** Build a test suite comparing payment and address support across wallets. | 147 ZIP 321 vectors run through the code of seven outside parsers: the `zip321` crate (librustzcash, the version Zingo uses) and zcash-devtool on it, the crate build the Kotlin and Swift SDKs pin (0.9.0), Zodl Android's library `org.zecdev:zip321`, Unstoppable Wallet's parser, create-zcash-app's SDK, two npm packages ([table above](#what-the-vectors-found-in-real-parsers), [CONFORMANCE.md](docs/CONFORMANCE.md), [`tests/test_wallet_sdk_runs.py`](tests/test_wallet_sdk_runs.py)); addresses: official zcash-test-vectors and cryppit's TEX vectors (33/33). Not run: Zodl iOS (no Swift toolchain here), YWallet; the SDKs through their own JNI / C entry points |
+| **Wallet compatibility.** Build a test suite comparing payment and address support across wallets. | 147 ZIP 321 vectors run through the code of seven outside parsers: the `zip321` crate (librustzcash, the version Zingo uses) and zcash-devtool on it, the crate build the Kotlin and Swift SDKs pin (0.9.0), Zodl Android's library `org.zecdev:zip321`, Unstoppable Wallet's parser, create-zcash-app's SDK, two npm packages ([table above](#what-the-vectors-found-in-real-parsers), [CONFORMANCE.md](docs/CONFORMANCE.md), [`tests/test_wallet_sdk_runs.py`](tests/test_wallet_sdk_runs.py)); a 10 000-link differential fuzz through 8 parsers, Zingo Mobile's own TypeScript `parseZcashURI` among them ([fuzz](#differential-fuzz-one-generated-corpus-through-every-local-parser)); addresses: official zcash-test-vectors and cryppit's TEX vectors (33/33). Not run: Zodl iOS (no Swift toolchain here), YWallet; the SDKs through their own JNI / C entry points |
 | **Wallet connection.** Create reusable examples and tests for existing WalletConnect integrations. | `python -m zip321 walletconnect <link>` turns a payment link into the Zcash Wallet Adapter's `zcash_transfer` request after the strict check, and refuses what one transfer cannot carry; [`tests/test_walletconnect.py`](tests/test_walletconnect.py) restates the adapter's documented checks and lists links they alone would forward (bad checksum, over 21 million ZEC, memo to a t-address, testnet address). Not done: a live WalletConnect session with a wallet |
 | **Local development.** Create Docker-based Zcash development environments and integration tests. | `Dockerfile` and `docker-compose.yml`: services `test` (the full suite), `cli` (any command), `site` (the page on port 8000), `mcp` (the guard on stdio), non-root ([Local development (Docker)](#local-development-docker)). Built and run by the CI job `docker`, not on this machine (no Docker engine here); [`tests/test_docker.py`](tests/test_docker.py) checks the files. Not done: a Zcash node or lightwalletd in compose (the kit needs none; for chain checks it talks to public servers, row "Infrastructure monitoring") |
 | **Payment request compatibility.** Test ZIP 321 implementations across wallets. | the whole kit: vectors, `zip321 conformance -- <adapter>` for a parser in any language, findings with fixes ([FINDINGS.md](docs/FINDINGS.md): Unstoppable Wallet [PR #10080](https://github.com/horizontalsystems/unstoppable-wallet-android/pull/10080), 17 MUST violations → 0 in our fork; [zcash/zips#1604](https://github.com/zcash/zips/pull/1604)) |
@@ -626,12 +639,13 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1208 tests** and ends with no failures: 1208 passed with every optional part present
-    (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1205 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1202 passed, 6 skipped. Without Node.js the JavaScript tests are
+  - `pytest` collects **1210 tests** and ends with no failures: 1210 passed with every optional part present
+    (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow, the Zingo oracle built); in a fresh venv
+    on the same Windows (no OpenCV or Pillow): 1207 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV, Pillow or Zingo oracle): 1203 passed, 7 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
-    (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
+    (`pip install opencv-python`); without Pillow one PNG test; without a built `tools/oracles/zingo-mobile` the
+    Zingo oracle test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
   - What the tests cover, module by module: [docs/TESTING.md](docs/TESTING.md).
   - Conformance: `passed 145/145, failed 0, skipped 2` for the Python parser by
@@ -657,8 +671,9 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
     are tagged `abnf-case` (`--skip-tag abnf-case`).
   - The adapter protocol starts one process per vector (about 2-3 s for all vectors with `-j 8`).
   - The suite has been run against the `zip321` crate 0.11.0 and 0.9.0, `org.zecdev:zip321` (Zodl), zcash-devtool, Unstoppable Wallet's
-    `AddressUriParser`, create-zcash-app's SDK and two npm packages; Zashi, YWallet, Zingo and the Swift and
-    Kotlin SDKs were not run. Those runs need Rust, a wallet
+    `AddressUriParser`, create-zcash-app's SDK and two npm packages; Zingo Mobile's own `parseZcashURI` is in the
+    fuzz (not the vector table), with its native address check replaced by this kit's decoder; Zashi, YWallet,
+    the rest of Zingo and the Swift and Kotlin SDKs were not run. Those runs need Rust, a wallet
     build or npm and are not part of CI (the ZecDev corpus run of our own parsers is).
 
 ## 8. Demo
