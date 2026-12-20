@@ -116,7 +116,7 @@ none of the invalid vectors about memos, amounts, percent-encoding or `req-` par
 |---|---|---|
 | Build a link and QR in the browser, nothing leaves the device | yes | yes: page tab Create, one offline file `dist/zip321-kit.html` with `connect-src 'none'` |
 | Tests | 26 unit tests, 2112 JS/Python parity cases | 1127 pytest tests; 147 conformance vectors, `passed 145/145` |
-| Checked in a wallet | one mainnet Unified link pasted into Zkool | links paid on testnet from a wallet app, refunds read from the chain ([README](../README.md#three-things-you-can-check-today)) |
+| Checked in a wallet | one mainnet Unified link pasted into Zkool | links paid on testnet from a wallet app, refunds read from the chain ([README](../README.md), first screen) |
 | QR scanned by a phone | "not checked yet" | scanned by Unstoppable KZ on an Android emulator and paid, tx `37dad241…0019` |
 | Other wallets' parsers | not listed | the same vectors run against seven outside parsers; 17 MUST violations found in Unstoppable Wallet, fix proposed upstream |
 | Sees the chain | "can't confirm that a payment arrived" | `txcheck`, `refund-check`, `monitor --consensus` |
