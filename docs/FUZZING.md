@@ -87,6 +87,25 @@ with the old decoder the 10 000-link run reports 43 disagreements, all of this
 kind. `web/zip321.js`, `web/invoice.js` and `web/app.js` now keep the mark;
 regression test `test_js_keeps_a_leading_byte_order_mark_like_python`.
 
+## Generated corpus through every local parser (`python -m zip321 fuzz`)
+
+`zip321/fuzz.py` builds links from ZIP 321 pieces instead of mutating vectors, so the
+address checksums stay valid and the accepting paths of every parser get real input.
+47 classes (duplicate `amount`, `address`, `memo`, `label`; case variants such as
+`AMOUNT`; indexes `.0`, `.01`, `.10000`, `.9999`, gaps; percent-encoding in names,
+amounts, addresses and memos; amounts from 0 to above 21 000 000 ZEC; memos on
+transparent and TEX addresses; 512 and 513-byte memos; `req-` and unknown parameters;
+`ZCASH:`, `zcash://`, fragments, other schemes, mixed networks; valid 1-3 payment
+links). Each case carries the verdict ZIP 321 requires where the grammar settles it.
+Parsers: this package, `web/zip321.js`, and `zcash-zip321`, `@z-labs/zip321`,
+`@zcash-app/sdk` when installed under `tools/conformance/js` (nothing is downloaded).
+
+Run of 2026-12-20, seed 321: [fuzz-2026-12-20.txt](runs/fuzz-2026-12-20.txt),
+every finding with its shortest link and each parser's answer in
+[fuzz-2026-12-20.json](runs/fuzz-2026-12-20.json). 10 000 cases (7 483 distinct), 5
+parsers, 77 findings, none against this kit. The command exits 1 if a finding is
+against either of the kit's parsers, so it can run in CI.
+
 ## Differential runs against other parsers (`tools/fuzz_differential.py`)
 
 The same mutation (seed 321, 3 000 mutants, 2 989 distinct) through each

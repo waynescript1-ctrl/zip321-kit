@@ -77,6 +77,39 @@ Every finding with a reproduction: [docs/FINDINGS.md](docs/FINDINGS.md).
 
 Next to Z-Lens, another ZIP 321 checker: its parser (commit `d72dd7a`) passes 137/147 of our vectors (valid accepted 38/45, invalid rejected 99/102); the ten differences and what each tool has that the other lacks: [COMPARISON.md](docs/COMPARISON.md#next-to-z-lens), run log [zlens-2026-12-20.txt](docs/runs/zlens-2026-12-20.txt).
 
+### Differential fuzz: one generated corpus through every local parser
+
+```sh
+python -m zip321 fuzz --n 10000 --seed 321 --json docs/runs/fuzz-2026-12-20.json
+```
+
+Generates valid and invalid links from ZIP 321 pieces with real addresses (duplicate and case-variant
+parameters, indexes `.0` `.01` `.10000`, percent-encoding in names, amounts and memos, amounts at the
+limits, memos on transparent and TEX addresses, 512/513-byte memos, `req-` parameters, other schemes),
+runs them offline through this package, `web/zip321.js` and the npm parsers under `tools/conformance/js`,
+and writes every disagreement as a finding with its shortest link, each parser's answer and the impact
+(wrong amount, wrong recipient, accepted invalid, ...). Same seed, same file. Run of 2026-12-20:
+
+```
+fuzz: 10000 cases (7483 distinct), seed 321, 5 parsers
+  zip321-kit (Python)                    accept  2454  reject  5029  crash 0
+  zip321-kit (web/zip321.js)             accept  2454  reject  5029  crash 0
+  zcash-zip321 0.1.1 (npm)               accept  2451  reject  5032  crash 0
+  @z-labs/zip321 0.1.1 (npm)             accept  4154  reject  3329  crash 0
+  @zcash-app/sdk 0.1.0-alpha.12 (npm)    accept  7483  reject     0  crash 0
+cases where parsers disagree: 6923
+findings: 77 (wrong_amount 4, wrong_recipient 13, accepted_invalid 48, wrong_memo 4, rejected_valid 1, verdict_split 7)
+zip321-kit findings: none
+```
+
+Examples from [the report](docs/runs/fuzz-2026-12-20.json): `amount=1&amount=99` is accepted by `@zcash-app/sdk`
+as 1 ZEC and rejected by the other four; `AMOUNT=1` is 1 ZEC for us and `zcash-zip321` but no amount at all for
+`@z-labs/zip321` and `@zcash-app/sdk`; `amount=99999999999999999999` is accepted by both of those with two
+different amounts; a memo on a `tex1` address is accepted by both. The kit gives the answer ZIP 321 requires on
+every case the grammar settles (`tests/test_fuzz_differential.py`). The Rust crate and the Kotlin parsers need a
+local build and were not in this run; their vector results are in the table above. CI use of `check-invoice`:
+[docs/CI.md](docs/CI.md).
+
 ## Test your own parser
 
 Wrap your parser in an adapter: it reads one URI on stdin and prints one JSON line, `{"ok": false}` or
@@ -212,7 +245,7 @@ From the activated environment (Quickstart). Each line was run on Windows 11, Py
 | `python tools/guard_demo.py` | every step `[ok]`, last line `all verdicts as expected` [0] |
 | `python tools/conformance/tex/run_tex.py` | 35 lines, last `agree 33/33, optional 2 not counted` [0] |
 | `python -m zip321 conformance --vectors tools/conformance/zecdev/zecdev-vectors.json` | `passed 48/51, failed 3, skipped 0` [1]: the three open questions in [CONFORMANCE.md](docs/CONFORMANCE.md#an-outside-corpus-zecdev-zcash-zip321-test-vectors) |
-| `python -m zip321 scan docs` | last line `10 secret(s) or viewing key(s), 107 exposure(s)` [1]; no key or phrase is printed back. The 10: four `VIEWING KEY` findings, the testnet viewing keys in `docs/live/` (`kitrecv`, `refund-customer`, `refund-provider`, `txcheck-payer`), published on purpose so anyone can check the live payments; four `SECRET: seed phrase in a payment link's memo`, the planted attack memo of the guard demo in `docs/guard/poisoned-invoice.json`, `docs/guard/agent-requests.json`, its run log `docs/runs/mcp-agent-x10-2026-12-20.json` and scenario S08 of `docs/SCENARIOS.md` (made-up words, not a valid BIP 39 phrase, no wallet behind them); and two false positives in `docs/runs/zlens-2026-12-20.txt`, where result lines such as PASS amount-valid-50 are runs of BIP 39 words. The 107 exposures are the addresses and readable memos of the examples |
+| `python -m zip321 scan docs` | last line `10 secret(s) or viewing key(s), 295 exposure(s)` [1]; no key or phrase is printed back. The 10: four `VIEWING KEY` findings, the testnet viewing keys in `docs/live/` (`kitrecv`, `refund-customer`, `refund-provider`, `txcheck-payer`), published on purpose so anyone can check the live payments; four `SECRET: seed phrase in a payment link's memo`, the planted attack memo of the guard demo in `docs/guard/poisoned-invoice.json`, `docs/guard/agent-requests.json`, its run log `docs/runs/mcp-agent-x10-2026-12-20.json` and scenario S08 of `docs/SCENARIOS.md` (made-up words, not a valid BIP 39 phrase, no wallet behind them); and two false positives in `docs/runs/zlens-2026-12-20.txt`, where result lines such as PASS amount-valid-50 are runs of BIP 39 words. The 295 exposures are the addresses, links and readable memos of the examples and run logs (187 of them are the generated links of the fuzz report `docs/runs/fuzz-2026-12-20.*`) |
 | `python -m zip321 privacy "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1"` | `transparent address: once paid, the address, the amount and the sender's transparent inputs are public on chain` [0] |
 | `python -m zip321 walletconnect "zcash:zs1mrhc9y7jdh5r9ece8u5khgvj9kg0zgkxzdduyv0whkg7lkcrkx5xqem3e48avjq9wn2rukydkwn?amount=0.1"` | JSON with `"method": "zcash_transfer"`, `"to"`, `"amount": "0.1"` [0] |
 | `python -m zip321 scenarios` | 15 tricky questions (swapped address, homoglyph, amount twice, negative or huge amount, other network, hidden recipient, seed in the memo, paid twice, transaction not matching the link, unconfirmed, short or misdirected refund), each `PASS`, last line `15/15 PASS` [0] |
@@ -522,10 +555,10 @@ Security: [SECURITY.md](SECURITY.md) (threat model, attack → defence → test,
   python -m zip321 conformance --include-placeholders -- node adapters/node_adapter.js
   ```
 - Expected results:
-  - `pytest` collects **1163 tests** and ends with no failures: 1163 passed with every optional part present
+  - `pytest` collects **1181 tests** and ends with no failures: 1181 passed with every optional part present
     (Python 3.13.5, Windows 11, Node 20, Chrome, Edge, OpenCV and Pillow); in a fresh venv on the same Windows
-    (no OpenCV or Pillow): 1160 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
-    Node 18, no browser, OpenCV or Pillow): 1157 passed, 6 skipped. Without Node.js the JavaScript tests are
+    (no OpenCV or Pillow): 1178 passed, 3 skipped. On a fresh Ubuntu 24.04 (Python 3.12,
+    Node 18, no browser, OpenCV or Pillow): 1175 passed, 6 skipped. Without Node.js the JavaScript tests are
     skipped; without a Chromium-based browser the two page tests and the extension test; without OpenCV the two QR decode tests
     (`pip install opencv-python`); without Pillow one PNG test. `tests/test_readme_numbers.py` fails if the count
     here differs from what a full run collects.
